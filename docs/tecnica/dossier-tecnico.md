@@ -2,7 +2,7 @@
 
 ## Referencia de entrega al 6 de noviembre de 2026
 
-Versión de código publicada `d3e9171dd5ae1f147537b5edb2769097081009d3`, [PR 33](https://github.com/Slevi9/Proyecto-Fundacion-01/pull/33), con [CI y despliegue aprobados](https://github.com/Slevi9/Proyecto-Fundacion-01/actions/runs/42272027915). El [índice de entrega](../entrega-aws/README.md) fija el contenido y los pendientes de preparación para el referente técnico de Fundación/TDT.
+Versión de código publicada `d3e9171dd5ae1f147537b5edb2769097081009d3` (PR #33 del cierre académico, con CI aprobado en el entorno original). El [índice de entrega](../entrega-aws/README.md) fija el contenido y los pendientes de preparación para el referente técnico de Fundación/TDT.
 
 Fundación/TDT confirmó destino definitivo AWS y asume selección de servicios, adaptación, migración y despliegue. El equipo universitario entrega las fuentes, documentos y explicación técnica y acompaña consultas puntuales. El [mapa de servicios](../entrega-aws/servicios-y-migracion.md) incorpora el diagrama, las tres Edge Functions y las dependencias de RLS, RPC, Auth, Storage y PostgREST. El [inventario de configuración](../entrega-aws/configuracion-y-accesos.md) registra los nombres de variables y secretos por consumidor.
 
@@ -45,7 +45,7 @@ Las referencias Cloud de esta tabla conservan sus fechas y versiones. La migraci
 | RPC de acceso | `perfil_actual`, `puede_escribir_pais`, `paises_operables` y otras funciones en SQL | Contexto real consultado; lectura multipaís y escritura por país/cobertura. |
 | RPC de archivos | `preparar_acceso_evidencia` y `preparar_descarga_documento_legal` | Autorización y auditoría previas a la firma; listados no auditan accesos a binarios. |
 | Storage | `evidencias` y `legal` privados, `programas` público; módulos de evidencias, legal, donaciones y programas | Subida de Evidencia por interfaz y firma/descarga pública Cloud comprobadas. No acredita todos los recorridos del bucket legal. |
-| Vercel | Astro SSR, Actions, endpoints y assets estáticos | Antecedente de publicación F6: commit 0490a86, despliegue dpl_Bxyu4JA1oPib7vPuUyCFYHhVEwV7 READY en `https://proyecto-fundacion-01.vercel.app`. La publicación se ejecuta por GitHub Actions al integrar en main; el despliegue automático por Git de Vercel se deshabilitó. No se atribuye ese despliegue a esta candidata. |
+| Vercel | Astro SSR, Actions, endpoints y assets estáticos | Antecedente de publicación F6: commit 0490a86, despliegue de referencia READY en el entorno universitario de pruebas. La publicación se ejecutaba por GitHub Actions al integrar en main; el despliegue automático por Git de Vercel se deshabilitó. No se atribuye ese despliegue a esta candidata. |
 | GitHub Actions | Verificación, despliegue tras checks y consulta de actividad cada seis horas | Comprobado mediante ejecuciones enlazadas en la evidencia de despliegue. |
 | Resend / correo | `src/modules/invitados/correo.ts` envía enlaces de acceso con clave de idempotencia | Recepción de Invitado comprobada el 24 de octubre; llegó a Spam y el enlace funcionó. Envíos limitados al destinatario autorizado de Resend mientras no exista dominio verificado. Recuperación de contraseña usa Auth, con ensayo histórico separado del 27 de octubre. |
 | Realtime | Sin consumidores `channel()` encontrados en `src` | No se declara como servicio requerido por el comportamiento actual. |

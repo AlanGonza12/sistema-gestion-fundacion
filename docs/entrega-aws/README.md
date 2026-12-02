@@ -6,9 +6,9 @@ La Fundación/TDT define los servicios AWS, adapta el sistema, ejecuta la migrac
 
 ## Versión de referencia
 
-- Código publicado de referencia, `d3e9171dd5ae1f147537b5edb2769097081009d3`, merge del [PR 33](https://github.com/Slevi9/Proyecto-Fundacion-01/pull/33).
-- [CI de esa revisión](https://github.com/Slevi9/Proyecto-Fundacion-01/actions/runs/42272027915) aprobado, incluido despliegue. La recepción final debe fijar su propio SHA y fecha una vez integrados estos documentos.
-- [Demo académica](https://proyecto-fundacion-01.vercel.app). La dirección institucional y su fecha de publicación las define Fundación/TDT.
+- Código publicado de referencia, `d3e9171dd5ae1f147537b5edb2769097081009d3` (PR #33 de la fase de cierre académico).
+- CI de esa revisión aprobado en el flujo original. La recepción final debe fijar su propio SHA y fecha una vez integrados estos documentos.
+- Demo académica de referencia en entorno universitario (sin despliegue público activo). La dirección institucional y su fecha de publicación las define Fundación/TDT.
 - Gate 6 cerrado con las decisiones registradas en [su expediente](../evidencias/gate-6.md). Login Cloud p95 de 909,02 ms frente al objetivo de 500 ms, desviación aceptada por Bastián. Safari y versiones anteriores exigidas omitidos por falta de equipos. Las pruebas AWS corresponden a su futura adaptación.
 
 ## Paquete exacto que se entregará
@@ -60,4 +60,4 @@ La firma de recepción y la puesta en producción se registran con sus fechas y 
 
 ## Evidencia operativa consultada
 
-El respaldo diario tuvo ejecuciones exitosas [4 de noviembre](https://github.com/Slevi9/Proyecto-Fundacion-01/actions/runs/41812335160), [5 de noviembre](https://github.com/Slevi9/Proyecto-Fundacion-01/actions/runs/42007381067) y [6 de noviembre](https://github.com/Slevi9/Proyecto-Fundacion-01/actions/runs/42200183835). La restauración funcional acreditada sigue siendo la del 3 de noviembre, con RTO observado de 49 min 20 s. Un respaldo generado correctamente requiere su propia verificación de recuperación para acreditar restaurabilidad.
+El respaldo diario tuvo ejecuciones históricas exitosas el 4, 5 y 6 de noviembre en el entorno original del equipo. La restauración funcional acreditada sigue siendo la del 3 de noviembre, con RTO observado de 49 min 20 s. Un respaldo generado correctamente requiere su propia verificación de recuperación para acreditar restaurabilidad.

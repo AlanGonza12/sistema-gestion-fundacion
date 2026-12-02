@@ -2,7 +2,7 @@
 
 ## Preparación de entrega al 6 de noviembre de 2026
 
-El [paquete de entrega a Fundación/TDT](../entrega-aws/README.md) identifica los entregables, responsables y pendientes vigentes. Código de referencia publicado `d3e9171dd5ae1f147537b5edb2769097081009d3`, [PR 33](https://github.com/Slevi9/Proyecto-Fundacion-01/pull/33), con [CI y despliegue aprobados](https://github.com/Slevi9/Proyecto-Fundacion-01/actions/runs/42272027915). Gate 6 quedó cerrado con las decisiones del [expediente](../evidencias/gate-6.md).
+El [paquete de entrega a Fundación/TDT](../entrega-aws/README.md) identifica los entregables, responsables y pendientes vigentes. Código de referencia publicado `d3e9171dd5ae1f147537b5edb2769097081009d3` (PR #33 del cierre académico, con CI aprobado en el flujo original). Gate 6 quedó cerrado con las decisiones del [expediente](../evidencias/gate-6.md).
 
 El referente técnico de Fundación/TDT confirmó que Fundación/TDT define los servicios AWS, ejecuta las adaptaciones, la migración y el despliegue definitivo. El equipo entrega código/documentos, explica el sistema y atiende consultas puntuales. El receptor formal y la fecha se confirmarán para la revisión técnica y acta.
 
@@ -31,10 +31,10 @@ Resultado posterior al diagnóstico listado abajo: Bastián actualizó token/cla
 | --- | --- |
 | Desarrollo | Supabase en Docker, proyecto `Proyecto_Fundacion_01`, API local 55321 y Astro 4321. Datos y contraseñas de desarrollo. |
 | CI | Bases nuevas en runners de GitHub; migraciones, seed, pgTAP y Playwright. No utiliza los datos de Cloud. |
-| Cloud de demostración | Vercel `proyecto-fundacion-01`, Supabase `ncairbgkkyjtsuiknors` en `sa-east-1`; cuenta compartida del equipo. |
+| Cloud de demostración | Entorno Cloud histórico del equipo (Vercel y Supabase en `sa-east-1`, sin despliegue público activo en esta copia de portafolio). |
 | Entrega institucional | Se conserva como destino pendiente de aceptación y titularidad del receptor designado por FGE/TDT. No se confunde con una cuenta personal o de demo. |
 
-La URL de demostración es https://proyecto-fundacion-01.vercel.app. No requiere una cuenta de Vercel para abrir el login; el acceso a gestión requiere una cuenta de la aplicación. Las URL de preview pueden exigir autenticación de Vercel.
+La URL de demostración correspondía al dominio del entorno académico. No requería una cuenta de Vercel para abrir el login; el acceso a gestión requiere una cuenta de la aplicación. Las URL de preview pueden exigir autenticación de Vercel.
 
 ## Instalación local
 
@@ -76,10 +76,10 @@ La integración de Marketplace también creó variables `NEXT_PUBLIC_*`, credenc
 
 ## Publicación de cambios
 
-El encargado verifica rama, commit y proyecto antes de cada operación. En la copia vinculada se comprueba que `supabase/.temp/project-ref` corresponda a `ncairbgkkyjtsuiknors`. La CLI se autentica interactivamente; no se comparte su token en documentación ni en el chat.
+El encargado verifica rama, commit y proyecto antes de cada operación. En una copia vinculada se comprueba que `supabase/.temp/project-ref` corresponda al identificador configurado (`<SUPABASE_PROJECT_REF>`). La CLI se autentica interactivamente; no se comparte su token en documentación ni en el chat.
 
 ```bash
-npx supabase@2.121.0 link --project-ref ncairbgkkyjtsuiknors
+npx supabase@2.121.0 link --project-ref <SUPABASE_PROJECT_REF>
 ```
 
 ```bash
@@ -93,7 +93,7 @@ npx supabase@2.121.0 db push
 ```
 
 ```bash
-npx supabase@2.121.0 functions deploy auth-login --project-ref ncairbgkkyjtsuiknors
+npx supabase@2.121.0 functions deploy auth-login --project-ref <SUPABASE_PROJECT_REF>
 ```
 
 Las migraciones publicadas no se editan. Una migración nueva requiere revisar su número en todas las ramas y las pruebas de su titular. No se aplica el seed de desarrollo a Cloud. `auth-login` conserva `verify_jwt=false` porque recibe credenciales antes de que exista una sesión; comprueba internamente el acceso y el perfil activo.
@@ -112,7 +112,7 @@ El catálogo comercial se consulta en `/cotizacion`, el carrito en `/cotizacion/
 
 ### Antecedente de publicaciones dinámicas — 21 de octubre, sustituido por 0060
 
-La rama de pareja incorpora las migraciones 0046/0047 y la función `publicar-multimedia`, probadas en un stack local limpio. El 21 de octubre, tras autorización explícita, ambas migraciones se aplicaron en `ncairbgkkyjtsuiknors` y la función quedó ACTIVE, versión 1. Se comprobó una firma real de 300 segundos, descarga HTTP 200 y rechazos anónimos, sin modificar los registros de negocio existentes. La evidencia está en [s5-t09-publicaciones.md](../evidencias/s5-t09-publicaciones.md).
+La rama de pareja incorpora las migraciones 0046/0047 y la función `publicar-multimedia`, probadas en un stack local limpio. El 21 de octubre, tras autorización explícita, ambas migraciones se aplicaron en el proyecto Cloud de referencia y la función quedó ACTIVE, versión 1. Se comprobó una firma real de 300 segundos, descarga HTTP 200 y rechazos anónimos, sin modificar los registros de negocio existentes. La evidencia está en [s5-t09-publicaciones.md](../evidencias/s5-t09-publicaciones.md).
 
 En esa versión, `verify_jwt=false` permitía solicitar multimedia pública y el RPC restringido autorizaba cada firma de 300 segundos. Este contrato se conserva como antecedente del ensayo y queda sustituido por el handler HTTP 410 y los privilegios de 0060. No seguir el procedimiento histórico para reactivar publicaciones. Las variables privilegiadas de Edge nunca se copian a Astro.
 
@@ -139,7 +139,7 @@ El 24 de octubre se aprobó el ensayo local de inscripción/edición, archivo/re
 El respaldo diario propuesto en PR #22 todavía no está en `main`. Al revisar el
 27 de octubre se comprobaron los nombres de los secretos `SUPABASE_DB_URL`,
 `SUPABASE_ACCESS_TOKEN` y `BACKUP_ENCRYPTION_KEY`, sin leer sus valores. La
-[ejecución manual 40222238126](https://github.com/Slevi9/Proyecto-Fundacion-01/actions/runs/40222238126)
+ejecución manual histórica 40222238126 del repositorio original
 del commit `a1e71c7` terminó correctamente y conserva la copia cifrada como
 artefacto con retención configurada. Esta evidencia sustituye el diagnóstico
 anterior de secretos/destino ausentes; no acredita ejecución diaria automática,
@@ -163,7 +163,7 @@ primero esta excepción; no cargar `seed.sql` en Cloud.
 
 ## Lista pendiente de validación y traspaso
 
-- Site URL y la redirección exacta `https://proyecto-fundacion-01.vercel.app/restablecer-password/nueva` quedaron corregidas y verificadas el 27 de octubre. `PUBLIC_SITE_URL` de producción ya coincidía. Falta publicar/desplegar el arreglo del intercambio PKCE y repetir correo → cambio → login en Cloud; véase [evidencia RF02](../evidencias/rf02-recuperacion-password.md).
+- Site URL y la redirección exacta `<PUBLIC_SITE_URL>/restablecer-password/nueva` quedaron corregidas y verificadas el 27 de octubre. `PUBLIC_SITE_URL` de producción ya coincidía. Falta publicar/desplegar el arreglo del intercambio PKCE y repetir correo → cambio → login en Cloud; véase [evidencia RF02](../evidencias/rf02-recuperacion-password.md).
 - Completar logout, cambio de país y todos los módulos/roles aún no integrados. Login, cookie httpOnly/Secure, escritura territorial/cobertura y subida/descarga de Evidencias ya cuentan con ensayo Cloud de integración; no acredita recuperación ni bucket legal.
 - Revisar variables privilegiadas, artefactos estáticos y respuestas al navegador con evidencia reproducible.
 - Registrar límites/plan, disponibilidad multipaís y recuperación, sin presentar el cron como garantía contractual.

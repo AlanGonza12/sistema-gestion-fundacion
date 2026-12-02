@@ -50,7 +50,14 @@ jobs:
         with:
           node-version: '24.15.0'
       # RNF42: reconstruye desde las migraciones y el seed en una base descartable.
-      - run: npx --yes supabase@${SUPABASE_CLI_VERSION} start
+      - name: Iniciar Supabase local
+        shell: bash
+        run: |
+          npx --yes supabase@${SUPABASE_CLI_VERSION} start || {
+            npx --yes supabase@${SUPABASE_CLI_VERSION} stop --no-backup || true
+            sleep 3
+            npx --yes supabase@${SUPABASE_CLI_VERSION} start
+          }
       - run: npx --yes supabase@${SUPABASE_CLI_VERSION} test db
       - if: always()
         run: npx --yes supabase@${SUPABASE_CLI_VERSION} stop --no-backup
@@ -72,7 +79,14 @@ jobs:
           node-version: '24.15.0'
           cache: npm
       - run: npm ci
-      - run: npx --yes supabase@${SUPABASE_CLI_VERSION} start
+      - name: Iniciar Supabase local
+        shell: bash
+        run: |
+          npx --yes supabase@${SUPABASE_CLI_VERSION} start || {
+            npx --yes supabase@${SUPABASE_CLI_VERSION} stop --no-backup || true
+            sleep 3
+            npx --yes supabase@${SUPABASE_CLI_VERSION} start
+          }
       - name: Preparar entorno local de pruebas
         shell: bash
         run: |

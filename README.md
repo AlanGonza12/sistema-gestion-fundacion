@@ -168,7 +168,7 @@ El repositorio conserva la documentación técnica, operativa, el paquete de ent
 
 Proyecto desarrollado de forma colaborativa por el equipo universitario:
 
-- **Alan Gonzalez** — Métricas de dashboard, reportes paginados y exportación PDF, multiselección de indicadores, auditoría e inventario de esquema/migraciones
+- **Alan Gonzalez**
 - **Diego Semprun**
 - **Bastián Salas**
 - **Bastián Zamora**

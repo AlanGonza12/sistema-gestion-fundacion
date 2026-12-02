@@ -1,7 +1,27 @@
 import { expect, test } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 
 test.describe('Bandeja de cotizaciones', () => {
   test.skip(process.env.E2E_AUTH !== '1', 'Requiere Supabase local con datos ficticios');
+
+  test.beforeAll(async ({ browser }) => {
+    if (process.env.E2E_AUTH !== '1') return;
+    const contexto = await browser.newContext();
+    try {
+      const page = await contexto.newPage();
+      await page.goto('/cotizacion');
+      await page.locator('[data-agregar]:visible').first().click();
+      await page.goto('/cotizacion/carrito');
+      await page.getByRole('link', { name: /Continuar con la solicitud/ }).click();
+      await page.getByLabel('Nombre completo *').fill('Persona ficticia bandeja E2E');
+      await page.getByLabel('Correo electrónico *').fill('bandeja-e2e@example.org');
+      await page.getByLabel('Mensaje adicional *').fill(`Fixture bandeja E2E ${randomUUID()}`);
+      await page.getByRole('button', { name: /Enviar solicitud/ }).click();
+      await expect(page.getByRole('heading', { name: 'Solicitud enviada con éxito' })).toBeVisible();
+    } finally {
+      await contexto.close();
+    }
+  });
   test.beforeEach(async ({ page }) => {
     await page.goto('/login');
     await page.getByLabel('Correo electrónico').fill('admin@fge.org');
