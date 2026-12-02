@@ -1,0 +1,221 @@
+---
+import { z } from 'zod';
+
+import AppLayout from '@/layouts/AppLayout.astro';
+import Etiqueta from '@/components/ui/Etiqueta';
+import { fechaTexto } from '@/components/acciones/presentacion';
+import '@/styles/actas-compromisos.css';
+
+import CompromisoLista from '@/components/ui/CompromisoLista';
+import { hoyEnPais } from '@/lib/fechas';
+
+import {
+  obtenerActa,
+  listarAsistentesActa,
+} from '@/modules/actas/queries';
+
+import {
+  obtenerPlan,
+} from '@/modules/planes/queries';
+
+import {
+  obtenerAccion,
+} from '@/modules/acciones/queries';
+
+import {
+  listarCompromisosPorActa,
+} from '@/modules/compromisos/queries';
+
+import {
+  ROLES_INTERNOS,
+} from '@/lib/constants';
+
+import {
+  puedeEscribirPais,
+} from '@/modules/auth/permisos';
+
+/**
+ * Validamos el UUID recibido por URL.
+ */
+const id =
+  z.uuid().safeParse(
+    Astro.params.id
+  );
+
+if (!id.success) {
+  return Astro.redirect(
+    '/app/actas'
+  );
+}
+
+const {
+  supabase,
+  rol,
+} = Astro.locals;
+
+/**
+ * RLS determina además si la cuenta
+ * puede consultar esta Acta.
+ */
+const acta =
+  await obtenerActa(
+    supabase,
+    id.data
+  );
+
+if (!acta) {
+  return Astro.redirect(
+    '/app/actas'
+  );
+}
+
+/**
+ * Cargamos la información relacionada.
+ */
+const [
+  plan,
+  accion,
+  asistentes,
+  compromisos,
+] = await Promise.all([
+  obtenerPlan(
+    supabase,
+    acta.plan_id
+  ),
+
+  acta.accion_id
+    ? obtenerAccion(
+        supabase,
+        acta.accion_id
+      )
+    : Promise.resolve(null),
+
+  listarAsistentesActa(
+    supabase,
+    acta.id
+  ),
+
+  listarCompromisosPorActa(
+    supabase,
+    acta.id
+  ),
+]);
+
+if (!plan) {
+  return Astro.redirect(
+    '/app/actas'
+  );
+}
+
+const puedeEditarCompromisos =
+  rol !== null &&
+  ROLES_INTERNOS.includes(
+    rol
+  ) &&
+  plan.programa.estado !==
+    'cerrado' &&
+  await puedeEscribirPais(
+    supabase,
+    acta.pais_id
+  );
+
+const migas = [
+  {
+    etiqueta: 'Actas',
+    href:
+      `/app/actas?plan=${acta.plan_id}`,
+  },
+  {
+    etiqueta:
+      acta.objetivo,
+  },
+];
+---
+
+<AppLayout title={acta.objetivo} migas={migas} paisId={acta.pais_id}>
+  <div class="registro-vista w-full space-y-6">
+    <header class="space-y-1">
+      <h1 class="text-2xl font-bold text-marca-secundario">{acta.objetivo}</h1>
+      <p class="text-texto-secundario">
+        Acta del <time datetime={acta.fecha}>{fechaTexto(acta.fecha)}</time>
+      </p>
+      {compromisos.length > 0 && (
+        <a href="#titulo-compromisos" class="touch-target inline-flex items-center text-sm font-bold text-marca-primario hover:underline">
+          Ir a compromisos
+        </a>
+      )}
+    </header>
+
+    <section aria-labelledby="titulo-contexto-acta" class="registro-superficie p-4 md:p-6">
+      <h2 id="titulo-contexto-acta" class="text-lg font-bold text-marca-secundario">Contexto de la reunión</h2>
+      <dl class="mt-4 grid gap-4 md:grid-cols-2">
+        <div>
+          <dt class="text-sm font-bold text-texto">Organización</dt>
+          <dd class="mt-1 text-texto-secundario">{plan.organizacion.nombre}</dd>
+        </div>
+        <div>
+          <dt class="text-sm font-bold text-texto">Plan de intervención</dt>
+          <dd>
+            <a href={`/app/planes/${plan.id}`} class="touch-target inline-flex items-center font-bold text-marca-primario hover:underline">{plan.nombre}</a>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm font-bold text-texto">Acción asociada</dt>
+          <dd>
+            {accion ? (
+              <a href={`/app/planes/${plan.id}/acciones/${accion.id}`} class="touch-target inline-flex items-center font-bold text-marca-primario hover:underline">{accion.nombre}</a>
+            ) : <span class="mt-1 block text-texto-secundario">Sin acción asociada</span>}
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="titulo-detalle" class="registro-superficie p-4 md:p-6">
+      <h2 id="titulo-detalle" class="text-lg font-bold text-marca-secundario">Notas y observaciones</h2>
+      <p class="mt-2 whitespace-pre-line text-texto-secundario">{acta.notas?.trim() || 'Sin notas registradas.'}</p>
+    </section>
+
+    <section aria-labelledby="titulo-asistentes" class="registro-superficie p-4 md:p-6">
+      <h2 id="titulo-asistentes" class="text-lg font-bold text-marca-secundario">Asistentes</h2>
+      {asistentes.length === 0 ? (
+        <p class="mt-2 text-sm text-texto-secundario">No hay asistentes registrados.</p>
+      ) : (
+        <ul class="mt-2 divide-y divide-borde-suave">
+          {asistentes.map((asistente) => (
+            <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+              <div class="min-w-0">
+                <p class="font-bold text-texto">{asistente.nombre}</p>
+                {asistente.correo && <p class="text-sm text-texto-secundario">{asistente.correo}</p>}
+              </div>
+              <Etiqueta texto={asistente.tipo === 'interno' ? 'Interno' : 'Externo'} variante="primario" className="normal-case! tracking-normal!" />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    <section aria-labelledby="titulo-compromisos" class="registro-superficie p-4 md:p-6">
+      <h2 id="titulo-compromisos" class="text-lg font-bold text-marca-secundario">Compromisos</h2>
+      <div class="mt-3">
+        <CompromisoLista
+          client:load
+          compromisos={compromisos.map(({ id, descripcion, responsable, contacto, fecha_limite, estado, version }) => ({
+            id, descripcion, responsable, contacto, fecha_limite, estado, version,
+          }))}
+          puedeEditar={puedeEditarCompromisos}
+          hoy={hoyEnPais(Astro.locals.paises, acta.pais_id)}
+        />
+      </div>
+    </section>
+
+    <section aria-labelledby="titulo-evidencias" class="registro-superficie flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between md:p-6">
+      <div>
+        <h2 id="titulo-evidencias" class="text-lg font-bold text-marca-secundario">Evidencias</h2>
+        <p class="mt-1 text-sm text-texto-secundario">Fotos, videos y documentos de respaldo.</p>
+      </div>
+      <a href={`/app/evidencias?origen=acta&id=${acta.id}`} class="registro-secundario transition-colors">Ver evidencias</a>
+    </section>
+
+    <a href={`/app/actas?plan=${acta.plan_id}#titulo-historial-actas`} class="registro-secundario transition-colors">Volver a Actas</a>
+  </div>
+</AppLayout>

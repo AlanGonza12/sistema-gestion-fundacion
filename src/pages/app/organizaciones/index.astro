@@ -1,0 +1,522 @@
+---
+// HU08, HU09: listado de Organizaciones activas del pais consultado,
+// búsqueda insensible a acentos y filtro por Programa (RF20).
+//
+// S3-T07:
+// - el filtro de Programa se resuelve mediante Planes;
+// - los errores no muestran datos parciales o inventados;
+// - un país sin permiso de escritura se presenta como modo consulta;
+// - la presentación móvil evita una tabla horizontal.
+
+import '@/styles/detalle-organizacion.css';
+import AppLayout from '@/layouts/AppLayout.astro';
+import BarraBusqueda from '@/components/layout/BarraBusqueda.astro';
+import EstadoVacio from '@/components/ui/EstadoVacio';
+import PaginacionVisual from '@/components/ui/PaginacionVisual.astro';
+
+import { leerContexto } from '@/lib/contexto';
+import { puedeEscribirPais } from '@/modules/auth/permisos';
+
+import {
+  listarOrganizaciones,
+  type OrganizacionResumen,
+} from '@/modules/organizaciones/queries';
+
+import {
+  ETIQUETA_TIPO_ORGANIZACION,
+} from '@/modules/organizaciones/presentacion';
+
+import {
+  listarProgramas,
+  type ProgramaConLineas,
+} from '@/modules/programas/queries';
+
+/* ------------------------------------------------------------------ */
+/* Contexto                                                           */
+/* ------------------------------------------------------------------ */
+
+const {
+  supabase,
+  paisActivoId,
+} = Astro.locals;
+
+const contexto =
+  leerContexto(Astro.url.searchParams);
+
+/* ------------------------------------------------------------------ */
+/* Carga                                                              */
+/* ------------------------------------------------------------------ */
+
+let organizaciones: OrganizacionResumen[] = [];
+let programas: ProgramaConLineas[] = [];
+let puedeCrear = false;
+let errorCarga = false;
+
+try {
+  const resultado = await Promise.all([
+    listarOrganizaciones(supabase, {
+      paisId: paisActivoId,
+      q: contexto.q,
+      programaId: contexto.programa,
+    }),
+
+    listarProgramas(supabase),
+
+    paisActivoId
+      ? puedeEscribirPais(
+          supabase,
+          paisActivoId
+        )
+      : Promise.resolve(false),
+  ]);
+
+  organizaciones = resultado[0];
+  programas = resultado[1];
+  puedeCrear = resultado[2];
+} catch (error) {
+  console.error(
+    '[organizaciones] No se pudo cargar el listado:',
+    error
+  );
+
+  /*
+   * Importante:
+   *
+   * ante una respuesta fallida no conservamos resultados parciales.
+   * Esto evita mostrar información incompleta o potencialmente
+   * restringida como si la consulta hubiera sido exitosa.
+   */
+  organizaciones = [];
+  programas = [];
+  puedeCrear = false;
+  errorCarga = true;
+}
+
+/* ------------------------------------------------------------------ */
+/* Estados de presentación                                            */
+/* ------------------------------------------------------------------ */
+
+const hayFiltros =
+  Boolean(
+    contexto.q ||
+    contexto.programa
+  );
+
+/*
+ * Si existe un país concreto seleccionado pero no podemos escribir,
+ * seguimos permitiendo la consulta según RLS, pero dejamos explícito
+ * que estamos en modo solo lectura.
+ */
+const modoSoloLectura =
+  Boolean(paisActivoId) &&
+  !puedeCrear &&
+  !errorCarga;
+
+const migas = [
+  {
+    etiqueta: 'Organizaciones',
+  },
+];
+
+function ubicacionOrganizacion(
+  comuna: string | null,
+  region: string | null
+) {
+  return (
+    [comuna, region]
+      .filter(Boolean)
+      .join(', ') ||
+    'Sin ubicación registrada'
+  );
+}
+---
+
+<AppLayout
+  title="Organizaciones"
+  migas={migas}
+>
+  <!-- Contenedor principal ajustado a w-full para ocupar todo el ancho -->
+  <div class="organizaciones-fase1 w-full space-y-6">
+
+    <!-- ------------------------------------------------------------ -->
+    <!-- Encabezado                                                   -->
+    <!-- ------------------------------------------------------------ -->
+
+    <header
+      class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"
+    >
+      <div class="min-w-0">
+
+        <h1
+          class="text-2xl font-bold tracking-[-0.02em] text-[#2f2753]"
+        >
+          Organizaciones
+        </h1>
+
+        <p class="mt-1 text-sm text-texto-secundario">
+          Listado de organizaciones acompañadas en el país consultado.
+        </p>
+
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+
+        <a
+          href="/app/organizaciones/historicas"
+          class="touch-target inline-flex min-h-12 items-center justify-center gap-2 org-secundario px-4 text-sm font-bold"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-[17px]"
+          >
+            <path d="M4.5 7.5h15"></path>
+            <path d="M6.5 7.5v11h11v-11"></path>
+            <path d="M9 4.5h6"></path>
+            <path d="M9.5 11.5h5"></path>
+          </svg>
+
+          Históricas
+        </a>
+
+        {
+          puedeCrear && (
+            <a
+              href="/app/organizaciones/crear"
+              class="touch-target inline-flex min-h-12 items-center justify-center gap-2 org-primario px-4 text-sm font-bold"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                class="size-[17px]"
+              >
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+              </svg>
+
+              Nueva organización
+            </a>
+          )
+        }
+
+      </div>
+    </header>
+
+    <!-- ------------------------------------------------------------ -->
+    <!-- Permiso de escritura                                         -->
+    <!-- ------------------------------------------------------------ -->
+
+    {
+      modoSoloLectura && (
+        <div
+          role="status"
+          class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3"
+        >
+          <p class="font-semibold text-texto">
+            Modo de consulta
+          </p>
+
+          <p class="mt-1 text-sm text-texto-secundario">
+            Puede consultar las Organizaciones de este país, pero no posee permisos para modificarlas.
+          </p>
+        </div>
+      )
+    }
+
+    <!-- ------------------------------------------------------------ -->
+    <!-- Error                                                        -->
+    <!-- ------------------------------------------------------------ -->
+
+    {
+      errorCarga ? (
+        <section
+          role="alert"
+          aria-labelledby="titulo-error-organizaciones"
+          class="rounded-xl border border-red-200 bg-red-50 p-5"
+        >
+          <h2
+            id="titulo-error-organizaciones"
+            class="font-semibold text-red-900"
+          >
+            No se pudieron cargar las Organizaciones
+          </h2>
+
+          <p class="mt-1 text-sm text-red-800">
+            Ocurrió un problema al consultar la información. No se muestran resultados parciales.
+          </p>
+
+          <a
+            href={Astro.url.pathname + Astro.url.search}
+            class="touch-target mt-4 inline-flex min-h-12 items-center justify-center rounded-md border border-red-300 bg-white px-4 text-sm font-semibold text-red-800 hover:bg-red-100"
+          >
+            Reintentar
+          </a>
+        </section>
+      ) : (
+        <>
+
+          <!-- ------------------------------------------------------ -->
+          <!-- Búsqueda y filtro                                      -->
+          <!-- ------------------------------------------------------ -->
+
+          <BarraBusqueda
+            accion="/app/organizaciones"
+            etiqueta="Buscar organización"
+            programas={programas.map(
+              (programa) => ({
+                id: programa.id,
+                nombre: programa.nombre,
+              })
+            )}
+
+          />
+
+          {
+            organizaciones.length === 0 ? (
+              <EstadoVacio
+                mensaje={
+                  hayFiltros
+                    ? 'Ninguna organización coincide con la búsqueda.'
+                    : 'No hay organizaciones activas en este país.'
+                }
+              />
+            ) : (
+              <>
+
+                <!-- ------------------------------------------------ -->
+                <!-- Móvil                                            -->
+                <!-- ------------------------------------------------ -->
+
+                <section
+                  aria-label="Listado móvil de organizaciones"
+                  class="org-superficie overflow-hidden md:hidden"
+                >
+                  <ul
+                    id="lista-organizaciones-movil"
+                    class="divide-y divide-slate-100"
+                  >
+                    {
+                      organizaciones.map(
+                        (organizacion) => (
+                          <li class="p-4">
+
+                            <a
+                              href={`/app/organizaciones/${organizacion.id}`}
+                              class="touch-target flex min-h-12 w-full items-center justify-between gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-primario"
+                            >
+                              <span class="min-w-0">
+
+                                <span class="block font-semibold text-[#2f2753]">
+                                  {organizacion.nombre}
+                                </span>
+
+                                <span class="mt-1 block text-sm text-texto-secundario">
+                                  {
+                                    ETIQUETA_TIPO_ORGANIZACION[
+                                      organizacion.tipo
+                                    ] ??
+                                    organizacion.tipo
+                                  }
+                                </span>
+
+                                <span class="mt-1 block text-sm text-texto-secundario">
+                                  {
+                                    ubicacionOrganizacion(
+                                      organizacion.comuna,
+                                      organizacion.region
+                                    )
+                                  }
+                                </span>
+
+                              </span>
+
+                              <svg
+                                aria-hidden="true"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                class="size-5 shrink-0 text-urgencia-verde"
+                              >
+                                <path d="m9 18 6-6-6-6"></path>
+                              </svg>
+
+                            </a>
+
+                            <div class="mt-2">
+
+                              <span
+                                class="inline-flex items-center gap-1.5 text-xs font-semibold text-urgencia-verde"
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  class="size-1.5 rounded-full bg-paleta-verde"
+                                ></span>
+
+                                Activa
+                              </span>
+
+                            </div>
+
+                          </li>
+                        )
+                      )
+                    }
+                  </ul>
+
+                  <PaginacionVisual mantenerFoco
+                    idContenedor="lista-organizaciones-movil"
+                    itemsPorPagina={5}
+                    etiquetaItems="organizaciones"
+                  />
+                </section>
+
+                <!-- ------------------------------------------------ -->
+                <!-- Escritorio                                       -->
+                <!-- ------------------------------------------------ -->
+
+                <section
+                  aria-label="Listado de organizaciones"
+                  class="hidden org-superficie overflow-hidden md:block"
+                >
+                  <div class="overflow-hidden">
+
+                    <table
+                      id="tabla-organizaciones"
+                      class="w-full table-fixed text-left"
+                    >
+                      <caption class="sr-only">
+                        Organizaciones activas
+                      </caption>
+
+                      <thead
+                        class="tabla-cabecera-morada"
+                      >
+                        <tr>
+
+                          <th
+                            scope="col"
+                            class="w-[36%] px-5 py-3.5 text-xs font-semibold text-[#57556a]"
+                          >
+                            Organización
+                          </th>
+
+                          <th
+                            scope="col"
+                            class="w-[27%] px-5 py-3.5 text-xs font-semibold text-[#57556a]"
+                          >
+                            Tipo
+                          </th>
+
+                          <th
+                            scope="col"
+                            class="w-[25%] px-5 py-3.5 text-xs font-semibold text-[#57556a]"
+                          >
+                            Ubicación
+                          </th>
+
+                          <th
+                            scope="col"
+                            class="w-[12%] px-5 py-3.5 text-xs font-semibold text-[#57556a]"
+                          >
+                            Estado
+                          </th>
+
+                        </tr>
+                      </thead>
+
+                      <tbody class="divide-y divide-slate-100">
+
+                        {
+                          organizaciones.map(
+                            (organizacion) => (
+                              <tr
+                                class="group transition-colors hover:bg-slate-50"
+                              >
+
+                                <td class="px-5 py-3.5 align-middle">
+
+                                  <a
+                                    href={`/app/organizaciones/${organizacion.id}`}
+                                    class="touch-target inline-flex min-h-12 items-center break-words font-semibold text-[#2f2753] transition group-hover:text-urgencia-verde hover:text-urgencia-verde"
+                                  >
+                                    {organizacion.nombre}
+                                  </a>
+
+                                </td>
+
+                                <td class="px-5 py-3.5 align-middle text-sm text-texto-secundario">
+
+                                  <span class="line-clamp-2 break-words">
+                                    {
+                                      ETIQUETA_TIPO_ORGANIZACION[
+                                        organizacion.tipo
+                                      ] ??
+                                      organizacion.tipo
+                                    }
+                                  </span>
+
+                                </td>
+
+                                <td class="px-5 py-3.5 align-middle text-sm text-texto-secundario">
+                                  {
+                                    ubicacionOrganizacion(
+                                      organizacion.comuna,
+                                      organizacion.region
+                                    )
+                                  }
+                                </td>
+
+                                <td class="px-5 py-3.5 align-middle">
+
+                                  <span
+                                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-urgencia-verde"
+                                  >
+                                    <span
+                                      aria-hidden="true"
+                                      class="size-1.5 rounded-full bg-paleta-verde"
+                                    ></span>
+
+                                    Activa
+                                  </span>
+
+                                </td>
+
+                              </tr>
+                            )
+                          )
+                        }
+
+                      </tbody>
+                    </table>
+
+                  </div>
+
+                  <PaginacionVisual mantenerFoco
+                    idContenedor="tabla-organizaciones"
+                    itemsPorPagina={5}
+                    etiquetaItems="organizaciones"
+                  />
+                </section>
+
+              </>
+            )
+          }
+
+        </>
+      )
+    }
+
+  </div>
+</AppLayout>

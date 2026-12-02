@@ -1,0 +1,80 @@
+---
+import { z } from 'zod';
+import AppLayout from '@/layouts/AppLayout.astro';
+import '@/styles/archivos-donaciones.css';
+import VisorEvidencia from '@/components/evidencias/VisorEvidencia';
+import Etiqueta from '@/components/ui/Etiqueta';
+import { tamanoLegible } from '@/components/evidencias/GaleriaEvidencias';
+import { puedeEscribirPais } from '@/modules/auth/permisos';
+import { obtenerContextoOrigen, obtenerEvidencia } from '@/modules/evidencias/queries';
+import { ROLES_INTERNOS } from '@/lib/constants';
+
+/**
+ * Detalle de una evidencia: metadatos, consentimiento, vista previa auditada
+ * y marca de publicable (RF47, RF84, RF97, RF98) · S3-T10.
+ */
+const id = z.uuid().safeParse(Astro.params.id);
+if (!id.success) return Astro.redirect('/app');
+
+const { supabase, rol, paises } = Astro.locals;
+const evidencia = await obtenerEvidencia(supabase, id.data);
+if (!evidencia) return Astro.redirect('/app');
+
+const contexto = await obtenerContextoOrigen(supabase, evidencia.origenTipo, evidencia.origenId);
+if (!contexto) return Astro.redirect('/app');
+
+const puedeEditar =
+  rol !== null && ROLES_INTERNOS.includes(rol) && (await puedeEscribirPais(supabase, contexto.paisId));
+const zonaHoraria = paises.find((p) => p.id === contexto.paisId)?.zonaHoraria ?? 'UTC';
+const fecha = new Intl.DateTimeFormat('es', { dateStyle: 'long', timeStyle: 'short', timeZone: zonaHoraria });
+
+const migas = [
+  { etiqueta: contexto.etiqueta, href: contexto.href },
+  { etiqueta: 'Evidencias', href: `/app/evidencias?origen=${contexto.tipo}&id=${contexto.id}` },
+  { etiqueta: evidencia.nombreArchivo },
+];
+---
+
+<AppLayout title={`Evidencia · ${evidencia.nombreArchivo}`} migas={migas} paisId={contexto.paisId}>
+  <div class="archivos-vista mx-auto max-w-4xl space-y-6">
+    <header>
+      <h1 class="mt-1 text-2xl font-bold text-texto">{evidencia.nombreArchivo}</h1>
+      <p class="mt-1 text-texto-secundario">{contexto.etiqueta}</p>
+    </header>
+
+    <section class="archivos-superficie p-4 md:p-6" aria-labelledby="titulo-datos">
+      <h2 id="titulo-datos" class="sr-only">Datos de la evidencia</h2>
+      <p class="text-texto">{evidencia.descripcion}</p>
+      <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+        <div><dt class="text-texto-secundario">Subida</dt><dd class="font-medium text-texto">{fecha.format(new Date(evidencia.creadoEn))}</dd></div>
+        {evidencia.autor && <div><dt class="text-texto-secundario">Por</dt><dd class="font-medium text-texto">{evidencia.autor}</dd></div>}
+        <div><dt class="text-texto-secundario">Tamaño</dt><dd class="font-medium text-texto">{tamanoLegible(evidencia.tamanoBytes)}</dd></div>
+        {evidencia.consentimiento && (
+          <div>
+            <dt class="text-texto-secundario">Consentimiento</dt>
+            <dd class="font-medium text-texto">
+              Declarado el {fecha.format(new Date(evidencia.consentimiento.declaradoEn))}
+              {evidencia.consentimiento.incluyeMenores && <span class="ml-2"><Etiqueta texto="Incluye menores" variante="amarillo" /></span>}
+            </dd>
+          </div>
+        )}
+      </dl>
+    </section>
+
+    <section class="archivos-superficie p-4 md:p-6" aria-labelledby="titulo-archivo">
+      <h2 id="titulo-archivo" class="mb-4 text-lg font-semibold text-texto">Archivo</h2>
+      <VisorEvidencia
+        client:load
+        evidenciaId={evidencia.id}
+        tipoArchivo={evidencia.tipoArchivo}
+        nombreArchivo={evidencia.nombreArchivo}
+        descripcion={evidencia.descripcion}
+        publicable={evidencia.publicable}
+        version={evidencia.version}
+        tieneConsentimiento={evidencia.consentimiento !== null}
+        puedeEditar={puedeEditar}
+      />
+    </section>
+    <a href={`/app/evidencias?origen=${contexto.tipo}&id=${contexto.id}`} class="archivos-secundario">Volver a Evidencias</a>
+  </div>
+</AppLayout>

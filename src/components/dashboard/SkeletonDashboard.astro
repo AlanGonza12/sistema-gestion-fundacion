@@ -1,0 +1,32 @@
+---
+interface Props { tipo: 'resumen' | 'acciones' | 'graficos' | 'estados'; }
+const { tipo } = Astro.props;
+---
+<div class:list={['skeleton-dashboard', `skeleton-${tipo}`]} aria-hidden="true" data-region-skeleton>
+  {tipo === 'estados' && Array.from({ length: 3 }, () => <div class="skeleton-estado"><span class="h-3 w-1/2"/><span class="h-5 w-8"/></div>)}
+  {tipo !== 'estados' && <>
+  {tipo === 'resumen' ? Array.from({ length: 3 }, () => <div class="skeleton-card"><span class="h-3 w-2/3"/><span class="mt-3 h-8 w-1/4"/><span class="mt-6 h-3 w-1/2"/></div>) : tipo === 'acciones' ? Array.from({ length: 8 }, () => <div class="skeleton-row"><div><span class="h-4 w-3/5"/><span class="mt-3 h-3 w-4/5"/><span class="mt-3 h-5 w-1/2"/></div><span class="skeleton-boton"/></div>) : <><div class="skeleton-card"><span class="h-4 w-3/5"/><span class="skeleton-circulo"/></div><div class="skeleton-card"><span class="h-4 w-3/5"/>{[1,2,3].map(() => <span class="mt-6 h-4 w-full"/>)}</div></>}
+  </>}
+</div>
+<style is:global>
+  [data-loading-region] { position: relative; }
+  [data-region-skeleton] { display: none; }
+  [data-loading-region][aria-busy='true'] > [data-region-content] { visibility: hidden; }
+  [data-loading-region][aria-busy='true'] > [data-region-skeleton] { display: grid; }
+  .skeleton-dashboard { position: absolute; inset: 0; overflow: hidden; pointer-events: none; gap: 1.25rem; align-content: start; }
+  .skeleton-dashboard span { display: block; position: relative; overflow: hidden; background: #eae7f1; border-radius: .375rem; }
+  .skeleton-dashboard span::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 85%), transparent); transform: translateX(-100%); }
+  .skeleton-resumen { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .skeleton-card { padding: 1.25rem; border-radius: 1rem; background: white; box-shadow: 0 4px 24px rgb(47 39 83 / 5%); }
+  .skeleton-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem .75rem; }
+  .skeleton-row > div { flex: 1; }
+  .skeleton-row .skeleton-boton { width: 6rem; height: 48px; }
+  .skeleton-circulo { width: 120px; height: 120px; border-radius: 50% !important; margin: 1.5rem 0; }
+  .skeleton-acciones { gap: .25rem; }
+  .skeleton-estados { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; padding: .375rem; border-radius: .875rem; background: #f6f5f9; align-content: stretch; }
+  .skeleton-estado { display: flex; align-items: center; justify-content: center; gap: .625rem; padding: .5rem .625rem; }
+  @media (max-width: 639px) { .skeleton-resumen { grid-template-columns: 1fr; gap: .5rem; } .skeleton-card { padding: .75rem; } .skeleton-row { flex-wrap: wrap; } .skeleton-row > div { flex-basis: 100%; } }
+  @media (max-width: 479px) { .skeleton-estado { flex-direction: column; justify-content: space-between; padding: .5rem .25rem; } }
+  @media (prefers-reduced-motion: no-preference) { [aria-busy='true'] .skeleton-dashboard span::after { animation: skeleton-shimmer 1.6s ease-in-out infinite; } }
+  @keyframes skeleton-shimmer { 0% { transform: translateX(-100%); } 70%, 100% { transform: translateX(100%); } }
+</style>

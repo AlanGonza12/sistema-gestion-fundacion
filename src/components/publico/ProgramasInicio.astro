@@ -1,0 +1,72 @@
+---
+import IconoPublico from './IconoPublico.astro';
+import { PROGRAMAS_PUBLICOS } from './programas-publicos';
+// Síntesis de PROGRAMAS FGE, contrastada con 0024_programas_institucionales.sql.
+const programas = PROGRAMAS_PUBLICOS;
+---
+<div class="programas-explorador" data-programas-inicio>
+  <div class="programas-lista" data-lista-programas role="navigation" aria-label="Programas Institucionales">
+    {programas.map((p) => <a id={`tab-${p.id}`} href={`#panel-${p.id}`} data-programa-tab><span>{p.nombre}</span></a>)}
+  </div>
+  <div class="programas-paneles">
+    {programas.map((p) => <section id={`panel-${p.id}`} class="programa-panel" data-programa-panel aria-labelledby={`titulo-${p.id}`}>
+      <h3 id={`titulo-${p.id}`}>{p.nombre}</h3><p>{p.descripcion}</p>
+      <ul>{p.puntos.map((punto) => <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg><span>{punto}</span></li>)}</ul>
+      <a class="landing-enlace" href={`/programas#${p.id}`}>Conocer más del programa <IconoPublico nombre="derecha" /></a>
+    </section>)}
+  </div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-programas-inicio]').forEach((explorador) => {
+    const lista = explorador.querySelector<HTMLElement>('[data-lista-programas]')!;
+    const tabs = [...lista.querySelectorAll<HTMLAnchorElement>('[data-programa-tab]')];
+    const paneles = [...explorador.querySelectorAll<HTMLElement>('[data-programa-panel]')];
+    lista.setAttribute('role', 'tablist');
+    lista.setAttribute('aria-orientation', 'vertical');
+    let activo = -1;
+    let secuencia = 0;
+    let animacion: Animation | undefined;
+    const movimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)');
+    movimientoReducido.addEventListener('change', () => { if (animacion?.playState === 'running') animacion.finish(); });
+    const seleccionar = async (destino: number, animar = true) => {
+      const turno = ++secuencia;
+      animacion?.cancel();
+      // El tabulador responde inmediatamente, aunque el panel esté saliendo.
+      tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === destino)); tab.tabIndex = i === destino ? 0 : -1; });
+      if (destino === activo) return;
+      const anterior = paneles[activo];
+      const transicion = animar && anterior && !movimientoReducido.matches && typeof anterior.animate === 'function';
+      if (transicion) {
+        animacion = anterior.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-3px)' }], { duration: 80, easing: 'ease-in', fill: 'forwards' });
+        try { await animacion.finished; } catch { return; }
+        if (turno !== secuencia) return;
+      }
+      const trasladarFoco = anterior?.contains(document.activeElement);
+      paneles.forEach((panel, i) => { panel.hidden = i !== destino; });
+      activo = destino;
+      animacion?.cancel();
+      if (trasladarFoco) paneles[destino].focus({ preventScroll: true });
+      if (transicion && !movimientoReducido.matches) {
+        animacion = paneles[destino].animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 120, easing: 'cubic-bezier(.16,1,.3,1)' });
+      }
+    };
+    tabs.forEach((tab, i) => {
+      tab.setAttribute('role', 'tab'); tab.setAttribute('aria-controls', paneles[i].id);
+      paneles[i].setAttribute('role', 'tabpanel'); paneles[i].setAttribute('aria-labelledby', tab.id); paneles[i].tabIndex = 0;
+      tab.addEventListener('click', (evento) => { evento.preventDefault(); seleccionar(i); });
+      tab.addEventListener('keydown', (evento) => {
+        if (evento.key === ' ') { evento.preventDefault(); seleccionar(i); return; }
+        let destino: number;
+        if (['ArrowRight', 'ArrowDown'].includes(evento.key)) destino = (i + 1) % tabs.length;
+        else if (['ArrowLeft', 'ArrowUp'].includes(evento.key)) destino = (i - 1 + tabs.length) % tabs.length;
+        else if (evento.key === 'Home') destino = 0;
+        else if (evento.key === 'End') destino = tabs.length - 1;
+        else return;
+        evento.preventDefault(); seleccionar(destino); tabs[destino].focus();
+      });
+    });
+    // Sin JavaScript, los seis paneles siguen disponibles mediante sus anclas.
+    const inicial = paneles.findIndex((panel) => `#${panel.id}` === window.location.hash);
+    void seleccionar(inicial < 0 ? 0 : inicial, false);
+  });
+</script>

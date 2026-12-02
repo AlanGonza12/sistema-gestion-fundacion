@@ -1,0 +1,92 @@
+---
+// HU10, RF26: Organizaciones historicas del pais consultado, en solo lectura
+// y con distintivo visual. Conservan sus antecedentes; se consultan desde la
+// ficha de cada una.
+import '@/styles/detalle-organizacion.css';
+import AppLayout from '@/layouts/AppLayout.astro';
+import EstadoVacio from '@/components/ui/EstadoVacio';
+import Etiqueta from '@/components/ui/Etiqueta';
+import PaginacionVisual from '@/components/ui/PaginacionVisual.astro';
+import { listarOrganizacionesHistoricas } from '@/modules/organizaciones/queries';
+
+const { supabase, paisActivoId } = Astro.locals;
+const organizaciones = await listarOrganizacionesHistoricas(supabase, { paisId: paisActivoId });
+
+const fecha = new Intl.DateTimeFormat('es', { dateStyle: 'medium' });
+const fechaArchivo = (valor: string | null) => valor ? fecha.format(new Date(valor)) : '—';
+const migas = [
+  { etiqueta: 'Organizaciones', href: '/app/organizaciones' },
+  { etiqueta: 'Históricas' },
+];
+---
+
+<AppLayout title="Organizaciones históricas" migas={migas}>
+  <div class="organizaciones-fase1 detalle-organizacion w-full space-y-6">
+    <header class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+      <div>
+      <h1 class="text-3xl font-bold text-texto">Organizaciones históricas</h1>
+      <p class="mt-1 text-texto-secundario">
+        Organizaciones que dejaron de ser acompañadas. Sus antecedentes se conservan en solo lectura.
+      </p>
+      </div>
+      <a href="/app/organizaciones" class="org-secundario touch-target inline-flex items-center justify-center self-start px-4 font-bold md:self-auto">
+        Volver a organizaciones activas
+      </a>
+    </header>
+
+    {organizaciones.length === 0 ? (
+      <EstadoVacio mensaje="No hay organizaciones históricas en este país." />
+    ) : (
+      <>
+      <div class="org-superficie md:hidden">
+        <ul id="lista-historicas" class="divide-y divide-borde-suave">
+          {organizaciones.map((org) => (
+            <li class="p-4">
+              <a href={`/app/organizaciones/${org.id}`} class="touch-target inline-flex items-center font-bold text-marca-primario hover:underline">
+                {org.nombre}
+              </a>
+              <p class="text-texto-secundario">{org.comuna}</p>
+              <p class="mt-2 text-texto-secundario">Archivada: {fechaArchivo(org.archivada_en)}</p>
+              <Etiqueta texto="Histórica" variante="neutro" className="mt-2" />
+            </li>
+          ))}
+        </ul>
+        <PaginacionVisual mantenerFoco idContenedor="lista-historicas" itemsPorPagina={5} etiquetaItems="organizaciones" />
+      </div>
+      <div class="org-superficie hidden overflow-hidden md:block">
+        <table id="tabla-historicas" class="w-full text-left">
+          <caption class="sr-only">Organizaciones históricas</caption>
+          <thead class="tabla-cabecera-morada text-sm">
+            <tr>
+              <th scope="col" class="px-4 py-3 font-semibold text-texto">Nombre</th>
+              <th scope="col" class="px-4 py-3 font-semibold text-texto">Comuna o municipio</th>
+              <th scope="col" class="px-4 py-3 font-semibold text-texto">Estado</th>
+              <th scope="col" class="px-4 py-3 font-semibold text-texto">Archivada</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-borde">
+            {organizaciones.map((org) => (
+              <tr>
+                <td class="px-4 py-2">
+                  <a
+                    href={`/app/organizaciones/${org.id}`}
+                    class="touch-target inline-flex items-center font-semibold text-marca-primario underline-offset-2 hover:underline"
+                  >
+                    {org.nombre}
+                  </a>
+                </td>
+                <td class="px-4 py-2 text-texto-secundario">{org.comuna}</td>
+                <td class="px-4 py-2"><Etiqueta texto="Histórica" variante="neutro" /></td>
+                <td class="px-4 py-2 text-texto-secundario">
+                  {fechaArchivo(org.archivada_en)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <PaginacionVisual mantenerFoco idContenedor="tabla-historicas" itemsPorPagina={5} />
+      </div>
+      </>
+    )}
+  </div>
+</AppLayout>

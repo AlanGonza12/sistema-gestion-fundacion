@@ -1,0 +1,95 @@
+---
+import type { PlanResumen } from '@/modules/planes/queries';
+import PaginacionVisual from '@/components/ui/PaginacionVisual.astro';
+
+interface Props {
+  planes: PlanResumen[];
+  filtrado?: boolean;
+}
+
+const { planes, filtrado = false } = Astro.props;
+
+function avanceSeguro(valor: number) {
+  return Math.max(0, Math.min(100, valor));
+}
+---
+
+{planes.length === 0 ? (
+  <div class="plan-superficie px-5 py-8">
+    <p class="font-bold text-marca-secundario">No hay planes registrados {filtrado ? 'para esta organización.' : 'en este país.'}</p>
+    <p class="mt-1 text-sm text-texto-secundario">Cuando se registre un plan, podrás consultar su avance desde aquí.</p>
+  </div>
+) : (
+  <section
+    aria-label="Listado de planes de intervención"
+    class="plan-superficie overflow-hidden"
+  >
+    <div class="md:hidden">
+      <ul id="lista-planes-movil" class="divide-y divide-borde-suave">
+        {planes.map((plan) => (
+          <li class="space-y-1 p-4">
+            <a href={`/app/planes/${plan.id}`} class="plan-enlace touch-target inline-flex items-center font-bold">
+              {plan.nombre}
+            </a>
+            <p class="text-sm text-texto-secundario">{plan.organizacion.nombre}</p>
+            <p class="text-sm text-texto-secundario">{plan.programa.nombre}</p>
+            <div class="flex items-center gap-3 pt-2 text-sm">
+              <span class="text-texto-secundario">Avance</span>
+              <progress aria-hidden="true" value={avanceSeguro(plan.avance)} max="100" class="h-2 min-w-0 flex-1 accent-marca-primario"></progress>
+              <span class="font-bold tabular-nums text-marca-secundario">{plan.avance}%</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <PaginacionVisual idContenedor="lista-planes-movil" itemsPorPagina={6} etiquetaItems="planes" mantenerFoco />
+    </div>
+    <div class="hidden md:block">
+    <table id="tabla-planes" class="w-full table-fixed text-left text-sm">
+      <caption class="sr-only">Planes de Intervención</caption>
+      <thead class="tabla-cabecera-morada">
+        <tr>
+          <th class="w-[25%] px-5 py-3.5 text-xs font-semibold text-[#57556a]">Plan</th>
+          <th class="w-[24%] px-5 py-3.5 text-xs font-semibold text-[#57556a]">Organización</th>
+          <th class="w-[20%] px-5 py-3.5 text-xs font-semibold text-[#57556a]">Programa</th>
+          <th class="hidden w-[15%] px-5 py-3.5 text-xs font-semibold text-[#57556a] xl:table-cell">Responsable</th>
+          <th class="w-[16%] px-5 py-3.5 text-xs font-semibold text-[#57556a]">Avance</th>
+          <th class="hidden w-[18%] px-5 py-3.5 text-xs font-semibold text-[#57556a] 2xl:table-cell">Período</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {planes.map((plan) => (
+          <tr class="group transition-colors hover:bg-slate-50">
+            <td class="px-5 py-3.5 align-middle">
+              <a
+                href={`/app/planes/${plan.id}`}
+                class="plan-enlace touch-target inline-flex items-center font-bold"
+              >
+                {plan.nombre}
+              </a>
+            </td>
+            <td class="px-5 py-3.5 align-middle text-texto">{plan.organizacion.nombre}</td>
+            <td class="px-5 py-3.5 align-middle text-texto-secundario">{plan.programa.nombre}</td>
+            <td class="hidden px-5 py-3.5 align-middle text-texto-secundario xl:table-cell">{plan.responsable.nombre}</td>
+            <td class="px-5 py-3.5 align-middle">
+              <div class="flex items-center gap-2.5">
+                <div class="h-2 min-w-12 flex-1 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                  <div
+                    class="h-full rounded-full bg-marca-primario"
+                    style={`width: ${avanceSeguro(plan.avance)}%`}
+                  ></div>
+                </div>
+                <span class="min-w-9 text-right text-xs font-semibold text-[#2f2753]">{plan.avance}%</span>
+              </div>
+            </td>
+            <td class="hidden whitespace-nowrap px-5 py-3.5 align-middle text-xs text-texto-secundario 2xl:table-cell">
+              {plan.fecha_inicio} a {plan.fecha_termino}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <PaginacionVisual idContenedor="tabla-planes" itemsPorPagina={6} etiquetaItems="planes" mantenerFoco />
+    </div>
+  </section>
+)}

@@ -1,0 +1,99 @@
+.archivos-vista {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.archivos-superficie {
+  border-radius: var(--radius-lg);
+  background: var(--color-superficie);
+  box-shadow: 0 4px 24px rgb(47 39 83 / 5%);
+}
+.archivos-vista h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-marca-secundario);
+}
+.archivos-vista :is(h2, legend) {
+  color: var(--color-marca-secundario);
+}
+.archivos-vista :is(input:not([type=hidden]):not([type=checkbox]), select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 48px;
+  border-color: var(--color-borde-campo);
+  border-bottom-color: var(--color-borde);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-campo);
+}
+.archivos-vista :is(input, select, textarea):is([aria-invalid=true], .border-urgencia-rojo) {
+  border-color: var(--color-urgencia-rojo);
+}
+.archivos-vista :focus-visible {
+  outline: 2px solid var(--color-marca-primario);
+  outline-offset: 2px;
+}
+.archivos-vista :is(input, select, textarea):focus-visible {
+  outline-color: var(--color-accion-principal);
+}
+.archivos-vista input[type=checkbox] {
+  accent-color: var(--color-accion-principal);
+}
+.archivos-vista :is(input, textarea)::placeholder {
+  color: var(--color-texto-secundario);
+  opacity: 1;
+}
+.archivos-vista :is(.archivos-primario, .archivos-secundario) {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  padding-inline: 1rem;
+  font-size: .875rem;
+  font-weight: 700;
+}
+.archivos-vista .archivos-primario {
+  background: var(--color-accion-principal);
+  color: white;
+  box-shadow: var(--shadow-accion-principal);
+}
+.archivos-vista .archivos-primario:hover:not(:disabled) {
+  background: var(--color-accion-principal-hover);
+}
+.archivos-vista .archivos-secundario {
+  border: 0;
+  background: var(--color-marca-primario-suave);
+  color: var(--color-marca-primario);
+}
+.archivos-vista .archivos-secundario:hover:not(:disabled) {
+  background: var(--color-borde-suave);
+}
+.archivos-vista .archivos-grupo {
+  min-width: 0;
+  border-top: 1px solid var(--color-borde-suave);
+  padding-top: 1rem;
+}
+.archivos-vista .archivos-grupo > legend {
+  padding-right: .75rem;
+  font-weight: 700;
+}
+.archivos-vista progress {
+  appearance: none;
+  border: 0;
+  background: var(--color-marca-primario-suave);
+}
+.archivos-vista progress::-webkit-progress-bar {
+  background: var(--color-marca-primario-suave);
+}
+.archivos-vista nav[aria-label='Paginación'] > div {
+  flex-wrap: wrap;
+}
+.archivos-vista nav[aria-label='Paginación'] [aria-current=page] {
+  background: var(--color-accion-principal);
+  color: white;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .archivos-vista :is(a, button, input, select, textarea) {
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  }
+}

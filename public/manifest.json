@@ -1,0 +1,17 @@
+{
+  "name": "Fundación Gestionar Esperanzas",
+  "short_name": "FGE",
+  "description": "Fundación Gestionar Esperanzas: información institucional y publicaciones públicas.",
+  "id": "/",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4c4688",
+  "icons": [
+    { "src": "/icons/fge-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/fge-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/fge-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

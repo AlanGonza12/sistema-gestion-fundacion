@@ -1,0 +1,75 @@
+---
+import { z } from 'zod';
+import AppLayout from '@/layouts/AppLayout.astro';
+import NavegacionOrganizacion from '@/components/layout/NavegacionOrganizacion.astro';
+import FormularioDiagnostico from '@/components/organizaciones/FormularioDiagnostico';
+import Etiqueta from '@/components/ui/Etiqueta';
+import { puedeEscribirPais } from '@/modules/auth/permisos';
+import { obtenerFichaOrganizacion } from '@/modules/organizaciones/queries';
+import { obtenerDiagnosticoActual, listarVersionesDiagnostico } from '@/modules/diagnosticos/queries';
+import { ESTADOS_ORGANIZACION } from '@/lib/constants';
+
+const id = z.uuid().safeParse(Astro.params.id);
+const { supabase, rol } = Astro.locals;
+const organizacion = id.success ? await obtenerFichaOrganizacion(supabase, id.data) : null;
+if (!organizacion) return new Response(null, { status: 404 });
+
+const historica = organizacion.estado === ESTADOS_ORGANIZACION.HISTORICA;
+// Gate 1: editar solo en país con escritura y org activa
+const puedeEscribir = !historica && rol !== 'invitado' && await puedeEscribirPais(supabase, organizacion.pais_id);
+
+const [diagnosticoActual, versiones] = await Promise.all([
+  obtenerDiagnosticoActual(supabase, organizacion.id),
+  // Obtenemos historial si ya existe un diagnóstico, de lo contrario un array vacío
+  obtenerDiagnosticoActual(supabase, organizacion.id).then(d => d ? listarVersionesDiagnostico(supabase, d.id) : [])
+]);
+
+const migas = [
+  { etiqueta: 'Organizaciones', href: '/app/organizaciones' },
+  { etiqueta: organizacion.nombre, href: `/app/organizaciones/${organizacion.id}` },
+  { etiqueta: 'Diagnóstico' },
+];
+
+const fechaFormato = new Intl.DateTimeFormat('es', { dateStyle: 'short', timeStyle: 'short' });
+---
+
+<AppLayout title={`Diagnóstico de ${organizacion.nombre}`} migas={migas} paisId={organizacion.pais_id}>
+  <div class="organizaciones-fase1 detalle-organizacion w-full space-y-6">
+    <header class="space-y-2">
+      <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-3xl font-bold text-texto">{organizacion.nombre}</h1>
+        {historica && <Etiqueta texto="Histórica" variante="neutro" />}
+      </div>
+      <p class="text-texto-secundario">
+        Diagnóstico físico y operativo de la organización.
+      </p>
+    </header>
+
+    <NavegacionOrganizacion organizacionId={organizacion.id} actual="diagnostico" />
+
+    <section class="rounded-md border border-borde bg-superficie p-4 md:p-6">
+      <FormularioDiagnostico 
+        client:load 
+        organizacionId={organizacion.id} 
+        usuarioId={Astro.locals.user?.id ?? ''}
+        tipoOrganizacion={organizacion.tipo}
+        diagnosticoActual={diagnosticoActual} 
+        puedeEditar={puedeEscribir} 
+      />
+    </section>
+
+    {versiones.length > 0 && (
+      <section class="rounded-md border border-borde bg-superficie p-4 md:p-6">
+        <h2 class="text-lg font-semibold text-texto border-b border-borde pb-2 mb-3">Historial de Versiones</h2>
+        <ul class="space-y-3">
+          {versiones.map((v) => (
+            <li class="text-sm bg-fondo p-3 rounded-md border border-borde">
+              <p class="font-medium text-texto">Respaldo del: {fechaFormato.format(new Date(v.creado_en))}</p>
+              <p class="text-texto-secundario">Realizado por: {v.creado_por?.nombre ?? 'Usuario desconocido'}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</AppLayout>

@@ -1,0 +1,7 @@
+[
+  { "id": "dashboard-chile", "ruta": "/app", "rnf": "RNF16", "readySelector": "[data-testid='listado-seguimiento']", "dashboard": true, "expectedText": ["Volumen", "Acciones prioritarias"] },
+  { "id": "organizaciones", "ruta": "/app/organizaciones", "rnf": "RNF14", "expectedText": ["Volumen"] },
+  { "id": "donaciones", "ruta": "/app/donaciones", "rnf": "RNF14", "expectedText": ["Red de Alimentos del Barrio"] },
+  { "id": "indicadores", "ruta": "/app/indicadores", "rnf": "RNF14", "expectedText": ["Meta", "Resultado"] },
+  { "id": "dashboard-cambio-argentina", "ruta": "/app", "rnf": "RNF16", "cambioPais": "Argentina", "dashboard": true, "expectedText": ["Volumen", "Acciones prioritarias"] }
+]

@@ -1,0 +1,40 @@
+BEGIN
+SET
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"866e8a5a-87e9-4d54-abfc-e7fd9f584b69","role":"authenticated"}
+(1 row)
+
+                                                                          QUERY PLAN                                                                           
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=116.59..117.90 rows=526 width=64) (actual time=120.382..120.924 rows=1000 loops=1)
+   Buffers: shared hit=249
+   InitPlan 1
+     ->  Result  (cost=0.00..0.26 rows=1 width=1) (actual time=30.982..30.984 rows=1 loops=1)
+           Buffers: shared hit=192
+   InitPlan 2
+     ->  Result  (cost=0.00..0.26 rows=1 width=1) (actual time=13.803..13.805 rows=1 loops=1)
+           Buffers: shared hit=1
+   ->  Sort  (cost=116.07..117.38 rows=526 width=64) (actual time=120.378..120.662 rows=1000 loops=1)
+         Sort Key: a.id
+         Sort Method: top-N heapsort  Memory: 273kB
+         Buffers: shared hit=249
+         ->  Hash Join  (cost=14.91..92.29 rows=526 width=64) (actual time=49.430..57.350 rows=2106 loops=1)
+               Hash Cond: (a.plan_id = p.id)
+               Buffers: shared hit=246
+               ->  Seq Scan on acciones a  (cost=0.00..74.59 rows=1053 width=64) (actual time=32.071..38.073 rows=2106 loops=1)
+                     Filter: ((InitPlan 1).col1 AND (eliminado_en IS NULL) AND (fecha_inicio <= '2100-12-31'::date) AND (fecha_termino >= '2000-01-01'::date))
+                     Buffers: shared hit=235
+               ->  Hash  (cost=13.02..13.02 rows=151 width=32) (actual time=16.450..16.452 rows=302 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 27kB
+                     Buffers: shared hit=11
+                     ->  Seq Scan on planes p  (cost=0.00..13.02 rows=151 width=32) (actual time=13.939..14.573 rows=302 loops=1)
+                           Filter: ((InitPlan 2).col1 AND (eliminado_en IS NULL))
+                           Buffers: shared hit=11
+ Planning:
+   Buffers: shared hit=352
+ Planning Time: 98.479 ms
+ Execution Time: 131.743 ms
+(28 rows)
+
+ROLLBACK

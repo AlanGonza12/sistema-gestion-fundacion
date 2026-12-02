@@ -1,0 +1,43 @@
+---
+import { conContexto, leerContexto } from '@/lib/contexto';
+
+/**
+ * Contexto de un Plan de Intervencion (RF74, HU07, HU14).
+ *
+ * Toda vista de un Plan muestra el nombre de la Organizacion y del Programa
+ * Institucional relacionado. Las pantallas de Plan las construye la pareja 3
+ * y lo insertan sobre su contenido; el nombre del Plan va en el slot, para
+ * que cada vista decida su nivel de encabezado.
+ *
+ * El Programa no enlaza: su ficha vive en /admin/programas y un Coordinador
+ * no tiene acceso a esa ruta.
+ */
+interface Props {
+  organizacion: { id: string; nombre: string };
+  programa: { nombre: string };
+}
+
+const { organizacion, programa } = Astro.props;
+const contexto = leerContexto(Astro.url.searchParams);
+---
+
+<header class="space-y-2">
+  <slot />
+  <dl class="flex flex-col gap-x-6 gap-y-1 text-sm text-texto-secundario md:flex-row md:flex-wrap md:items-center">
+    <div class="flex items-center gap-2">
+      <dt>Organización:</dt>
+      <dd>
+        <a
+          href={conContexto(`/app/organizaciones/${organizacion.id}`, contexto)}
+          class="touch-target inline-flex items-center font-bold text-marca-primario underline underline-offset-2"
+        >
+          {organizacion.nombre}
+        </a>
+      </dd>
+    </div>
+    <div class="flex gap-1">
+      <dt>Programa:</dt>
+      <dd class="font-medium text-texto">{programa.nombre}</dd>
+    </div>
+  </dl>
+</header>

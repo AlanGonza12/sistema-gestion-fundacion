@@ -1,0 +1,61 @@
+---
+// RF25: modificar la ficha de una Organizacion de un pais autorizado; RF23:
+// reemplazar despues una marca "No posee"; RF75: actualizar los objetivos
+// acordados. Una historica no se edita: primero se reactiva.
+import { z } from 'zod';
+import '@/styles/detalle-organizacion.css';
+import AppLayout from '@/layouts/AppLayout.astro';
+import FormularioOrganizacion, {
+  type OrganizacionExistente,
+} from '@/components/organizaciones/FormularioOrganizacion';
+import { ESTADOS_ORGANIZACION } from '@/lib/constants';
+import { puedeEscribirPais } from '@/modules/auth/permisos';
+import { obtenerFichaOrganizacion } from '@/modules/organizaciones/queries';
+
+const { supabase } = Astro.locals;
+const id = z.uuid().safeParse(Astro.params.id);
+const org = id.success ? await obtenerFichaOrganizacion(supabase, id.data) : null;
+if (!org) return new Response(null, { status: 404 });
+
+// Gate 1: la edicion solo se ofrece donde el servidor la va a aceptar.
+if (org.estado !== ESTADOS_ORGANIZACION.ACTIVA || !(await puedeEscribirPais(supabase, org.pais_id))) {
+  return Astro.redirect(`/app/organizaciones/${org.id}`);
+}
+
+const valores: OrganizacionExistente = {
+  id: org.id,
+  version: org.version,
+  nombre: org.nombre,
+  representante: org.representante,
+  telefono: (org.telefono ?? {}) as OrganizacionExistente['telefono'],
+  correo: (org.correo ?? {}) as OrganizacionExistente['correo'],
+  redesSociales: (org.redes_sociales ?? {}) as OrganizacionExistente['redesSociales'],
+  region: org.region,
+  comuna: org.comuna,
+  direccion: org.direccion,
+  tipo: org.tipo,
+  tipoOtro: org.tipo_otro,
+  publicoObjetivo: org.publico_objetivo,
+  beneficiariosAtendidos: org.beneficiarios_atendidos,
+  descripcion: org.descripcion,
+  objetivosAcordados: org.objetivos_acordados,
+};
+
+const migas = [
+  { etiqueta: 'Organizaciones', href: '/app/organizaciones' },
+  { etiqueta: org.nombre, href: `/app/organizaciones/${org.id}` },
+  { etiqueta: 'Editar' },
+];
+---
+
+<AppLayout title={`Editar ${org.nombre}`} migas={migas} paisId={org.pais_id}>
+  <div class="organizaciones-fase1 detalle-organizacion w-full space-y-6">
+    <header>
+      <h1 class="text-3xl font-bold text-texto">Editar Organización</h1>
+      <p class="mt-1 text-texto-secundario">Los campos marcados con * son obligatorios.</p>
+    </header>
+    <div class="org-superficie p-4 md:p-6">
+      <FormularioOrganizacion client:load paisId={org.pais_id} organizacion={valores} />
+    </div>
+  </div>
+</AppLayout>

@@ -1,0 +1,51 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import '@/styles/archivos-donaciones.css';
+import EstadoVacio from '@/components/ui/EstadoVacio';
+import ListadoDonaciones from '@/components/donaciones/ListadoDonaciones.astro';
+import { ROLES_INTERNOS } from '@/lib/constants';
+import { listarDonaciones } from '@/modules/donaciones/queries';
+
+const { supabase, paisActivoId, rol } = Astro.locals;
+const organizacionId = Astro.url.searchParams.get('organizacion') ?? undefined;
+const estado = Astro.url.searchParams.get('estado') ?? undefined;
+const tipo = Astro.url.searchParams.get('tipo') ?? undefined;
+const pagina = Astro.url.searchParams.get('pagina') ?? undefined;
+const busqueda = Astro.url.searchParams.get('q') ?? undefined;
+const resultado = await listarDonaciones(supabase, {
+  paisId: paisActivoId ?? undefined,
+  organizacionId,
+  estado,
+  tipo,
+  pagina,
+  q: busqueda,
+} as never);
+const puedeCrear = rol !== null && ROLES_INTERNOS.includes(rol) && paisActivoId
+  ? Astro.locals.paises.some(pais => pais.id === paisActivoId && pais.puedeEscribir)
+  : false;
+const migas = [{ etiqueta: 'Donaciones' }];
+---
+
+<AppLayout title="Donaciones" migas={migas}>
+  <div class="archivos-vista space-y-6">
+    <header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <h1 class="text-2xl font-bold tracking-[-0.02em] text-[#2f2753]">Donaciones</h1>
+        <p class="mt-1 text-sm text-texto-secundario">Registro de aportes recibidos y su trazabilidad.</p>
+      </div>
+      {puedeCrear && <a href="/app/donaciones/nueva" class="archivos-primario">
+        <span aria-hidden="true" class="mr-2 text-lg leading-none">+</span> Nueva Donación
+      </a>}
+    </header>
+
+    <form method="get" action="/app/donaciones" class="grid grid-cols-1 gap-3 archivos-superficie p-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_160px_160px_auto]">
+      {organizacionId && <input type="hidden" name="organizacion" value={organizacionId} />}
+      <label class="min-w-0"><span class="text-sm font-semibold text-texto">Buscar donante</span><input name="q" value={busqueda} class="touch-target mt-1 w-full min-w-0 rounded-md border bg-superficie px-3 text-base" /></label>
+      <label><span class="text-sm font-semibold text-texto">Estado</span><select name="estado" class="touch-target mt-1 w-full min-w-0 rounded-md border bg-superficie px-3 text-base"><option value="">Todos</option><option value="comprometida" selected={estado === 'comprometida'}>Comprometida</option><option value="recibida" selected={estado === 'recibida'}>Recibida</option><option value="entregada" selected={estado === 'entregada'}>Entregada</option><option value="cerrada" selected={estado === 'cerrada'}>Cerrada</option></select></label>
+      <label><span class="text-sm font-semibold text-texto">Tipo</span><select name="tipo" class="touch-target mt-1 w-full min-w-0 rounded-md border bg-superficie px-3 text-base"><option value="">Todos</option><option value="dinero" selected={tipo === 'dinero'}>Dinero</option><option value="producto" selected={tipo === 'producto'}>Producto</option><option value="servicio" selected={tipo === 'servicio'}>Servicio</option><option value="insumos" selected={tipo === 'insumos'}>Insumos</option><option value="otro" selected={tipo === 'otro'}>Otro</option></select></label>
+      <button type="submit" class="archivos-secundario">Filtrar</button>
+    </form>
+
+    {resultado.donaciones.length === 0 && (busqueda || estado || tipo) ? <EstadoVacio mensaje="Ninguna Donación coincide con los filtros." /> : <ListadoDonaciones donaciones={resultado.donaciones} />}
+  </div>
+</AppLayout>

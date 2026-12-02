@@ -1,0 +1,181 @@
+---
+import { z } from 'zod';
+
+import AppLayout from '@/layouts/AppLayout.astro';
+import NavegacionOrganizacion from '@/components/layout/NavegacionOrganizacion.astro';
+import FormularioExpedienteLegal from '@/components/organizaciones/FormularioExpedienteLegal';
+import Etiqueta from '@/components/ui/Etiqueta';
+
+import { puedeEscribirPais } from '@/modules/auth/permisos';
+import { obtenerFichaOrganizacion } from '@/modules/organizaciones/queries';
+import { obtenerExpedienteLegalCompleto } from '@/modules/legal/queries';
+
+import { ESTADOS_ORGANIZACION } from '@/lib/constants';
+
+/* ------------------------------------------------------------------ */
+/* Organización                                                       */
+/* ------------------------------------------------------------------ */
+
+const id = z.uuid().safeParse(
+  Astro.params.id
+);
+
+const {
+  supabase,
+  rol,
+} = Astro.locals;
+
+/*
+ * El expediente legal contiene datos personales y documentación
+ * de identidad.
+ *
+ * Matriz de visibilidad:
+ *
+ * Administrador  -> permitido
+ * Coordinador    -> permitido
+ * Invitado       -> prohibido
+ */
+if (
+  rol !== 'administrador' &&
+  rol !== 'coordinador'
+) {
+  return Astro.rewrite('/403');
+}
+
+const organizacion =
+  id.success
+    ? await obtenerFichaOrganizacion(
+        supabase,
+        id.data
+      )
+    : null;
+
+if (!organizacion) {
+  return new Response(null, {
+    status: 404,
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Permisos                                                           */
+/* ------------------------------------------------------------------ */
+
+const historica =
+  organizacion.estado ===
+  ESTADOS_ORGANIZACION.HISTORICA;
+
+/*
+ * Gate 1:
+ *
+ * La interfaz solo ofrece escritura cuando:
+ *
+ * - la Organización sigue activa;
+ * - el usuario puede escribir en ese país.
+ *
+ * RLS sigue siendo la frontera real de seguridad.
+ */
+const puedeEscribir =
+  !historica &&
+  await puedeEscribirPais(
+    supabase,
+    organizacion.pais_id
+  );
+
+/* ------------------------------------------------------------------ */
+/* Expediente                                                         */
+/* ------------------------------------------------------------------ */
+
+const {
+  expediente,
+  documentos,
+} = await obtenerExpedienteLegalCompleto(
+  supabase,
+  organizacion.id
+);
+
+/* ------------------------------------------------------------------ */
+/* Migas                                                              */
+/* ------------------------------------------------------------------ */
+
+const migas = [
+  {
+    etiqueta: 'Organizaciones',
+    href: '/app/organizaciones',
+  },
+  {
+    etiqueta: organizacion.nombre,
+    href:
+      `/app/organizaciones/${organizacion.id}`,
+  },
+  {
+    etiqueta: 'Expediente legal',
+  },
+];
+---
+
+<AppLayout
+  title={`Expediente legal de ${organizacion.nombre}`}
+  migas={migas}
+  paisId={organizacion.pais_id}
+>
+  <div class="organizaciones-fase1 detalle-organizacion w-full space-y-6">
+
+    <header class="space-y-2">
+
+      <div class="flex flex-wrap items-center gap-3">
+
+        <h1 class="text-3xl font-bold text-texto">
+          {organizacion.nombre}
+        </h1>
+
+        {
+          historica && (
+            <Etiqueta
+              texto="Histórica"
+              variante="neutro"
+            />
+          )
+        }
+
+      </div>
+
+      <p class="text-texto-secundario">
+        Situación jurídica y documentación legal de la organización.
+      </p>
+
+    </header>
+
+    <NavegacionOrganizacion
+      organizacionId={organizacion.id}
+      actual="legal"
+    />
+
+    {
+      historica && (
+        <div class="rounded-md border border-borde bg-fondo p-4 text-sm text-texto-secundario">
+          Esta organización se encuentra en estado histórico.
+          Su expediente legal permanece disponible en modo solo lectura.
+        </div>
+      )
+    }
+
+    {
+      !historica &&
+      !puedeEscribir && (
+        <div class="rounded-md border border-borde bg-fondo p-4 text-sm text-texto-secundario">
+          Está consultando una organización sobre la que no posee permisos
+          de modificación. El expediente legal se muestra en modo solo lectura.
+        </div>
+      )
+    }
+
+    <FormularioExpedienteLegal
+      client:load
+      organizacionId={organizacion.id}
+      expediente={expediente}
+      documentos={documentos}
+      puedeEditar={puedeEscribir}
+    />
+
+  </div>
+</AppLayout>

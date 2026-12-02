@@ -1,0 +1,68 @@
+{
+  "fecha_local": "2026-10-30",
+  "rama": "codex/fase-6-jueves-viernes",
+  "base": "c98bba83c55e32787c6dfa96ac1e2b8b688933e8",
+  "estado": "verificado localmente; publicación autorizada; CI y revisión independientes pendientes",
+  "fuentes": [
+    {
+      "archivo": "e2e/auth-admin.spec.ts",
+      "sha256": "92cdd7006169d474cf51617cc257c2fb2187758e2a4660dcd28e94189afae4e8"
+    },
+    {
+      "archivo": "e2e/seguridad-rpc-storage.spec.ts",
+      "sha256": "440894105e28f24105e2c0041b1077ce996eff0656ff577e3c967a61d05fff94"
+    },
+    {
+      "archivo": "e2e/sesion-desactivada.spec.ts",
+      "sha256": "c820b307954613f4d2e74f1577c3ac1be5db34a21987224aee526784764224cb"
+    },
+    {
+      "archivo": "src/actions/legal.ts",
+      "sha256": "c29b8e752e0f85c3a158de0a0a7f204575743075de897e1225a106d33c59edf1"
+    },
+    {
+      "archivo": "src/lib/storage-privado.test.ts",
+      "sha256": "15f37483499c9566983a8dad169b67bd08a591a64d52a78ac746ca32f7c6f8a3"
+    },
+    {
+      "archivo": "src/lib/storage-privado.ts",
+      "sha256": "2df1337bf0f579b2ba1928aefaae2896870a1b59ec6c776f79254850abf46674"
+    },
+    {
+      "archivo": "src/modules/evidencias/storage.test.ts",
+      "sha256": "39b021bee05a37561cee19faaac43d6751063f11b89a628d2a0997c92d148f34"
+    },
+    {
+      "archivo": "src/modules/evidencias/storage.ts",
+      "sha256": "8c20f51bf2afa1f5a2dd4b684f433107097a6fa0a8c0d545d344fb0c9a00a88c"
+    },
+    {
+      "archivo": "supabase/config.toml",
+      "sha256": "f6eea55b275ea7ee2cb7984290895e4f15de1346aad64c4b21dec266bc077c7b"
+    },
+    {
+      "archivo": "supabase/functions/firmar-documento/handler.ts",
+      "sha256": "06e1b706854cbfe2f0f9036de2eda9dfd33efc6c2c24dc407ae43a479045d1a4"
+    },
+    {
+      "archivo": "supabase/functions/firmar-documento/index.ts",
+      "sha256": "9a1c70e2e05786a71338e2507af03d82af5e24c0e28646af6b0054e9904296c2"
+    },
+    {
+      "archivo": "supabase/migrations/0059_descarga_privada_auditada.sql",
+      "sha256": "172ce85221b5d60eac991d96fc4b4146da4fbaa260090d84978c7f75bb618c2e"
+    },
+    {
+      "archivo": "supabase/tests/26_storage_evidencias.sql",
+      "sha256": "96cf38cf85100303e731d27b60427a3f619441255c5e03e568c562aa30a583ce"
+    },
+    {
+      "archivo": "supabase/tests/30_ruta_evidencia_ligada_al_origen.sql",
+      "sha256": "ddfcaf2a1160ea9cd526e16c2d1d5ef127253e00b4c210214bf2a6a6a57eb0a9"
+    },
+    {
+      "archivo": "supabase/tests/43_firma_privada_auditada.sql",
+      "sha256": "8756ba159841a242e0a84c011a4a6a963a51aa3ca8776ee496a479ba691d277e"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+---
+import { z } from 'zod';
+import AppLayout from '@/layouts/AppLayout.astro';
+import NavegacionOrganizacion from '@/components/layout/NavegacionOrganizacion.astro';
+import ListadoActas from '@/components/actas/ListadoActas.astro';
+import { obtenerFichaOrganizacion } from '@/modules/organizaciones/queries';
+import { listarAccionesDeOrganizacion, listarActasDeOrganizacion } from '@/modules/organizaciones/antecedentes';
+import { CATEGORIAS, puedeVer } from '@/modules/visibilidad/matriz';
+
+/**
+ * Historial de Actas de la Organizacion, de la mas reciente a la mas antigua (RF21, RF42).
+ */
+const idResultado = z.uuid().safeParse(Astro.params.id);
+if (!idResultado.success) return Astro.redirect('/app/organizaciones');
+
+const { supabase, rol } = Astro.locals;
+
+// RF70: las Actas llevan datos de contacto de terceros; el Invitado no los ve.
+// RLS ya le devuelve vacio; aqui se evita mostrarle la pantalla.
+if (!puedeVer(rol, CATEGORIAS.ACTAS)) return Astro.redirect(`/app/organizaciones/${Astro.params.id}`);
+
+const organizacion = await obtenerFichaOrganizacion(supabase, idResultado.data);
+if (!organizacion) return Astro.redirect('/app/organizaciones');
+
+const [actas, acciones] = await Promise.all([
+  listarActasDeOrganizacion(supabase, organizacion.id),
+  listarAccionesDeOrganizacion(supabase, organizacion.id),
+]);
+
+const migas = [
+  { etiqueta: 'Organizaciones', href: '/app/organizaciones' },
+  { etiqueta: organizacion.nombre, href: `/app/organizaciones/${organizacion.id}` },
+  { etiqueta: 'Actas' },
+];
+---
+
+<AppLayout title={`Actas de ${organizacion.nombre}`} migas={migas} paisId={organizacion.pais_id}>
+  <div class="detalle-organizacion w-full space-y-6">
+    <header>
+      <h1 class="mt-1 text-2xl font-bold text-texto">{organizacion.nombre}</h1>
+      <p class="mt-2 text-texto-secundario">Historial de reuniones de todos sus Planes de Intervención.</p>
+    </header>
+
+    <NavegacionOrganizacion organizacionId={organizacion.id} actual="actas" />
+
+    {actas.length === 0 ? (
+      <p class="rounded-md border border-dashed border-borde bg-superficie px-5 py-8 text-center text-texto-secundario">
+        Esta Organización todavía no tiene Actas registradas.
+      </p>
+    ) : (
+      <ListadoActas actas={actas} acciones={acciones.map((a) => ({ id: a.id, nombre: a.nombre }))} />
+    )}
+  </div>
+</AppLayout>

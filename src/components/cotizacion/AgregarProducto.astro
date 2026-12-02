@@ -1,0 +1,52 @@
+---
+import type { ProductoCotizacion } from '@/modules/cotizaciones/schemas';
+
+interface Props {
+  producto: Pick<ProductoCotizacion, 'id' | 'paisId'>;
+  texto?: string;
+}
+
+const { producto, texto = '+ Agregar' } = Astro.props;
+---
+
+<button type="button" data-agregar data-producto-id={producto.id} data-pais-id={producto.paisId}
+  class="touch-target rounded-xl bg-[#4c4688] px-5 text-sm font-bold text-white transition hover:bg-[#383165] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4c4688]">
+  {texto}
+</button>
+
+<script>
+  const clave = 'fge-cotizacion-cart-v1';
+  type Item = { productoId: string; cantidad: number; paisId: string };
+  function leer(): Item[] {
+    try {
+      const datos: unknown = JSON.parse(localStorage.getItem(clave) || '[]');
+      return Array.isArray(datos) ? datos.filter((item): item is Item => item && typeof item.productoId === 'string'
+        && typeof item.paisId === 'string' && Number.isInteger(item.cantidad) && item.cantidad > 0 && item.cantidad <= 10000) : [];
+    } catch { return []; }
+  }
+  function actualizarContador(items: Item[]) {
+    const contador = document.querySelector('[data-cart-count]');
+    if (contador) contador.textContent = String(items.reduce((total, item) => total + item.cantidad, 0));
+  }
+  actualizarContador(leer());
+  document.querySelectorAll<HTMLButtonElement>('[data-agregar]').forEach((boton) => {
+    const texto = boton.textContent?.trim() || '+ Agregar';
+    boton.addEventListener('click', () => {
+      const productoId = boton.dataset.productoId;
+      const paisId = boton.dataset.paisId;
+      if (!productoId || !paisId) return;
+      const items = leer();
+      if (items.some((item) => item.paisId !== paisId)) {
+        alert('La cotización debe contener productos de un solo país. Revisa o vacía tu cotización antes de agregar productos de otro país.');
+        return;
+      }
+      const existente = items.find((item) => item.productoId === productoId);
+      if (existente) existente.cantidad = Math.min(10000, existente.cantidad + 1);
+      else items.push({ productoId, paisId, cantidad: 1 });
+      localStorage.setItem(clave, JSON.stringify(items));
+      actualizarContador(items);
+      boton.textContent = 'Agregado';
+      window.setTimeout(() => { boton.textContent = texto; }, 900);
+    });
+  });
+</script>

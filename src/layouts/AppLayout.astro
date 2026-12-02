@@ -1,0 +1,969 @@
+---
+import Layout from './Layout.astro';
+
+import InactivityLogout from '@/components/auth/InactivityLogout';
+
+import Migas from '@/components/layout/Migas.astro';
+import SelectorPais from '@/components/layout/SelectorPais.astro';
+import LogoInstitucional from '@/components/layout/LogoInstitucional.astro';
+
+import type { Miga } from '@/components/layout/migas';
+
+import {
+  enlacesMenu,
+  esEnlaceActivo,
+} from '@/components/layout/navegacion';
+
+import {
+  conContexto,
+  leerContexto,
+} from '@/lib/contexto';
+
+import {
+  MINUTOS_INACTIVIDAD,
+  ROLES,
+} from '@/lib/constants';
+
+interface Props {
+  title: string;
+  migas?: Miga[];
+  paisId?: string;
+}
+
+const {
+  title,
+  migas = [],
+  paisId,
+} = Astro.props;
+
+const {
+  user,
+  rol,
+  paisActivoId,
+  paises,
+} = Astro.locals;
+
+const esAdministrador =
+  rol === ROLES.ADMINISTRADOR;
+
+const paisActivo =
+  paises.find(
+    (pais) =>
+      pais.id === paisActivoId
+  ) ?? null;
+
+const paisDeLaRuta =
+  paises.find(
+    (pais) =>
+      pais.id ===
+      (paisId ?? paisActivoId)
+  ) ?? null;
+
+const contexto =
+  leerContexto(
+    Astro.url.searchParams
+  );
+
+const retorno =
+  Astro.url.pathname +
+  Astro.url.search;
+
+const pathname =
+  Astro.url.pathname;
+
+const ETIQUETA_ROL:
+  Record<string, string> = {
+    [ROLES.ADMINISTRADOR]:
+      'Administrador',
+
+    [ROLES.COORDINADOR]:
+      'Coordinador',
+
+    [ROLES.INVITADO]:
+      'Invitado',
+  };
+
+const rolVisible =
+  rol
+    ? ETIQUETA_ROL[rol]
+    : 'Sin rol';
+
+const enlaces =
+  enlacesMenu(rol).map(
+    (enlace) => ({
+      ...enlace,
+
+      rutaBase:
+        enlace.href,
+
+      href:
+        conContexto(
+          enlace.href,
+          contexto
+        ),
+
+      activa:
+        esEnlaceActivo(
+          enlace,
+          pathname
+        ),
+    })
+  );
+
+function nombreCuenta(
+  correo?: string | null
+) {
+  if (!correo) {
+    return 'Usuario FGE';
+  }
+
+  const base =
+    correo.split('@')[0] ??
+    correo;
+
+  return base
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map(
+      (parte) =>
+        parte
+          .charAt(0)
+          .toUpperCase() +
+        parte.slice(1)
+    )
+    .join(' ');
+}
+
+const usuarioVisible =
+  nombreCuenta(
+    user?.email
+  );
+
+const iniciales =
+  usuarioVisible
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(
+      (parte) =>
+        parte[0]
+          ?.toUpperCase() ??
+        ''
+    )
+    .join('') || 'FG';
+
+type IconoMenu = {
+  viewBox: string;
+  path: string;
+};
+
+const ICONOS:
+  Record<
+    string,
+    IconoMenu
+  > = {
+    inicio: {
+      viewBox:
+        '0 0 24 24',
+
+      path:
+        'M3 10.75 12 3l9 7.75M5.25 9.75V21h13.5V9.75M9 21v-5.25h6V21',
+    },
+
+    organizaciones: {
+      viewBox:
+        '0 0 24 24',
+
+      path:
+        'M4.5 20.25h15M6.75 18V7.5A1.5 1.5 0 0 1 8.25 6h7.5a1.5 1.5 0 0 1 1.5 1.5V18M9 9.75h.01M9 12.75h.01M9 15.75h.01M12 9.75h.01M12 12.75h.01M12 15.75h.01M15 9.75h.01M15 12.75h.01M15 15.75h.01',
+    },
+
+    planes: {
+      viewBox:
+        '0 0 24 24',
+
+      path:
+        'M6 4.5h12a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V6A1.5 1.5 0 0 1 6 4.5ZM8 8h8M8 12h8M8 16h5',
+    },
+
+    actas: {
+      viewBox:
+        '0 0 24 24',
+
+      path:
+        'M7.5 3.75v2.25M16.5 3.75v2.25M4.5 8.25h15M6.75 20.25h10.5a1.5 1.5 0 0 0 1.5-1.5v-12a1.5 1.5 0 0 0-1.5-1.5H6.75a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5ZM9 12h6M9 15h4.5',
+    },
+
+    compromisos: {
+      viewBox:
+        '0 0 24 24',
+
+      path:
+        'M6.75 3.75h10.5A1.5 1.5 0 0 1 18.75 5.25v13.5a1.5 1.5 0 0 1-1.5 1.5H6.75a1.5 1.5 0 0 1-1.5-1.5V5.25a1.5 1.5 0 0 1 1.5-1.5ZM8.5 8.25l1.25 1.25 2.25-2.5M13.5 8.5h2.5M8.5 13.25l1.25 1.25 2.25-2.5M13.5 13.5h2.5',
+    },
+
+    usuarios: {
+      viewBox:
+        '0 0 24 24',
+
+      path:
+        'M15 19.5v-.75A3.75 3.75 0 0 0 11.25 15h-3a3.75 3.75 0 0 0-3.75 3.75v.75M13.5 7.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0ZM19.5 19.5v-.75a3.75 3.75 0 0 0-3-3.65M14.25 5.1a2.25 2.25 0 0 1 0 4.3',
+    },
+
+    paises: {
+      viewBox:
+        '0 0 24 24',
+
+      path:
+        'M3.75 12a8.25 8.25 0 1 0 16.5 0 8.25 8.25 0 1 0-16.5 0ZM3.75 12h16.5M12 3.75c2.4 2.2 3.75 5.13 3.75 8.25S14.4 18.05 12 20.25M12 3.75C9.6 5.95 8.25 8.88 8.25 12S9.6 18.05 12 20.25',
+    },
+
+    coberturas: {
+      viewBox:
+        '0 0 24 24',
+
+      path:
+        'M4.5 18.75h15M6.5 15.5l3-4 3 2.25 4.75-6.25',
+    },
+
+    programas: {
+      viewBox:
+        '0 0 24 24',
+
+      path:
+        'M4.5 6.75h15M4.5 12h10M4.5 17.25h15',
+    },
+
+    cotizaciones: {
+      viewBox: '0 0 24 24',
+      path: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6ZM14 3v6h6M8 13h8M8 17h5',
+    },
+    reportes: {
+      viewBox: '0 0 24 24',
+      path: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6ZM14 3v6h6M8 17v-3m4 3v-6m4 6v-4',
+    },
+
+    invitados: {
+      viewBox: '0 0 24 24',
+      path: 'M14 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M11 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM18 5v6m-3-3h6',
+    },
+
+    auditoria: {
+      viewBox: '0 0 24 24',
+      path: 'm12 3-8 3v6c0 4 3.3 7 8 9 4.7-2 8-5 8-9V6l-8-3ZM8.5 12l2.5 2.5 4.5-5',
+    },
+
+    default: {
+      viewBox:
+        '0 0 24 24',
+
+      path:
+        'M5 12h14',
+    },
+  };
+
+function obtenerIcono(
+  ruta: string
+) {
+  if (
+    ruta === '/app'
+  ) {
+    return ICONOS.inicio;
+  }
+
+  if (
+    ruta.startsWith(
+      '/app/organizaciones'
+    )
+  ) {
+    return ICONOS.organizaciones;
+  }
+
+  if (
+    ruta.startsWith(
+      '/app/planes'
+    )
+  ) {
+    return ICONOS.planes;
+  }
+
+  if (
+    ruta.startsWith(
+      '/app/actas'
+    )
+  ) {
+    return ICONOS.actas;
+  }
+
+  if (
+    ruta.startsWith(
+      '/app/compromisos'
+    )
+  ) {
+    return ICONOS.compromisos;
+  }
+
+  if (
+    ruta.startsWith(
+      '/admin/usuarios'
+    )
+  ) {
+    return ICONOS.usuarios;
+  }
+
+  if (
+    ruta.startsWith(
+      '/admin/paises'
+    )
+  ) {
+    return ICONOS.paises;
+  }
+
+  if (
+    ruta.startsWith(
+      '/admin/coberturas'
+    )
+  ) {
+    return ICONOS.coberturas;
+  }
+
+  if (
+    ruta.startsWith(
+      '/admin/programas'
+    )
+  ) {
+    return ICONOS.programas;
+  }
+
+  if (ruta.startsWith('/app/cotizaciones')) return ICONOS.cotizaciones;
+  if (ruta.startsWith('/app/reportes')) return ICONOS.reportes;
+  if (ruta.startsWith('/admin/invitados')) return ICONOS.invitados;
+  if (ruta.startsWith('/admin/auditoria')) return ICONOS.auditoria;
+
+  return ICONOS.default;
+}
+---
+
+<Layout title={title} navegacionInterna>
+  <InactivityLogout
+    client:load
+    minutos={
+      MINUTOS_INACTIVIDAD
+    }
+  />
+
+  <div
+    class="flex h-screen overflow-hidden bg-[#fafafa]"
+  >
+    <!-- ========================================= -->
+    <!-- SIDEBAR ESCRITORIO                       -->
+    <!-- ========================================= -->
+
+    <aside
+      class="fge-sidebar hidden h-screen w-[250px] shrink-0 flex-col overflow-y-auto bg-paleta-morado-300 px-4 py-5 text-white md:flex"
+    >
+      <!-- Logo -->
+      <a
+        href="/app"
+        aria-label="Ir al inicio"
+        class="fge-logo flex h-[74px] shrink-0 items-center justify-center"
+      >
+        <img
+          src="/icons/logo-fge.png"
+          alt="Fundación Gestionar Esperanzas"
+          width="1144"
+          height="326"
+          class="max-h-full w-[220px] max-w-full object-contain"
+        />
+      </a>
+
+      <!-- País activo -->
+      <div class="fge-pais mt-3">
+        <p
+          class="mb-2 px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/55"
+        >
+          País activo
+        </p>
+
+        <SelectorPais
+          paises={paises}
+          paisActivoId={paisActivoId}
+          esAdministrador={esAdministrador}
+          retorno={retorno}
+        />
+      </div>
+
+      <!-- Separador -->
+      <div class="fge-separador my-5 h-px bg-white/10"></div>
+
+      <!-- Navegación -->
+      <nav
+        aria-label="Navegación principal"
+        class="fge-nav flex-1"
+      >
+        <ul class="space-y-1">
+          {
+            enlaces.map((item) => {
+              const icono =
+                obtenerIcono(
+                  item.rutaBase
+                );
+
+              return (
+                <li>
+                  <a
+                    href={item.href}
+                    aria-current={
+                      item.activa
+                        ? 'page'
+                        : undefined
+                    }
+                    class:list={[
+                      'fge-nav-item group flex min-h-12 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-colors duration-150',
+
+                      item.activa
+                        ? 'bg-[#12734f] font-semibold text-white'
+                        : 'font-medium text-white/78 hover:bg-white/10 hover:text-white',
+                    ]}
+                  >
+                    <svg
+                      viewBox={icono.viewBox}
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class:list={[
+                        'size-[18px] shrink-0',
+
+                        item.activa
+                          ? 'text-white'
+                          : 'text-white/60 group-hover:text-white',
+                      ]}
+                      aria-hidden="true"
+                    >
+                      <path
+                        d={icono.path}
+                      />
+                    </svg>
+
+                    <span class="truncate">
+                      {item.texto}
+                    </span>
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+
+      <!-- Usuario -->
+      <div class="fge-usuario border-t border-white/15 pt-4">
+        <div class="flex items-center gap-3 px-1">
+          <div
+            class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#2f2753]"
+          >
+            {iniciales}
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <p
+              class="truncate text-sm font-semibold text-white"
+            >
+              {usuarioVisible}
+            </p>
+
+            <p
+              class="truncate text-xs text-white/55"
+            >
+              {rolVisible}
+            </p>
+          </div>
+        </div>
+
+        <a
+          href="/logout"
+          data-astro-reload
+          data-astro-prefetch="false"
+          class="mt-4 flex min-h-12 w-full items-center justify-center rounded-xl border border-white/15 px-3 text-xs font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+        >
+          Cerrar sesión
+        </a>
+      </div>
+    </aside>
+
+    <!-- ========================================= -->
+    <!-- CONTENIDO                                 -->
+    <!-- ========================================= -->
+
+    <div
+      class="flex min-w-0 flex-1 flex-col overflow-hidden"
+    >
+      <!-- Header móvil -->
+      <header
+        class="sticky top-0 z-50 border-b border-borde-suave bg-white px-4 py-3 md:hidden"
+      >
+        <div
+          class="flex items-center justify-between gap-3"
+        >
+          <a
+            href="/app"
+            class="flex h-12 w-[140px] min-w-0 items-center"
+            aria-label="Inicio · Fundación Gestionar Esperanzas"
+          >
+            <LogoInstitucional />
+          </a>
+
+          <details
+            class="fge-mobile-menu group relative"
+          >
+            <summary
+              class="flex size-12 cursor-pointer list-none items-center justify-center rounded-xl border border-borde-campo bg-white text-marca-secundario transition-colors hover:bg-marca-primario-suave [&::-webkit-details-marker]:hidden"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 group-open:hidden" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+              <svg aria-hidden="true" viewBox="0 0 24 24" class="hidden size-5 group-open:block" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="m6 6 12 12M18 6 6 18" />
+              </svg>
+
+              <span
+                class="sr-only"
+              >
+                Menú
+              </span>
+            </summary>
+
+            <nav
+              aria-label="Navegación principal"
+              class="absolute right-0 top-full z-50 mt-2 max-h-[calc(100dvh-6rem)] w-[280px] overflow-y-auto overscroll-contain rounded-2xl border border-borde bg-white shadow-xl"
+            >
+              <!-- País móvil -->
+              <div
+                class="border-b border-borde p-4"
+              >
+                <p
+                  class="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-texto-secundario"
+                >
+                  País activo
+                </p>
+
+                <SelectorPais
+                  id="pais-activo-movil"
+                  paises={paises}
+                  paisActivoId={
+                    paisActivoId
+                  }
+                  esAdministrador={
+                    esAdministrador
+                  }
+                  retorno={
+                    retorno
+                  }
+                />
+              </div>
+
+              <!-- Links móvil -->
+              <ul
+                class="space-y-1 p-3"
+              >
+                {
+                  enlaces.map(
+                    (item) => {
+                      const icono =
+                        obtenerIcono(
+                          item.rutaBase
+                        );
+
+                      return (
+                        <li>
+                          <a
+                            href={
+                              item.href
+                            }
+                            aria-current={
+                              item.activa
+                                ? 'page'
+                                : undefined
+                            }
+                            class:list={[
+                              'flex min-h-12 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-colors',
+
+                              item.activa
+                                ? 'bg-[#12734f] font-semibold text-white'
+                                : 'font-medium text-texto hover:bg-fondo',
+                            ]}
+                          >
+                            <svg
+                              viewBox={
+                                icono.viewBox
+                              }
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.8"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              class="size-[18px] shrink-0"
+                              aria-hidden="true"
+                            >
+                              <path
+                                d={
+                                  icono.path
+                                }
+                              >
+                              </path>
+                            </svg>
+
+                            <span>
+                              {
+                                item.texto
+                              }
+                            </span>
+                          </a>
+                        </li>
+                      );
+                    }
+                  )
+                }
+              </ul>
+
+              <!-- Cuenta móvil -->
+              <div
+                class="border-t border-borde p-4"
+              >
+                <div
+                  class="flex items-center gap-3"
+                >
+                  <div
+                    class="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#2f2753] text-xs font-bold text-white"
+                  >
+                    {
+                      iniciales
+                    }
+                  </div>
+
+                  <div
+                    class="min-w-0 flex-1"
+                  >
+                    <p
+                      class="truncate text-sm font-semibold text-texto"
+                    >
+                      {
+                        usuarioVisible
+                      }
+                    </p>
+
+                    <p
+                      class="truncate text-xs text-texto-secundario"
+                    >
+                      {
+                        rolVisible
+                      }
+                    </p>
+                  </div>
+                </div>
+
+                <a
+                  href="/logout"
+                  data-astro-reload
+                  data-astro-prefetch="false"
+                  class="mt-4 flex min-h-12 w-full items-center justify-center rounded-xl border border-borde px-3 text-xs font-semibold text-texto transition-colors hover:bg-fondo"
+                >
+                  Cerrar sesión
+                </a>
+              </div>
+            </nav>
+          </details>
+        </div>
+      </header>
+
+      <!-- Aviso solo lectura -->
+      {
+        paisActivo &&
+        !paisActivo.puedeEscribir && (
+          <div
+            id="toast-solo-lectura"
+            role="status"
+            class="fixed bottom-4 right-4 z-50 flex items-center gap-3 rounded-xl bg-[#251c42] px-4 py-3 text-sm text-white shadow-lg transition-opacity duration-500"
+          >
+            <svg
+              class="size-5 text-paleta-amarillo"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+
+            <div>
+              Estás consultando{' '}
+              <strong>
+                {
+                  paisActivo.nombre
+                }
+              </strong>
+              . Solo lectura.
+            </div>
+
+            <button
+              onclick="document.getElementById('toast-solo-lectura')?.remove()"
+              class="ml-2 text-white/50 hover:text-white"
+            >
+              ✕
+            </button>
+          </div>
+        )
+      }
+
+      <script>
+        setTimeout(() => {
+          const toast =
+            document.getElementById(
+              'toast-solo-lectura'
+            );
+
+          if (toast) {
+            toast.style.opacity =
+              '0';
+
+            setTimeout(
+              () =>
+                toast.remove(),
+              500
+            );
+          }
+        }, 5000);
+      </script>
+
+      <!-- Migas -->
+      <Migas
+        migas={migas}
+        contexto={contexto}
+        pais={paisDeLaRuta}
+      />
+
+      <!-- Contenido principal -->
+      <main
+        tabindex="0"
+        class="flex-1 overflow-y-auto px-5 py-6 focus-visible:outline-offset-[-3px] md:px-8 md:py-7"
+      >
+        <div class="mx-auto w-full max-w-[1600px]">
+          <slot />
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ========================================= -->
+  <!-- ESTILOS ESPECÍFICOS DEL SHELL             -->
+  <!-- ========================================= -->
+
+  <script>
+    document.addEventListener('submit', ({ target }) => {
+      // Los formularios existentes conservan su envío nativo. Los filtros
+      // del dashboard ya usan el router para actualizar sus regiones.
+      if (target instanceof HTMLFormElement && !target.closest('[data-dashboard]')) {
+        target.setAttribute('data-astro-reload', '');
+      }
+    }, true);
+  </script>
+
+  <style is:global>
+    /*
+     * Selector de país dentro del sidebar.
+     *
+     * Quitamos el label original porque ya tenemos
+     * "PAÍS ACTIVO" como etiqueta superior.
+     */
+
+    .fge-sidebar form {
+      display: flex;
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch !important;
+      gap: 0;
+    }
+
+    /*
+    * Selector de país integrado visualmente al sidebar.
+    * Ya mostramos "PAÍS ACTIVO" arriba, por eso ocultamos
+    * el label interno del componente.
+    */
+    .fge-sidebar label[for='pais-activo'] {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
+
+    .fge-sidebar select#pais-activo {
+      width: 100%;
+      min-height: 48px; /* RNF11 */
+
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 0.75rem;
+
+      background-color: #383165;
+      color: #ffffff;
+
+      padding-left: 0.875rem;
+      padding-right: 2rem;
+
+      font-size: 0.875rem;
+      font-weight: 500;
+
+      box-shadow: none;
+
+      transition:
+        background-color 150ms ease,
+        border-color 150ms ease;
+    }
+
+    .fge-sidebar select#pais-activo:hover {
+      background-color: #423c76;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .fge-sidebar select#pais-activo:focus {
+      outline: 2px solid #199d6b;
+      outline-offset: 2px;
+    }
+
+    .fge-sidebar select#pais-activo option {
+      background-color: #ffffff;
+      color: #1a1a1a;
+    }
+
+    /*
+     * Menú móvil.
+     */
+
+    .fge-mobile-menu form {
+      display: flex;
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch !important;
+      gap: 0.35rem;
+    }
+
+    .fge-mobile-menu label[for='pais-activo-movil'] {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
+
+    .fge-mobile-menu select#pais-activo-movil {
+      width: 100%;
+      min-height: 48px; /* RNF11 */
+      border-radius: 0.75rem;
+      font-size: 0.875rem;
+    }
+
+    /* ---------------------------------------------------------
+   Adaptación vertical de la sidebar
+   --------------------------------------------------------- */
+
+.fge-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+.fge-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.fge-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fge-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+}
+
+/*
+ * Pantallas con menor altura:
+ * notebooks 1366x768, ventanas no maximizadas, etc.
+ */
+@media (max-height: 850px) and (min-width: 768px) {
+  .fge-sidebar {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .fge-logo {
+    height: 58px;
+  }
+
+  .fge-logo img {
+    width: 190px;
+    transform: translateY(2px);
+  }
+
+  .fge-pais {
+    margin-top: 0.5rem;
+  }
+
+  .fge-pais > p {
+    margin-bottom: 0.35rem;
+  }
+
+  .fge-separador {
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .fge-nav > ul {
+    gap: 0.125rem;
+  }
+
+  /* RNF11: se compacta el relleno, nunca el area de toque de 48 px. */
+  .fge-nav-item {
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+  }
+
+  .fge-usuario {
+    padding-top: 0.75rem;
+  }
+
+  .fge-usuario > a {
+    margin-top: 0.65rem;
+  }
+}
+
+  /*
+  * Pantallas realmente bajas.
+  * Aquí comprimimos un poco más, pero mantenemos
+  * todas las opciones disponibles.
+  */
+  @media (max-height: 700px) and (min-width: 768px) {
+    .fge-logo {
+      height: 48px;
+    }
+
+    .fge-logo img {
+      width: 172px;
+    }
+
+    .fge-pais {
+      margin-top: 0.35rem;
+    }
+
+    .fge-pais > p {
+      display: none;
+    }
+
+    .fge-separador {
+      margin-top: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .fge-nav-item {
+      padding-top: 0.35rem;
+      padding-bottom: 0.35rem;
+    }
+  }
+  </style>
+</Layout>

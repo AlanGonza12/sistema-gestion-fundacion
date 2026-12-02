@@ -1,0 +1,11 @@
+---
+import PaginaError from '@/components/layout/PaginaError.astro';
+
+Astro.response.status = 500;
+---
+
+<PaginaError
+  codigo={500}
+  titulo="No pudimos cargar la página"
+  mensaje="Ocurrió un problema al procesar tu solicitud. Intenta de nuevo en unos momentos."
+/>

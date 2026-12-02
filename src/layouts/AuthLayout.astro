@@ -1,0 +1,17 @@
+---
+import Publico from '@/components/publico/Publico.astro';
+import '@/styles/acceso.css';
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<Publico title={title} description="Accesos de Fundación Gestionar Esperanzas." actual={Astro.url.pathname}>
+  <div class="acceso-vista acceso-vista-centrada">
+    <div id="contenido-acceso" tabindex="-1" class="acceso-contenido">
+      <slot />
+    </div>
+  </div>
+</Publico>

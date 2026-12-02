@@ -1,0 +1,427 @@
+---
+// HU09, HU10: ficha de una Organizacion (RF22-RF26, RF75) y punto de
+// partida para consultar sus antecedentes (RF21).
+import { z } from 'zod';
+
+import AppLayout from '@/layouts/AppLayout.astro';
+import NavegacionOrganizacion from '@/components/layout/NavegacionOrganizacion.astro';
+import ArchivoOrganizacion from '@/components/organizaciones/ArchivoOrganizacion';
+import ProgramasPorPlanes from '@/components/organizaciones/ProgramasPorPlanes.astro';
+import Etiqueta from '@/components/ui/Etiqueta';
+
+import { ESTADOS_ORGANIZACION } from '@/lib/constants';
+import { puedeEscribirPais } from '@/modules/auth/permisos';
+import { obtenerFichaOrganizacion } from '@/modules/organizaciones/queries';
+
+import {
+  listarPlanes,
+  type PlanResumen,
+} from '@/modules/planes/queries';
+
+import {
+  ETIQUETA_TIPO_ORGANIZACION,
+  ETIQUETA_TIPO_TELEFONO,
+  ETIQUETA_TITULAR,
+} from '@/modules/organizaciones/presentacion';
+
+/* ------------------------------------------------------------------ */
+/* Organización                                                       */
+/* ------------------------------------------------------------------ */
+
+const id = z.uuid().safeParse(Astro.params.id);
+
+const organizacion = id.success
+  ? await obtenerFichaOrganizacion(
+      Astro.locals.supabase,
+      id.data
+    )
+  : null;
+
+if (!organizacion) {
+  return new Response(null, {
+    status: 404,
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Contactos                                                          */
+/* ------------------------------------------------------------------ */
+
+// Los contactos se guardan como jsonb con su tipo y titular (RF22, RF23).
+type Telefono = {
+  numero?: string;
+  tipo?: string;
+  titular?: string;
+};
+
+type Correo = {
+  posee?: boolean;
+  direccion?: string;
+  titular?: string;
+};
+
+type Redes = {
+  posee?: boolean;
+  enlaces?: string[];
+};
+
+const telefono =
+  (organizacion.telefono ?? {}) as Telefono;
+
+const correo =
+  (organizacion.correo ?? {}) as Correo;
+
+const redes =
+  (organizacion.redes_sociales ?? {}) as Redes;
+
+/* ------------------------------------------------------------------ */
+/* Estado y permisos                                                  */
+/* ------------------------------------------------------------------ */
+
+const historica =
+  organizacion.estado ===
+  ESTADOS_ORGANIZACION.HISTORICA;
+
+// Gate 1: editar, archivar y reactivar solo se ofrecen en un pais con
+// escritura; en uno de solo consulta la ficha se ve sin acciones.
+const puedeEscribir =
+  await puedeEscribirPais(
+    Astro.locals.supabase,
+    organizacion.pais_id
+  );
+
+const tipo =
+  organizacion.tipo === 'otra' &&
+  organizacion.tipo_otro
+    ? `Otra: ${organizacion.tipo_otro}`
+    : (
+        ETIQUETA_TIPO_ORGANIZACION[
+          organizacion.tipo
+        ] ?? organizacion.tipo
+      );
+
+/* ------------------------------------------------------------------ */
+/* S3-T07 · Programas obtenidos mediante Planes                       */
+/* ------------------------------------------------------------------ */
+
+/*
+ * La ficha ya no obtiene Programas desde asociaciones directas.
+ *
+ * La única relación presentada aquí es:
+ *
+ * Organización -> Plan -> Programa
+ *
+ * ProgramasPorPlanes se encarga de:
+ * - eliminar visualmente duplicados de Programa;
+ * - conservar cada Plan individual;
+ * - mantener visibles Programas cerrados con Planes históricos;
+ * - mostrar estado vacío si no existen Planes.
+ */
+
+let planes: PlanResumen[] = [];
+let errorPlanes = false;
+
+try {
+  planes = await listarPlanes(
+    Astro.locals.supabase,
+    {
+      organizacionId: organizacion.id,
+    }
+  );
+} catch (error) {
+  console.error(
+    '[organizaciones/ficha] No se pudieron cargar los Planes:',
+    error
+  );
+
+  errorPlanes = true;
+}
+
+/* ------------------------------------------------------------------ */
+/* Presentación                                                       */
+/* ------------------------------------------------------------------ */
+
+const migas = [
+  {
+    etiqueta: 'Organizaciones',
+    href: '/app/organizaciones',
+  },
+  {
+    etiqueta: organizacion.nombre,
+  },
+];
+
+const datos: [string, string][] = [
+  [
+    'Tipo',
+    tipo,
+  ],
+  [
+    'Representante, dirigente o líder',
+    organizacion.representante,
+  ],
+  [
+    'Teléfono',
+    telefono.numero
+      ? `${telefono.numero} · ${
+          ETIQUETA_TIPO_TELEFONO[
+            telefono.tipo ?? ''
+          ] ?? '—'
+        } · titular: ${
+          ETIQUETA_TITULAR[
+            telefono.titular ?? ''
+          ] ?? '—'
+        }`
+      : '—',
+  ],
+  [
+    'Correo',
+    correo.posee &&
+    correo.direccion
+      ? `${correo.direccion} · titular: ${
+          ETIQUETA_TITULAR[
+            correo.titular ?? ''
+          ] ?? '—'
+        }`
+      : 'No posee',
+  ],
+  [
+    'Redes sociales',
+    redes.posee &&
+    redes.enlaces?.length
+      ? redes.enlaces.join(', ')
+      : 'No posee',
+  ],
+  [
+    'País',
+    organizacion.pais?.nombre ?? '—',
+  ],
+  [
+    'Región o departamento',
+    organizacion.region,
+  ],
+  [
+    'Comuna o municipio',
+    organizacion.comuna,
+  ],
+  [
+    'Dirección',
+    organizacion.direccion,
+  ],
+  [
+    'Público objetivo',
+    organizacion.publico_objetivo,
+  ],
+  [
+    'Beneficiarios atendidos',
+    new Intl.NumberFormat('es').format(
+      organizacion.beneficiarios_atendidos
+    ),
+  ],
+];
+---
+
+<AppLayout
+  title={organizacion.nombre}
+  migas={migas}
+  paisId={organizacion.pais_id}
+>
+  <!-- Contenedor principal modificado a w-full para ocupar todo el ancho disponible -->
+  <div class="organizaciones-fase1 detalle-organizacion w-full space-y-6">
+
+    <header class="space-y-2">
+
+      <div class="flex flex-wrap items-center gap-3">
+
+        <h1 class="text-3xl font-bold text-texto">
+          {organizacion.nombre}
+        </h1>
+
+        {
+          historica
+            ? (
+              <Etiqueta
+                texto="Histórica"
+                variante="neutro"
+              />
+            )
+            : (
+              <Etiqueta
+                texto="Activa"
+                variante="verde"
+              />
+            )
+        }
+
+      </div>
+
+      {
+        historica && (
+          <p class="text-texto-secundario">
+            Ya no es acompañada. Sus antecedentes se conservan en solo lectura.
+          </p>
+        )
+      }
+
+      {
+        puedeEscribir && (
+          <div class="flex flex-wrap gap-2 pt-2">
+
+            {
+              !historica && (
+                <a
+                  href={`/app/organizaciones/${organizacion.id}/editar`}
+                  class="touch-target inline-flex items-center justify-center rounded-md bg-marca-primario px-4 font-semibold text-texto-invertido hover:bg-marca-primario-hover"
+                >
+                  Editar ficha
+                </a>
+              )
+            }
+
+            <ArchivoOrganizacion
+              client:load
+              id={organizacion.id}
+              nombre={organizacion.nombre}
+              historica={historica}
+            />
+
+          </div>
+        )
+      }
+
+    </header>
+
+    <NavegacionOrganizacion
+      organizacionId={organizacion.id}
+      actual="ficha"
+    />
+
+    {/* -------------------------------------------------------------- */}
+    {/* Datos                                                          */}
+    {/* -------------------------------------------------------------- */}
+
+    <section
+      aria-labelledby="titulo-datos"
+      class="rounded-md border border-borde bg-superficie p-4 md:p-6 w-full"
+    >
+      <h2
+        id="titulo-datos"
+        class="text-xl font-bold text-texto"
+      >
+        Datos de la Organización
+      </h2>
+
+      <dl class="mt-4 grid gap-x-6 gap-y-4 md:grid-cols-2">
+
+        {
+          datos.map(
+            ([etiqueta, valor]) => (
+              <div>
+
+                <dt class="text-sm font-semibold text-texto-secundario">
+                  {etiqueta}
+                </dt>
+
+                <dd class="mt-1 break-words text-texto">
+                  {valor}
+                </dd>
+
+              </div>
+            )
+          )
+        }
+
+      </dl>
+    </section>
+
+    {/* -------------------------------------------------------------- */}
+    {/* Programas mediante Planes                                      */}
+    {/* -------------------------------------------------------------- */}
+
+    <section
+      aria-labelledby="titulo-programas"
+      class="rounded-md border border-borde bg-superficie p-4 md:p-6 w-full"
+    >
+
+      <div class="mb-4">
+
+        <h2
+          id="titulo-programas"
+          class="text-xl font-bold text-texto"
+        >
+          Programas relacionados
+        </h2>
+
+        <p class="mt-1 text-sm text-texto-secundario">
+          Programas obtenidos mediante los Planes de Intervención de esta Organización.
+        </p>
+
+      </div>
+
+      {
+        errorPlanes ? (
+          <div
+            role="alert"
+            class="rounded-md border border-red-200 bg-red-50 p-4"
+          >
+
+            <p class="font-semibold text-red-900">
+              No se pudieron cargar los Programas relacionados.
+            </p>
+
+            <p class="mt-1 text-sm text-red-800">
+              Ocurrió un problema al consultar los Planes. Intente nuevamente.
+            </p>
+
+            <a
+              href={Astro.url.pathname}
+              class="touch-target mt-4 inline-flex min-h-12 items-center justify-center rounded-md border border-red-300 bg-white px-4 text-sm font-semibold text-red-800 hover:bg-red-100"
+            >
+              Reintentar
+            </a>
+
+          </div>
+        ) : (
+          <ProgramasPorPlanes
+            planes={planes}
+          />
+        )
+      }
+
+    </section>
+
+    {/* -------------------------------------------------------------- */}
+    {/* Descripción                                                    */}
+    {/* -------------------------------------------------------------- */}
+
+    <section
+      aria-labelledby="titulo-descripcion"
+      class="rounded-md border border-borde bg-superficie p-4 md:p-6 w-full"
+    >
+
+      <h2
+        id="titulo-descripcion"
+        class="text-xl font-bold text-texto"
+      >
+        Descripción general
+      </h2>
+
+      <p class="mt-2 whitespace-pre-line text-texto">
+        {organizacion.descripcion}
+      </p>
+
+      <h2 class="mt-6 text-xl font-bold text-texto">
+        Objetivos acordados
+      </h2>
+
+      <p class="mt-2 whitespace-pre-line text-texto">
+        {
+          organizacion.objetivos_acordados ||
+          'Aún no se registran objetivos acordados.'
+        }
+      </p>
+
+    </section>
+
+  </div>
+</AppLayout>

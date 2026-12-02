@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "hashEncoding": "sha256-utf8-lf",
+  "sourceCommit": "ff8db6d5202a5a9f2632049aa869049d0c15b45d",
+  "files": {
+    "00-esquema-referencia.sql": "66bc41198764175e93beb874a447caf88d9c4690963642a437a609a137f03a04",
+    "01-politicas-storage-referencia.sql": "ff27db4dc0dd8dfb0878de5a49a5995c410170c9c4087731a6eeeb772edc7419",
+    "02-datos-iniciales.sql": "db9a4e87dc753cc8c01ecacc40fe876070680e00371f645860d70accff4eecb2",
+    "03-buckets-referencia.sql": "f4cfdf18c23023078c4fb371a414265fae49dc8f0ee1ca136636af7fec406527",
+    "04-verificar-instalacion.sql": "876515bf6675e10b30f7e604d8294564fd175f338cccd661926bdf85ccb2ce21",
+    "administrador-inicial.md": "6a101fae85e381284af0d9a339cdb111bfb9619b8aceb6655d7c7a131d2d6fe2",
+    "datos-iniciales.json": "3c75ae23ad74ed9593e255e6503ce362f751421b84d7a7febe26cb0875ba3ba1",
+    "procedencia.json": "2b8c968dcfb71da6af2ea4f7c7a58c8122e2f06d9f045992599fe9bec0dfecab",
+    "README.md": "9799b1e9d92b7d167403261914abc236463c740761a5eae949a7aa4651e5c0e2",
+    "validacion.md": "f492161a44e76c39e6434b3d2bff0917b1535d05d7d0c8db8e21be13919f6144",
+    "verificar.mjs": "c9a56e8b609005891ca545df867b84c1df6ac8b4235de1e48f49a07d40ded48d",
+    "05-retirar-publicaciones-anonimas.sql": "50e115dffdc2768f0a0e907c41d5d5aae1cfee95c07d5bf5c7158b28a89ffc7e",
+    "06-corregir-hallazgos-auditoria.sql": "c8fc54155686dab528c9542d0c2e615ff0acc582a19e8f5ce5e36b46df9fc13f",
+    "07-permisos-catalogo-cotizaciones.sql": "09a49719524450e8679dbcf8687c48593e043ce2a6e6ed6a175b7f261e8b11e7",
+    "08-bandeja-cotizaciones.sql": "33c16404ddfa7ea2808447df03e3ad253161ed3d845f73fa53bbb2c1aa669b56"
+  }
+}

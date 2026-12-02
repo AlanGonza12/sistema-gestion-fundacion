@@ -1,0 +1,18 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import './publico.css';
+import CabeceraPublica from './CabeceraPublica.astro';
+import PiePublico from './PiePublico.astro';
+
+interface Props { title: string; description: string; actual?: string }
+const { title, description, actual } = Astro.props;
+---
+
+<Layout title={title} description={description}>
+  <div class="publico">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <CabeceraPublica actual={actual} />
+    <main id="contenido" tabindex="-1"><slot /></main>
+    <PiePublico />
+  </div>
+</Layout>

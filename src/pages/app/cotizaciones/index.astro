@@ -1,0 +1,82 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import { cabecerasCotizaciones, exigirGestionCotizaciones, gestionarCotizacionHttp, presentarErrorCotizaciones } from '@/modules/cotizaciones/http';
+import { consultarBandejaCotizaciones } from '@/modules/cotizaciones/persistencia';
+import { filtrosBandejaSchema, estadosCotizacion } from '@/modules/cotizaciones/schemas';
+import '@/styles/cotizaciones.css';
+export const prerender = false;
+cabecerasCotizaciones(Astro.response.headers);
+exigirGestionCotizaciones(Astro.locals);
+let error = '';
+let bandeja: Awaited<ReturnType<typeof consultarBandejaCotizaciones>> = { solicitudes: [], total: 0, hayMas: false, porEstado: {} };
+const validacion = filtrosBandejaSchema.safeParse({ estado: Astro.url.searchParams.get('estado') || undefined, paisId: Astro.url.searchParams.get('paisId') || undefined, busqueda: Astro.url.searchParams.get('busqueda') || undefined, pagina: Astro.url.searchParams.get('pagina') ?? 1 });
+const filtros = validacion.success ? validacion.data : { pagina: 1 };
+const enlace = (cambios: Record<string, string | undefined> = {}) => {
+  const parametros = new URLSearchParams({ pagina: String(filtros.pagina), ...(filtros.estado ? { estado: filtros.estado } : {}), ...(filtros.paisId ? { paisId: filtros.paisId } : {}), ...(filtros.busqueda ? { busqueda: filtros.busqueda } : {}) });
+  for (const [clave, valor] of Object.entries(cambios)) valor ? parametros.set(clave, valor) : parametros.delete(clave);
+  return `/app/cotizaciones?${parametros}`;
+};
+let abierta = Astro.url.searchParams.get('abierta');
+if (Astro.request.method === 'POST') {
+  try {
+    if (!validacion.success) throw validacion.error;
+    const datos = Object.fromEntries(await Astro.request.formData()); abierta = String(datos.cotizacionId ?? '');
+    await gestionarCotizacionHttp(Astro, datos);
+    return Astro.redirect(enlace({ resultado: 'actualizado', abierta: abierta ?? undefined }) + `#cotizacion-${abierta}`, 303);
+  } catch (fallo) { const respuesta = presentarErrorCotizaciones(fallo); error = respuesta.mensaje; Astro.response.status = respuesta.status; }
+}
+try { if (!validacion.success) throw validacion.error; bandeja = await consultarBandejaCotizaciones(Astro.locals.supabase, filtros); }
+catch (fallo) { const respuesta = presentarErrorCotizaciones(fallo); error ||= respuesta.mensaje; Astro.response.status = respuesta.status; }
+const etiquetaEstado: Record<string, string> = { solicitada: 'Solicitada', en_gestion: 'En gestión', cotizada: 'Cotizada', cerrada: 'Cerrada', rechazada: 'Rechazada' };
+const fecha = (valor: string) => new Date(valor).toLocaleString('es-CL', { dateStyle: 'medium', timeStyle: 'short' });
+const numero = (valor: number) => valor.toLocaleString('es-CL');
+const paises = Astro.locals.paises;
+const paisPropio = paises.find(pais => pais.id === Astro.locals.paisId);
+const administrador = Astro.locals.rol === 'administrador';
+const conFiltros = !!(filtros.estado || filtros.paisId || filtros.busqueda);
+const paginas = Math.max(1, Math.ceil(bandeja.total / 20));
+if (!error && filtros.pagina > paginas) {
+  const destino = new URL(Astro.url);
+  destino.searchParams.set('pagina', String(paginas));
+  return Astro.redirect(destino.pathname + destino.search + destino.hash, 302);
+}
+---
+<AppLayout title="Cotizaciones" migas={[{ etiqueta: 'Cotizaciones' }]}>
+<div class="cotizaciones" data-cotizaciones>
+  <header class="cotizaciones-titulo"><div><h1>Cotizaciones</h1><p>Revisa las solicitudes del catálogo y da seguimiento a cada contacto.</p></div><span class="cotizaciones-alcance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>{administrador ? 'Todos los países' : paisPropio?.nombre ?? 'Tu país asignado'}</span></header>
+  <div class="cotizaciones-aviso" role="status" data-cotizaciones-estado>{Astro.url.searchParams.get('resultado') === 'actualizado' ? 'Cotización actualizada.' : ''}</div>
+  <div class="cotizaciones-error" role="alert" data-cotizaciones-error hidden={!error}>{error}</div>
+  <section class="cotizaciones-panel" aria-label="Bandeja de cotizaciones">
+    <div class="cotizaciones-filtros">
+      <form method="GET" data-astro-reload data-filtros-cotizaciones>
+        <label class="cotizaciones-busqueda"><span>Buscar solicitud</span><div class="cotizaciones-campo-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" name="busqueda" maxlength="200" value={filtros.busqueda ?? ''} placeholder="Referencia, nombre, correo o producto" /></div></label>
+        <label><span>Estado</span><select name="estado"><option value="">Todos los estados</option>{estadosCotizacion.map(estado => <option value={estado} selected={filtros.estado === estado}>{etiquetaEstado[estado]}</option>)}</select></label>
+        {administrador && <label><span>País</span><select name="paisId"><option value="">Todos los países</option>{paises.map(pais => <option value={pais.id} selected={filtros.paisId === pais.id}>{pais.nombre}</option>)}</select></label>}
+        <button class="cotizaciones-boton secundario" type="submit">Filtrar</button>{conFiltros && <a class="cotizaciones-limpiar" href="/app/cotizaciones" data-astro-reload data-astro-prefetch="false" data-enlace-bandeja>Limpiar filtros</a>}
+      </form>
+      <nav class="cotizaciones-estados" aria-label="Filtrar por estado"><a href={enlace({ estado: undefined, pagina: '1' })} aria-current={!filtros.estado ? 'page' : undefined} data-astro-reload data-astro-prefetch="false" data-enlace-bandeja>Todos <span>{numero(Object.values(bandeja.porEstado).reduce((suma, cantidad) => suma + cantidad, 0))}</span></a>{estadosCotizacion.map(estado => <a href={enlace({ estado, pagina: '1' })} aria-current={filtros.estado === estado ? 'page' : undefined} data-astro-reload data-astro-prefetch="false" data-enlace-bandeja><i class={`cotizaciones-punto ${estado}`} aria-hidden="true"/>{etiquetaEstado[estado]} <span>{numero(bandeja.porEstado[estado] ?? 0)}</span></a>)}</nav>
+      <p class="cotizaciones-ayuda">Los contadores respetan el país y la búsqueda. Abre una solicitud para ver sus productos y gestionar el estado.</p>
+    </div>
+    <div class="cotizaciones-resultados" data-resultados-cotizaciones>
+      <div class="cotizaciones-carga" aria-hidden="true"><div/><div/><div/></div>
+      <div class="cotizaciones-contenido">
+        <div class="cotizaciones-lista-titulo"><h2>Solicitudes recibidas <span>{numero(bandeja.total)}</span></h2><p>{bandeja.total > 0 && bandeja.solicitudes.length ? `${numero((filtros.pagina - 1) * 20 + 1)}–${numero(Math.min(filtros.pagina * 20, bandeja.total))} de ${numero(bandeja.total)}` : 'Sin resultados'}</p></div>
+        <section aria-label="Solicitudes de cotización" class="cotizaciones-lista">
+          {bandeja.solicitudes.map(cotizacion => <article id={`cotizacion-${cotizacion.id}`}><details open={abierta === cotizacion.id}>
+            <summary><div class="cotizaciones-remitente"><span class="cotizaciones-referencia">#{cotizacion.id.slice(0, 8)}</span><strong>{cotizacion.remitenteNombre}</strong><span class="cotizaciones-meta">{cotizacion.paisNombre} · {fecha(cotizacion.creadoEn)}</span></div><div class="cotizaciones-resumen"><h2>{cotizacion.producto}</h2><span class="cotizaciones-meta">{cotizacion.detalles.length ? `${cotizacion.detalles.length} ${cotizacion.detalles.length === 1 ? 'producto' : 'productos'} · ${numero(cotizacion.detalles.reduce((suma, item) => suma + item.cantidad, 0))} unidades` : cotizacion.organizacionNombre ?? 'Solicitud general'}</span></div><span class={`cotizaciones-pill ${cotizacion.estado}`}>{etiquetaEstado[cotizacion.estado]}</span><svg class="cotizaciones-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="cotizaciones-detalle">
+              <dl class="cotizaciones-contacto"><div><dt>Contacto</dt><dd>{cotizacion.remitenteNombre}<a href={`mailto:${cotizacion.remitenteEmail}`}>{cotizacion.remitenteEmail}</a>{cotizacion.remitenteTelefono && <a href={`tel:${cotizacion.remitenteTelefono.replace(/[^\d+]/g, '')}`}>{cotizacion.remitenteTelefono}</a>}</dd></div><div><dt>Referencia completa</dt><dd class="cotizaciones-id">{cotizacion.id}</dd><dt>Cantidad solicitada</dt><dd>{cotizacion.cantidadEstimada !== null ? numero(cotizacion.cantidadEstimada) : 'No indicada'}</dd></div><div class="cotizaciones-mensaje"><dt>Mensaje del solicitante</dt><dd>{cotizacion.mensaje}</dd></div></dl>
+              {cotizacion.detalles.length > 0 ? <div class="cotizaciones-tabla"><table><caption>Productos solicitados</caption><thead><tr><th scope="col">Producto</th><th scope="col">Organización</th><th scope="col" aria-label="Cantidad"><span class="cotizaciones-cantidad-completa">Cantidad</span><span class="cotizaciones-cantidad-corta" aria-hidden="true">Cant.</span></th></tr></thead><tbody>{cotizacion.detalles.map(item => <tr><td>{item.producto}</td><td>{item.organizacion}</td><td>{numero(item.cantidad)}</td></tr>)}</tbody></table></div> : <p class="cotizaciones-ayuda">Esta solicitud no incluye un carrito desglosado. Consulta el resumen y el mensaje del solicitante.</p>}
+              <div class="cotizaciones-gestion"><div><h3>Seguimiento</h3><p>{cotizacion.gestionadaPor ? `Última gestión: ${cotizacion.gestionadaPorNombre ?? 'Usuario del equipo'} · ${fecha(cotizacion.actualizadoEn)}` : 'Aún no registra una gestión.'}</p><p>Cambiar el estado registra el seguimiento. No envía una propuesta comercial por correo.</p></div><form method="POST" action={enlace()} data-astro-reload data-guardar-cotizacion><input type="hidden" name="cotizacionId" value={cotizacion.id}/><label for={`estado-${cotizacion.id}`}><span>Nuevo estado</span><select id={`estado-${cotizacion.id}`} name="estado">{estadosCotizacion.map(estado => <option value={estado} selected={cotizacion.estado === estado}>{etiquetaEstado[estado]}</option>)}</select></label><button type="submit" class="cotizaciones-boton principal">Guardar estado</button></form></div>
+            </div>
+          </details></article>)}
+          {!error && bandeja.solicitudes.length === 0 && <div class="cotizaciones-vacio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4ZM4 14h4l2 3h4l2-3h4M8 8h8M8 11h5"/></svg><h3>No hay solicitudes para este filtro.</h3><p>{conFiltros ? 'Prueba con otro estado, país o término de búsqueda.' : 'Las solicitudes enviadas desde el catálogo aparecerán aquí.'}</p>{conFiltros && <a href="/app/cotizaciones" class="cotizaciones-boton secundario" data-astro-reload data-astro-prefetch="false" data-enlace-bandeja>Ver todas las solicitudes</a>}</div>}
+          {error && bandeja.solicitudes.length === 0 && <div class="cotizaciones-vacio"><h3>No se pudo cargar la bandeja</h3><p>Vuelve a aplicar los filtros para intentar nuevamente.</p></div>}
+        </section>
+        <nav aria-label="Paginación" class="cotizaciones-paginacion"><p>Página {filtros.pagina} de {paginas}</p><div>{filtros.pagina > 1 && <a href={enlace({ pagina: String(filtros.pagina - 1) })} class="cotizaciones-boton secundario" data-astro-reload data-astro-prefetch="false" data-enlace-bandeja>Anterior</a>}{bandeja.hayMas && <a href={enlace({ pagina: String(filtros.pagina + 1) })} class="cotizaciones-boton secundario" data-astro-reload data-astro-prefetch="false" data-enlace-bandeja>Siguiente</a>}</div></nav>
+      </div>
+    </div>
+  </section>
+</div>
+</AppLayout>
+<script>import '@/modules/cotizaciones/bandeja-cliente';</script>

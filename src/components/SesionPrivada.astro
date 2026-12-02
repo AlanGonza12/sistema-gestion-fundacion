@@ -1,0 +1,109 @@
+<aside id="aviso-sesion" class="aviso-sesion" hidden style="visibility: visible" aria-label="Estado de conexión">
+  <div class="aviso-sesion-panel">
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <h2 id="aviso-sesion-titulo">Esperando conexión</h2>
+      <p id="aviso-sesion-texto"></p>
+    </div>
+    <button id="aviso-sesion-reintentar" type="button">Comprobar conexión</button>
+    <button id="aviso-sesion-cerrar" type="button" hidden>Cerrar aviso</button>
+  </div>
+</aside>
+<style>
+  .aviso-sesion[hidden] { display: none; }
+  .aviso-sesion {
+    position: fixed; inset: 0; z-index: 100;
+    display: grid; place-items: center; padding: 1.25rem;
+    background: var(--color-fondo); color: var(--color-texto);
+  }
+  .aviso-sesion-panel { width: 100%; max-width: 32rem; }
+  h2 { margin: 0 0 .75rem; font-size: 1.5rem; font-weight: 700; }
+  p { margin: 0; line-height: 1.6; }
+  button {
+    min-height: 3rem; margin-top: 1.5rem; padding: .75rem 1rem;
+    border-radius: .5rem; background: var(--color-marca-primario); color: white;
+    font-weight: 700; cursor: pointer;
+  }
+  button:hover { background: var(--color-marca-primario-hover); }
+  button:focus-visible { outline: 3px solid var(--color-marca-primario); outline-offset: 3px; }
+  .aviso-sesion[data-recuperada] {
+    inset: auto 1rem 1rem; max-width: 36rem; margin-inline: auto;
+    padding: 1.25rem; border: 1px solid var(--color-borde); border-radius: .75rem;
+    background: var(--color-superficie);
+  }
+  .aviso-sesion[data-recuperada] h2 { font-size: 1.125rem; }
+  .aviso-sesion[data-recuperada] button { margin-top: .75rem; }
+</style>
+<script>
+  import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
+
+  // Una pestaña suspendida o restaurada no muestra su copia anterior sin
+  // revalidar la sesión en servidor. No guarda identidad ni secretos en storage.
+  let comprobando: Promise<void> | null = null;
+  let esperando = false;
+  let reintento: ReturnType<typeof setInterval> | undefined;
+  function contexto() {
+    const p = location.pathname;
+    if (/^\/invitado\/?$/.test(p)) return { endpoint: '/invitado/sesion', salida: '/invitado/entrar?invalido=1' };
+    if (/^\/(app|admin)(\/|$)/.test(p)) return { endpoint: '/api/sesion', salida: '/login' };
+    return null;
+  }
+  function ocultar() { if (contexto()) document.documentElement.style.visibility = 'hidden'; }
+  function detenerReintentos() { clearInterval(reintento); reintento = undefined; }
+  function aviso(recuperada: boolean) {
+    const panel = document.getElementById('aviso-sesion')!;
+    panel.hidden = false;
+    panel.toggleAttribute('data-recuperada', recuperada);
+    document.getElementById('aviso-sesion-titulo')!.textContent = recuperada ? 'Conexión restablecida' : 'Esperando conexión';
+    document.getElementById('aviso-sesion-texto')!.textContent = recuperada
+      ? 'Tu sesión sigue activa. Revisa y guarda los cambios pendientes; no los enviamos automáticamente.'
+      : 'No podemos comprobar tu sesión en este momento. Lo escrito se conserva en esta pestaña y los formularios con borrador local intentarán guardarlo. Mantén la pestaña abierta y espera a recuperar la conexión. Los cambios y archivos pendientes no se han enviado al servidor.';
+    document.getElementById('aviso-sesion-reintentar')!.hidden = recuperada;
+    document.getElementById('aviso-sesion-cerrar')!.hidden = !recuperada;
+    document.getElementById('aviso-sesion-reintentar')!.onclick = () => { void comprobar(); };
+    document.getElementById('aviso-sesion-cerrar')!.onclick = () => { panel.hidden = true; };
+  }
+  function esperar() {
+    if (!contexto()) return;
+    ocultar();
+    if (!esperando) window.dispatchEvent(new Event('fge:guardar-borrador'));
+    esperando = true;
+    aviso(false);
+    reintento ??= setInterval(() => { if (!document.hidden && navigator.onLine !== false) void comprobar(); }, 15_000);
+  }
+  async function comprobar() {
+    const c = contexto();
+    if (!c) { detenerReintentos(); esperando = false; document.documentElement.style.removeProperty('visibility'); return; }
+    if (comprobando) return comprobando;
+    ocultar();
+    if (navigator.onLine === false) { esperar(); return; }
+    comprobando = (async () => {
+      try {
+        const r = await fetch(c.endpoint, { cache: 'no-store', credentials: 'same-origin', redirect: 'error', signal: AbortSignal.timeout(10_000) });
+        if (r.status === 401 || r.status === 403) { detenerReintentos(); location.replace(c.salida); return; }
+        if (r.status !== 204) { esperar(); return; }
+        detenerReintentos();
+        document.documentElement.style.removeProperty('visibility');
+        if (esperando) { esperando = false; aviso(true); }
+      } catch { esperar(); }
+      finally { comprobando = null; }
+    })();
+    return comprobando;
+  }
+  window.addEventListener('pagehide', ocultar);
+  window.addEventListener('pageshow', e => { if (e.persisted) void comprobar(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) ocultar(); else void comprobar();
+  });
+  window.addEventListener('focus', () => { void comprobar(); });
+  window.addEventListener('offline', esperar);
+  window.addEventListener('online', () => { void comprobar(); });
+  document.addEventListener('astro:before-swap', (evento) => {
+    if (contexto() && document.documentElement.style.visibility === 'hidden') {
+      (evento as TransitionBeforeSwapEvent).newDocument.documentElement.style.visibility = 'hidden';
+    }
+  });
+  document.addEventListener('astro:after-swap', () => { if (esperando && contexto()) aviso(false); });
+  document.addEventListener('submit', e => {
+    if (contexto() && (esperando || navigator.onLine === false)) { e.preventDefault(); e.stopImmediatePropagation(); esperar(); }
+  }, true);
+</script>

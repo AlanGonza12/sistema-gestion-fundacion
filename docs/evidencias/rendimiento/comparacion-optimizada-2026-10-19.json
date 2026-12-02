@@ -1,0 +1,53 @@
+{
+  "filas": [
+    {
+      "escenario": "dashboard-chile",
+      "rnf": "RNF16",
+      "baselineMs": null,
+      "optimizadoMs": 4011.0172999999995,
+      "muestras": 30,
+      "cumple": false
+    },
+    {
+      "escenario": "organizaciones",
+      "rnf": "RNF14",
+      "baselineMs": 2303.757500000007,
+      "optimizadoMs": 722.181700000001,
+      "muestras": 30,
+      "cumple": true
+    },
+    {
+      "escenario": "donaciones",
+      "rnf": "RNF14",
+      "baselineMs": 1753.876500000013,
+      "optimizadoMs": 830.7958999999973,
+      "muestras": 30,
+      "cumple": true
+    },
+    {
+      "escenario": "indicadores",
+      "rnf": "RNF14",
+      "baselineMs": 2020.4528000000282,
+      "optimizadoMs": 786.9909000000043,
+      "muestras": 30,
+      "cumple": true
+    },
+    {
+      "escenario": "dashboard-cambio-argentina",
+      "rnf": "RNF16",
+      "baselineMs": 14515.01919999998,
+      "optimizadoMs": 5583.544400000013,
+      "muestras": 30,
+      "cumple": false
+    },
+    {
+      "escenario": "PDF completo (104 páginas)",
+      "rnf": "RNF17",
+      "baselineMs": 8420.743499999997,
+      "optimizadoMs": 3513.903500000004,
+      "muestras": 30,
+      "cumple": false
+    }
+  ],
+  "huella": "f4fec3d9ce03881d48bd227a1b7f3c99"
+}

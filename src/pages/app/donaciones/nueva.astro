@@ -1,0 +1,25 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import '@/styles/archivos-donaciones.css';
+import FormularioDonacion from './_FormularioDonacion';
+import { opcionesDonacion } from '@/modules/donaciones/queries';
+import { paisesConEscritura } from '@/modules/auth/permisos';
+
+const { supabase, rol, paisActivoId, paises } = Astro.locals;
+if (rol !== 'administrador' && rol !== 'coordinador') return Astro.redirect('/app');
+const escribibles = await paisesConEscritura(supabase, paisActivoId ? [paisActivoId] : paises.map((p) => p.id));
+if (escribibles.size === 0) return Astro.redirect('/app/donaciones');
+let opciones: Awaited<ReturnType<typeof opcionesDonacion>> = { organizaciones: [], programas: [] };
+let error = '';
+try { opciones = await opcionesDonacion(supabase, paisActivoId); }
+catch (e) { error = e instanceof Error ? e.message : 'No se pudieron cargar las opciones.'; }
+const organizaciones = opciones.organizaciones.filter((o) => escribibles.has(o.pais_id));
+// No se preselecciona Organización: cada fecha se confirma en el formulario.
+const fechaInicial = new Intl.DateTimeFormat('sv-SE', { timeZone: paises.find((p) => p.id === paisActivoId)?.zonaHoraria ?? 'America/Santiago' }).format(new Date());
+---
+<AppLayout title="Registrar Donación" migas={[{ etiqueta: 'Donaciones', href: '/app/donaciones' }, { etiqueta: 'Registrar' }]}>
+  <div class="archivos-vista max-w-4xl space-y-6">
+    <header><h1 class="text-3xl font-bold">Registrar Donación</h1><p class="mt-2 text-texto-secundario">El país corresponde a la Organización receptora. Los campos con * son obligatorios.</p></header>
+    {error ? <div role="alert"><p>{error}</p><a class="touch-target inline-flex items-center underline" href="/app/donaciones/nueva">Intentar nuevamente</a></div> : organizaciones.length === 0 ? <p role="status">No hay Organizaciones activas disponibles para registrar Donaciones en este país.</p> : <div class="archivos-superficie p-4 md:p-6"><FormularioDonacion client:load organizaciones={organizaciones} programas={opciones.programas} fechaInicial={fechaInicial} /></div>}
+  </div>
+</AppLayout>

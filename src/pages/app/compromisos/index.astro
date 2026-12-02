@@ -1,0 +1,37 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import ListadoCompromisos from '@/components/compromisos/ListadoCompromisos.astro';
+import { listarCompromisos } from '@/modules/compromisos/queries';
+import { fechaLocal } from '@/modules/coberturas-temporales/estado';
+
+const { supabase } = Astro.locals;
+
+const [compromisos, resultadoPaises] = await Promise.all([
+  listarCompromisos(supabase),
+  supabase.from('paises').select('id, zona_horaria').eq('activo', true),
+]);
+
+if (resultadoPaises.error) {
+  console.error('[compromisos] No se pudieron cargar las zonas horarias:', resultadoPaises.error);
+}
+
+const hoyPorPais = Object.fromEntries(
+  (resultadoPaises.data ?? []).map((pais) => [pais.id, fechaLocal(pais.zona_horaria)])
+);
+
+const migas = [{ etiqueta: 'Compromisos' }];
+---
+
+<AppLayout title="Compromisos" migas={migas}>
+  <div class="registro-vista space-y-6">
+    <header>
+      <h1 class="text-2xl font-bold text-marca-secundario">Compromisos</h1>
+      <p class="mt-1 text-texto-secundario">
+        Seguimiento de los acuerdos registrados en actas y acciones.
+        {compromisos.length > 0 && ` ${compromisos.length} ${compromisos.length === 1 ? 'compromiso registrado' : 'compromisos registrados'}.`}
+      </p>
+    </header>
+
+    <ListadoCompromisos compromisos={compromisos} hoyPorPais={hoyPorPais} />
+  </div>
+</AppLayout>

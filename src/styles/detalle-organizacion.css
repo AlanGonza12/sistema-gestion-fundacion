@@ -1,0 +1,189 @@
+/* La ficha y sus antecedentes comparten la escala visual del Inicio.
+   El alcance explícito evita alterar los listados y formularios de otros módulos. */
+.detalle-organizacion {
+  --detalle-sombra: 0 4px 24px rgb(47 39 83 / 5%);
+  --detalle-radio: 1rem;
+  color: var(--color-marca-secundario);
+  font-size: .875rem;
+  line-height: 1.6;
+  min-width: 0;
+}
+
+.detalle-organizacion > header h1 {
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--color-marca-secundario);
+  overflow-wrap: anywhere;
+}
+.detalle-organizacion > header p { font-size: .875rem; }
+.detalle-organizacion .grid > * { min-width: 0; }
+.detalle-organizacion h2 { font-size: 1.125rem; line-height: 1.4; color: var(--color-marca-secundario); }
+.detalle-organizacion h3 { font-size: 1rem; line-height: 1.5; color: var(--color-marca-secundario); }
+.detalle-organizacion :is(dt, label) { font-size: .8125rem; }
+.detalle-organizacion dt { color: #575166; text-transform: none; letter-spacing: normal; font-weight: 700; }
+.detalle-organizacion dd { font-size: .875rem; overflow-wrap: anywhere; }
+.detalle-organizacion :is(.text-slate-400, .text-slate-500) { color: var(--color-texto-secundario); }
+
+/* Superficies existentes: la elevación reemplaza los marcos oscuros. */
+.detalle-organizacion :is(section, article, div, p, li).border:where(.bg-superficie, .bg-white),
+.detalle-organizacion section.rounded-xl,
+.detalle-organizacion section.rounded-lg {
+  border: 0;
+  border-radius: var(--detalle-radio);
+  background: var(--color-superficie);
+  box-shadow: var(--detalle-sombra);
+}
+.detalle-organizacion :is(.border-borde, .border-slate-200, .border-slate-300) {
+  border-color: var(--color-borde-suave);
+}
+/* Dentro de una tarjeta basta el espaciado; sin tarjetas elevadas anidadas. */
+.detalle-organizacion section article.border,
+.detalle-organizacion section section.border {
+  box-shadow: none;
+  border-radius: .75rem;
+}
+.detalle-organizacion section article.border { background: var(--color-fondo); }
+.detalle-organizacion section article ul.border { border: 0; background: var(--color-superficie); }
+.detalle-organizacion :is(.divide-borde, .divide-slate-200) > :not(:last-child) { border-color: var(--color-borde-suave); }
+.detalle-organizacion :is(.border-l-4) { border-left-width: 0; border-radius: .75rem; }
+
+/* Misma densidad para todos los listados; se conserva su estructura de tabla. */
+.detalle-organizacion table { font-size: .875rem; }
+.detalle-organizacion thead { background: #f7f6fa; }
+.detalle-organizacion th { font-size: .8125rem; color: #575166; font-weight: 700; }
+.detalle-organizacion :is(th, td) { padding: 1rem 1.25rem; }
+.detalle-organizacion tbody tr:hover { background: #faf9fc; }
+.detalle-organizacion table a { display: inline-flex; align-items: center; min-height: 48px; }
+
+/* Botones: primario morado, secundario claro, peligro conserva su semántica. */
+.detalle-organizacion :is(button, a.touch-target):not([aria-current]) {
+  font-size: .875rem;
+  border-radius: .75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+.detalle-organizacion button { min-height: 48px; }
+.detalle-organizacion :is(button, a):is(.bg-paleta-verde, .bg-verde-accesible, .bg-marca-primario) {
+  background: var(--color-marca-primario);
+  color: white;
+  box-shadow: none;
+}
+.detalle-organizacion :is(button, a):is(.bg-paleta-verde, .bg-verde-accesible, .bg-marca-primario):hover:not(:disabled) {
+  background: var(--color-marca-primario-hover);
+}
+.detalle-organizacion :is(button, a.touch-target).border:not(.text-urgencia-rojo):not(.bg-marca-primario) {
+  border-color: transparent;
+  background: var(--color-marca-primario-suave);
+  color: var(--color-marca-primario);
+  box-shadow: none;
+}
+.detalle-organizacion :is(button, a.touch-target).border:not(.text-urgencia-rojo):not(.bg-marca-primario):hover:not(:disabled) { background: #eae7f3; }
+.detalle-organizacion :is(button, input, select, textarea):disabled,
+.detalle-organizacion fieldset:disabled :is(input, select, textarea) { cursor: not-allowed; }
+.detalle-organizacion :focus-visible { outline: 2px solid var(--color-marca-primario); outline-offset: 3px; }
+
+/* Formularios: borde suficiente para reconocer el campo y foco perceptible. */
+.detalle-organizacion :is(input:not([type=radio]):not([type=checkbox]):not([type=hidden]), select, textarea) {
+  min-height: 48px;
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid #8a8890;
+  border-radius: .75rem;
+  font-size: .875rem;
+  color: var(--color-marca-secundario);
+  padding: .75rem;
+  box-shadow: none;
+}
+.detalle-organizacion :is(input, textarea)::placeholder { color: var(--color-texto-secundario); }
+.detalle-organizacion input::file-selector-button {
+  border-radius: .5rem;
+  background: var(--color-marca-primario-suave);
+  color: var(--color-marca-primario);
+}
+.detalle-organizacion span.rounded-full { font-size: .75rem; text-transform: none; letter-spacing: normal; line-height: 1.5; }
+
+@media (max-width: 639px) {
+  .detalle-organizacion > header h1 { font-size: 1.25rem; }
+  .detalle-organizacion table { min-width: 48rem; }
+  .detalle-organizacion :is(th, td) { padding: .75rem 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .detalle-organizacion :is(button, a.touch-target) { transition: none; }
+}
+
+/* Fase 1: componentes del directorio, ficha y formularios de Organización. */
+.organizaciones-fase1.detalle-organizacion { --detalle-radio: var(--radius-lg); }
+
+.organizaciones-fase1 .org-superficie {
+  background: var(--color-superficie);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 24px rgb(47 39 83 / 5%);
+}
+
+.organizaciones-fase1 :is(.org-primario, .org-secundario, button, a.touch-target) {
+  border-radius: var(--radius-md);
+}
+.organizaciones-fase1 :is(.org-primario, button.bg-marca-primario, button.bg-paleta-verde, a.bg-marca-primario) {
+  background: var(--color-accion-principal);
+  color: var(--color-texto-invertido);
+  box-shadow: var(--shadow-accion-principal);
+}
+.organizaciones-fase1 :is(.org-primario, button.bg-marca-primario, button.bg-paleta-verde, a.bg-marca-primario):hover:not(:disabled) {
+  background: var(--color-accion-principal-hover);
+}
+.organizaciones-fase1 .org-secundario {
+  background: var(--color-marca-primario-suave);
+  color: var(--color-marca-primario);
+}
+.organizaciones-fase1 .org-secundario:hover { background: #eae7f3; }
+
+.organizaciones-fase1 .org-barra-busqueda label { font-size: .875rem; }
+.organizaciones-fase1 .org-barra-busqueda select { min-width: 0; }
+.organizaciones-fase1 :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea) {
+  border: 1px solid var(--color-borde-campo);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-campo);
+  scroll-margin-block: 1rem;
+}
+.organizaciones-fase1 :is(input, select, textarea):focus-visible {
+  border-color: var(--color-accion-principal);
+  outline-color: var(--color-accion-principal);
+}
+.organizaciones-fase1 :is(input, select, textarea)[aria-invalid='true'] {
+  border-color: var(--color-urgencia-rojo);
+}
+.organizaciones-fase1 :focus-visible {
+  outline: 2px solid var(--color-marca-primario);
+  outline-offset: 2px;
+}
+.organizaciones-fase1 :is(th, td, dd) { overflow-wrap: anywhere; }
+.organizaciones-fase1 tbody a { text-underline-offset: .2em; }
+.organizaciones-fase1 tbody a:hover { color: var(--color-marca-primario); text-decoration: underline; }
+
+.organizaciones-fase1 .org-grupo {
+  min-width: 0;
+  padding-block: 1rem .25rem;
+  border: 0;
+  border-top: 1px solid var(--color-borde-suave);
+}
+.organizaciones-fase1 .org-grupo legend {
+  padding-inline-end: .75rem;
+  color: var(--color-marca-secundario);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.organizaciones-fase1 nav[aria-label='Paginación'] > div { flex-wrap: wrap; }
+.organizaciones-fase1 nav[aria-label='Paginación'] button[aria-current='page'] {
+  background: var(--color-marca-primario);
+  color: var(--color-texto-invertido);
+  box-shadow: none;
+}
+.organizaciones-fase1 nav[aria-label='Paginación'] button:focus-visible { outline-offset: -2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .organizaciones-fase1 :is(button, a, input, select, textarea) {
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+}

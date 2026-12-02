@@ -1,0 +1,54 @@
+---
+import { z } from 'zod';
+import AppLayout from '@/layouts/AppLayout.astro';
+import NavegacionOrganizacion from '@/components/layout/NavegacionOrganizacion.astro';
+import ListadoCompromisos from '@/components/compromisos/ListadoCompromisos.astro';
+import { obtenerFichaOrganizacion } from '@/modules/organizaciones/queries';
+import { listarCompromisosDeOrganizacion } from '@/modules/organizaciones/antecedentes';
+import { CATEGORIAS, puedeVer } from '@/modules/visibilidad/matriz';
+import { hoyEnPais } from '@/lib/fechas';
+
+/**
+ * Compromisos nacidos de Actas o Acciones de la Organizacion (RF21, RF43, RF45, RF82).
+ */
+const idResultado = z.uuid().safeParse(Astro.params.id);
+if (!idResultado.success) return Astro.redirect('/app/organizaciones');
+
+const { supabase, rol } = Astro.locals;
+
+// RF70: los Compromisos llevan datos de contacto de terceros; el Invitado no los ve.
+// RLS ya le devuelve vacio; aqui se evita mostrarle la pantalla.
+if (!puedeVer(rol, CATEGORIAS.COMPROMISOS)) return Astro.redirect(`/app/organizaciones/${Astro.params.id}`);
+
+const organizacion = await obtenerFichaOrganizacion(supabase, idResultado.data);
+if (!organizacion) return Astro.redirect('/app/organizaciones');
+
+const compromisos = await listarCompromisosDeOrganizacion(supabase, organizacion.id);
+// RF82: el vencido se destaca segun el dia local del pais de la Organizacion.
+const hoyPorPais = { [organizacion.pais_id]: hoyEnPais(Astro.locals.paises, organizacion.pais_id) };
+
+const migas = [
+  { etiqueta: 'Organizaciones', href: '/app/organizaciones' },
+  { etiqueta: organizacion.nombre, href: `/app/organizaciones/${organizacion.id}` },
+  { etiqueta: 'Compromisos' },
+];
+---
+
+<AppLayout title={`Compromisos de ${organizacion.nombre}`} migas={migas} paisId={organizacion.pais_id}>
+  <div class="detalle-organizacion w-full space-y-6">
+    <header>
+      <h1 class="mt-1 text-2xl font-bold text-texto">{organizacion.nombre}</h1>
+      <p class="mt-2 text-texto-secundario">Acuerdos registrados en actas y acciones, ordenados por fecha límite.</p>
+    </header>
+
+    <NavegacionOrganizacion organizacionId={organizacion.id} actual="compromisos" />
+
+    {compromisos.length === 0 ? (
+      <p class="registro-superficie px-5 py-8 text-center text-texto-secundario">
+        Esta Organización todavía no tiene Compromisos registrados.
+      </p>
+    ) : (
+      <ListadoCompromisos compromisos={compromisos} hoyPorPais={hoyPorPais} />
+    )}
+  </div>
+</AppLayout>

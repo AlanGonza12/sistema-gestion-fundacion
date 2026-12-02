@@ -1,0 +1,31 @@
+BEGIN
+SET
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"866e8a5a-87e9-4d54-abfc-e7fd9f584b69","role":"authenticated"}
+(1 row)
+
+                                                                              QUERY PLAN                                                                              
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=520.73..521.32 rows=235 width=64) (actual time=977.838..978.062 rows=1000 loops=1)
+   Buffers: shared hit=5958
+   ->  Sort  (cost=520.73..521.32 rows=235 width=64) (actual time=977.834..977.934 rows=1000 loops=1)
+         Sort Key: a.id
+         Sort Method: top-N heapsort  Memory: 273kB
+         Buffers: shared hit=5958
+         ->  Nested Loop  (cost=0.28..511.48 rows=235 width=64) (actual time=18.039..967.505 rows=2106 loops=1)
+               Buffers: shared hit=5955
+               ->  Seq Scan on planes p  (cost=0.00..88.52 rows=101 width=32) (actual time=16.203..147.795 rows=302 loops=1)
+                     Filter: ((eliminado_en IS NULL) AND puede_leer_pais(pais_id))
+                     Buffers: shared hit=801
+               ->  Index Scan using acciones_plan on acciones a  (cost=0.28..4.17 rows=2 width=64) (actual time=0.388..2.696 rows=7 loops=302)
+                     Index Cond: (plan_id = p.id)
+                     Filter: ((eliminado_en IS NULL) AND (fecha_inicio <= '2100-12-31'::date) AND (fecha_termino >= '2000-01-01'::date) AND puede_leer_pais(pais_id))
+                     Buffers: shared hit=5154
+ Planning:
+   Buffers: shared hit=276
+ Planning Time: 13.634 ms
+ Execution Time: 979.093 ms
+(19 rows)
+
+ROLLBACK

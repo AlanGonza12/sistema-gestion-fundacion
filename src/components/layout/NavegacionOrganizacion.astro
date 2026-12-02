@@ -1,0 +1,116 @@
+---
+import '@/styles/detalle-organizacion.css';
+import { conContexto, leerContexto } from '@/lib/contexto';
+import { seccionesOrganizacion, type ClaveSeccion } from './secciones-organizacion';
+
+/**
+ * Navegacion por los antecedentes de una Organizacion (RF21).
+ *
+ * La inserta la pareja 1 en la ficha y la pareja 3 en las vistas que cuelgan
+ * de la Organizacion. Las secciones de fases futuras se muestran sin enlace y
+ * con aria-disabled, para que el lector de pantalla las anuncie igual que se
+ * ven. Se distinguen con cursiva y no bajando la opacidad, que dejaria el
+ * texto bajo 4,5:1 (RNF34).
+ */
+interface Props {
+  organizacionId: string;
+  actual: ClaveSeccion;
+}
+
+const { organizacionId, actual } = Astro.props;
+const secciones = seccionesOrganizacion(organizacionId, Astro.locals.rol, actual);
+const contexto = leerContexto(Astro.url.searchParams);
+---
+
+<nav aria-label="Antecedentes de la organización" class="antecedentes-nav">
+  <ul class="antecedentes-enlaces hidden flex-wrap md:flex">
+    {secciones.map(s => (
+      <li>
+        {s.href ? (
+          <a href={conContexto(s.href, contexto)} aria-current={s.actual ? 'page' : undefined} class="touch-target">
+            {s.etiqueta}
+          </a>
+        ) : (
+          <span aria-disabled="true" title="Disponible en una fase posterior">{s.etiqueta}</span>
+        )}
+      </li>
+    ))}
+  </ul>
+
+  <details class="antecedentes-movil md:hidden">
+    <summary class="touch-target">
+      <span><span class="antecedentes-rotulo">Secciones de la organización</span><strong>{secciones.find(s => s.actual)?.etiqueta ?? 'Antecedentes'}</strong></span>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+    </summary>
+    <ul class="antecedentes-enlaces">
+      {secciones.map(s => (
+        <li>
+          {s.href ? (
+            <a href={conContexto(s.href, contexto)} aria-current={s.actual ? 'page' : undefined} class="touch-target">
+              {s.etiqueta}
+            </a>
+          ) : (
+            <span aria-disabled="true">{s.etiqueta} <small>Próximamente</small></span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </details>
+</nav>
+
+<style>
+  .antecedentes-nav { font-size: .875rem; }
+  .antecedentes-enlaces a,
+  .antecedentes-enlaces [aria-disabled] {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem .7rem;
+    color: var(--color-texto-secundario);
+  }
+  .antecedentes-enlaces [aria-disabled] { min-height: 48px; font-style: italic; }
+  .antecedentes-enlaces a { font-weight: 700; }
+  .antecedentes-enlaces a:hover { color: var(--color-marca-secundario); background: var(--color-superficie); }
+  .antecedentes-enlaces a[aria-current] { color: var(--color-accion-principal); }
+  .antecedentes-enlaces a:focus-visible,
+  .antecedentes-movil summary:focus-visible { outline-offset: -2px; }
+
+  .antecedentes-movil {
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde-suave);
+    border-radius: var(--radius-lg);
+  }
+  .antecedentes-movil summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .625rem 1rem;
+    color: var(--color-marca-secundario);
+    cursor: pointer;
+    list-style: none;
+    border-radius: var(--radius-lg);
+  }
+  .antecedentes-movil summary::-webkit-details-marker { display: none; }
+  .antecedentes-movil[open] summary svg { transform: rotate(180deg); }
+  .antecedentes-rotulo { display: block; color: var(--color-texto-secundario); font-size: .75rem; }
+  .antecedentes-movil ul { padding: .25rem; border-top: 1px solid var(--color-borde-suave); }
+  .antecedentes-movil li a { padding-inline: .75rem; border-radius: var(--radius-md); }
+  .antecedentes-movil a:hover { background: var(--color-fondo); }
+  .antecedentes-movil a[aria-current] { background: #edf7f1; }
+
+  @media (min-width: 768px) {
+    .antecedentes-enlaces { border-bottom: 1px solid var(--color-borde-suave); }
+    .antecedentes-nav > .antecedentes-enlaces a.touch-target {
+      border-radius: 0;
+      border-bottom: 2px solid transparent;
+      box-shadow: none;
+    }
+    .antecedentes-nav > .antecedentes-enlaces a.touch-target[aria-current] {
+      border-bottom-color: var(--color-accion-principal);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .antecedentes-enlaces a { transition: color 160ms ease, background-color 160ms ease; }
+  }
+</style>

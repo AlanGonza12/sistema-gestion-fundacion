@@ -1,0 +1,78 @@
+---
+import "@/styles/administracion.css";
+// HU06 / RF04: gestión de países. Solo el Administrador (middleware + RLS).
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import { listarPaises } from '@/modules/paises/queries';
+import FormAltaPais from '@/components/admin/paises/FormAltaPais';
+import FormModificarPais from '@/components/admin/paises/FormModificarPais';
+import BotonCambiarEstadoPais from '@/components/admin/paises/BotonCambiarEstadoPais';
+import DialogoEdicion from '@/components/ui/DialogoEdicion';
+import PaginacionVisual from '@/components/ui/PaginacionVisual.astro';
+
+const paises = await listarPaises(Astro.locals.supabase);
+---
+
+<AdminLayout title="Países">
+  <!-- Contenedor principal ajustado a w-full para aprovechar todo el espacio -->
+  <div class="admin-vista space-y-6">
+    <header>
+      <h1 class="text-2xl font-bold tracking-[-0.02em] text-[#2f2753]">Países</h1>
+      <p class="mt-1 text-sm text-texto-secundario">
+        Países en los que opera la Fundación. Si un país ya tiene organizaciones, se conserva su historial y se desactiva.
+      </p>
+    </header>
+
+    <FormAltaPais client:load />
+
+    <section
+      aria-labelledby="listado-paises"
+      class="admin-superficie overflow-hidden"
+    >
+      <div class="admin-tabla-titulo">
+        <div>
+          <h2 id="listado-paises" class="font-semibold text-[#2f2753]">Países registrados</h2>
+          <p class="mt-0.5 text-xs text-texto-secundario">{paises.length} {paises.length === 1 ? 'país' : 'países'} en el sistema.</p>
+        <p id="ayuda-tabla-paises" class="admin-tabla-ayuda">Desliza la tabla para ver todas las columnas.</p>
+        </div>
+      </div>
+
+      <div class="admin-tabla-desplazable admin-tabla-marco" aria-describedby="ayuda-tabla-paises" role="region" aria-label="Tabla de países · desplazamiento horizontal" tabindex="0">
+      <table id="tabla-paises" class="admin-tabla admin-tabla-compacta">
+        <caption class="sr-only">Países registrados</caption>
+        <thead class="border-b border-slate-200 bg-[#fbfbfd]">
+          <tr>
+            <th scope="col" class="w-[12%] px-5 py-3.5 text-xs font-semibold text-[#57556a]">Código</th>
+            <th scope="col" class="w-[27%] px-5 py-3.5 text-xs font-semibold text-[#57556a]">País</th>
+            <th scope="col" class="w-[16%] px-5 py-3.5 text-xs font-semibold text-[#57556a]">Teléfono</th>
+            <th scope="col" class="w-[25%] px-5 py-3.5 text-xs font-semibold text-[#57556a]">Zona horaria</th>
+            <th scope="col" class="w-[14%] px-5 py-3.5 text-xs font-semibold text-[#57556a]">Estado</th>
+            <th scope="col" class="w-[14%] px-5 py-3.5 text-xs font-semibold text-[#57556a]">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {paises.map((p) => (
+            <tr class="transition-colors hover:bg-slate-50">
+              <td class="px-5 py-3.5 align-middle text-sm font-semibold text-texto-secundario">{p.codigo}</td>
+              <td class="px-5 py-3.5 align-middle font-semibold text-[#2f2753]">{p.nombre}</td>
+              <td class="px-5 py-3.5 align-middle text-texto-secundario">{p.codigo_telefonico}</td>
+              <td class="px-5 py-3.5 align-middle text-texto-secundario">{p.zona_horaria}</td>
+              <td class="px-5 py-3.5 align-middle"><BotonCambiarEstadoPais pais={p} client:load /></td>
+              <td class="px-5 py-3.5 align-middle">
+                <DialogoEdicion accion="Editar" titulo={`Editar ${p.nombre}`} claseDisparador="admin-tabla-editar" client:load>
+                  <FormModificarPais pais={p} client:load />
+                </DialogoEdicion>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      </div>
+
+      {paises.length === 0 ? (
+        <div class="p-8 text-center text-sm text-texto-secundario">No hay países registrados.</div>
+      ) : (
+        <PaginacionVisual idContenedor="tabla-paises" mantenerFoco itemsPorPagina={6} etiquetaItems="países" />
+      )}
+    </section>
+  </div>
+</AdminLayout>

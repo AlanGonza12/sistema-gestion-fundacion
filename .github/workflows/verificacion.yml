@@ -1,0 +1,91 @@
+name: Verificación
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verificacion-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+  SUPABASE_CLI_VERSION: '2.121.0'
+
+jobs:
+  aplicacion:
+    name: Tipos, build y pruebas unitarias
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PUBLIC_SUPABASE_URL: http://127.0.0.1:55321
+      PUBLIC_SUPABASE_ANON_KEY: clave-publica-solo-compilacion-ci
+      PUBLIC_SITE_URL: http://localhost:4321
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+
+  base-datos:
+    name: Migraciones y pgTAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.15.0'
+      # RNF42: reconstruye desde las migraciones y el seed en una base descartable.
+      - run: npx --yes supabase@${SUPABASE_CLI_VERSION} start
+      - run: npx --yes supabase@${SUPABASE_CLI_VERSION} test db
+      - if: always()
+        run: npx --yes supabase@${SUPABASE_CLI_VERSION} stop --no-backup
+
+  navegador:
+    name: Playwright escritorio y móvil
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      E2E_AUTH: '1'
+      # RNF30: los fixtures de actas usan Chile; runner y navegador deben compartir su día.
+      TZ: America/Santiago
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - run: npm ci
+      - run: npx --yes supabase@${SUPABASE_CLI_VERSION} start
+      - name: Preparar entorno local de pruebas
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes supabase@${SUPABASE_CLI_VERSION} status -o env > "$RUNNER_TEMP/supabase.env"
+          set -a
+          source "$RUNNER_TEMP/supabase.env"
+          set +a
+          printf 'PUBLIC_SUPABASE_URL=%s\nPUBLIC_SUPABASE_ANON_KEY=%s\nSUPABASE_SERVICE_ROLE_KEY=%s\nPUBLIC_SITE_URL=http://localhost:4321\n' \
+            "$API_URL" "$ANON_KEY" "$SERVICE_ROLE_KEY" > .env
+          rm "$RUNNER_TEMP/supabase.env"
+      - run: npm run seed:auth
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --workers=2
+      - if: always()
+        run: npx --yes supabase@${SUPABASE_CLI_VERSION} stop --no-backup

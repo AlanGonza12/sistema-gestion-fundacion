@@ -1,0 +1,78 @@
+---
+import { conContexto, type Contexto } from '@/lib/contexto';
+import { esEnlaceActivo, type EnlaceMenu } from './navegacion';
+
+/**
+ * Menu principal: barra en escritorio y menu colapsable en movil (RNF10).
+ *
+ * El colapso usa <details>, que abre y cierra sin JavaScript y anuncia su
+ * estado al lector de pantalla. Se renderizan dos listas y el CSS muestra
+ * una segun el ancho; la oculta queda con display:none y fuera del arbol de
+ * accesibilidad, asi que nadie recorre el menu dos veces.
+ *
+ * El slot agrega contenido al final del menu movil (la cuenta y el cierre de
+ * sesion, que en escritorio viven en el encabezado).
+ */
+interface Props {
+  enlaces: readonly EnlaceMenu[];
+  pathname: string;
+  contexto: Contexto;
+}
+
+const { enlaces, pathname, contexto } = Astro.props;
+const items = enlaces.map((e) => ({
+  ...e,
+  href: conContexto(e.href, contexto),
+  activa: esEnlaceActivo(e, pathname),
+}));
+---
+
+<nav aria-label="Navegación principal" class="hidden border-b border-borde bg-superficie px-4 md:block">
+  <ul class="mx-auto flex max-w-6xl flex-wrap gap-1">
+    {items.map((item) => (
+      <li>
+        <a
+          href={item.href}
+          aria-current={item.activa ? 'page' : undefined}
+          class:list={[
+            'touch-target inline-flex items-center border-b-2 px-4 text-sm font-semibold transition',
+            item.activa
+              ? 'border-marca-primario text-marca-primario'
+              : 'border-transparent text-texto-secundario hover:border-borde hover:text-texto',
+          ]}
+        >
+          {item.texto}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<details class="group border-b border-borde bg-superficie md:hidden">
+  <summary class="touch-target flex cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold text-texto [&::-webkit-details-marker]:hidden">
+    <span aria-hidden="true" class="text-lg leading-none group-open:hidden">☰</span>
+    <span aria-hidden="true" class="hidden text-lg leading-none group-open:inline">✕</span>
+    Menú
+  </summary>
+  <nav aria-label="Navegación principal">
+    <ul class="flex flex-col border-t border-borde">
+      {items.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            aria-current={item.activa ? 'page' : undefined}
+            class:list={[
+              'flex min-h-12 items-center border-l-4 px-4 text-base',
+              item.activa
+                ? 'border-marca-primario bg-marca-primario-suave font-semibold text-marca-primario'
+                : 'border-transparent text-texto',
+            ]}
+          >
+            {item.texto}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <slot />
+  </nav>
+</details>

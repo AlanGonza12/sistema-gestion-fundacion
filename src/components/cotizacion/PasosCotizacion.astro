@@ -1,0 +1,30 @@
+---
+interface Props {
+  pasoActivo: 1 | 2 | 3;
+}
+
+const { pasoActivo } = Astro.props;
+const pasos = [
+  { numero: 1, nombre: 'Productos' },
+  { numero: 2, nombre: 'Datos de la solicitud' },
+  { numero: 3, nombre: 'Confirmación' },
+] as const;
+---
+
+<aside class="h-fit border border-slate-200 bg-white p-5 shadow-[0_8px_24px_rgba(47,39,83,0.05)]" aria-label="Progreso de tu solicitud">
+  <p class="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Tu solicitud</p>
+  <ol class="mt-5 space-y-4">
+    {pasos.map((paso) => (
+      <li class:list={[
+        'flex items-center gap-3 text-sm',
+        paso.numero === pasoActivo ? 'font-bold text-[#5145a5]' : paso.numero < pasoActivo ? 'font-medium text-slate-500' : 'text-slate-400',
+      ]} aria-current={paso.numero === pasoActivo ? 'step' : undefined}>
+        <span class:list={[
+          'inline-flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+          paso.numero === pasoActivo ? 'bg-[#5145a5] text-white' : paso.numero < pasoActivo ? 'bg-[#eeecfa] text-[#5145a5]' : 'bg-slate-100 text-slate-400',
+        ]}>{paso.numero}</span>
+        <span>{paso.nombre}</span>
+      </li>
+    ))}
+  </ol>
+</aside>

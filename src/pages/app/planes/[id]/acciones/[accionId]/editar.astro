@@ -1,0 +1,200 @@
+---
+import { z } from 'zod';
+
+import AppLayout from '@/layouts/AppLayout.astro';
+import '@/styles/acciones.css';
+
+import FormularioAccion from '@/components/acciones/FormularioAccion';
+
+import {
+  puedeEscribirPais,
+} from '@/modules/auth/permisos';
+
+import {
+  obtenerPlan,
+} from '@/modules/planes/queries';
+
+import {
+  listarResponsablesAccion,
+  listarLineasAccion,
+  obtenerAccion,
+} from '@/modules/acciones/queries';
+
+const planId = z.uuid().safeParse(
+  Astro.params.id
+);
+
+const accionId = z.uuid().safeParse(
+  Astro.params.accionId
+);
+
+if (
+  !planId.success ||
+  !accionId.success
+) {
+  return Astro.redirect('/app/planes');
+}
+
+const {
+  supabase,
+  rol,
+} = Astro.locals;
+
+/**
+ * Obtenemos Plan y Acción en paralelo.
+ */
+const [
+  plan,
+  accion,
+] = await Promise.all([
+  obtenerPlan(
+    supabase,
+    planId.data
+  ),
+
+  obtenerAccion(
+    supabase,
+    accionId.data
+  ),
+]);
+
+if (!plan || !accion) {
+  return Astro.redirect('/app/planes');
+}
+
+/**
+ * Evitamos editar una Acción utilizando en la URL
+ * el ID de un Plan al que no pertenece.
+ */
+if (
+  accion.plan_id !== plan.id
+) {
+  return Astro.redirect(
+    `/app/planes/${plan.id}`
+  );
+}
+
+/**
+ * Igual que en creación:
+ *
+ * - Invitado no escribe.
+ * - Programa cerrado es histórico.
+ * - la cuenta debe tener cobertura del país.
+ */
+const puedeEditar =
+  rol !== 'invitado' &&
+  plan.programa.estado !== 'cerrado' &&
+  await puedeEscribirPais(
+    supabase,
+    plan.pais_id
+  );
+
+if (!puedeEditar) {
+  return Astro.redirect(
+    `/app/planes/${plan.id}#acciones`
+  );
+}
+
+const responsables =
+  await listarResponsablesAccion(
+    supabase,
+    plan.pais_id
+  );
+
+const lineas = await listarLineasAccion(
+  supabase,
+  plan.programa.id,
+  accion.linea_accion_id
+);
+
+const accionInicial = {
+  id: accion.id,
+
+  nombre: accion.nombre,
+
+  lineaAccionId: accion.linea_accion_id,
+
+  responsableId:
+    accion.responsable_id,
+
+  fechaInicio:
+    accion.fecha_inicio,
+
+  fechaTermino:
+    accion.fecha_termino,
+
+  estado:
+    accion.estado,
+
+  motivoCancelacion:
+    accion.motivo_cancelacion,
+
+  version:
+    accion.version,
+};
+
+const migas = [
+  {
+    etiqueta: 'Organizaciones',
+    href: '/app/organizaciones',
+  },
+  {
+    etiqueta:
+      plan.organizacion.nombre,
+    href:
+      `/app/organizaciones/${plan.organizacion.id}`,
+  },
+  {
+    etiqueta: plan.nombre,
+    href:
+      `/app/planes/${plan.id}`,
+  },
+  {
+    etiqueta: accion.nombre,
+  },
+  {
+    etiqueta: 'Editar',
+  },
+];
+---
+
+<AppLayout
+  title={`Editar ${accion.nombre}`}
+  migas={migas}
+  paisId={plan.pais_id}
+>
+  <div
+    class="accion-vista w-full space-y-6"
+  >
+    <header>
+      <h1
+        class="text-2xl font-bold text-marca-secundario"
+      >
+        Editar Acción
+      </h1>
+
+      <p
+        class="mt-2 text-texto-secundario"
+      >
+        Modifica la información de{' '}
+        <strong
+          class="font-semibold text-texto"
+        >
+          {accion.nombre}
+        </strong>.
+      </p>
+    </header>
+
+    <div
+      class="accion-superficie p-4 md:p-6"
+    >
+      <FormularioAccion
+        planId={plan.id}
+        responsables={responsables}
+        lineas={lineas}
+        accionInicial={accionInicial}
+        client:load
+      />
+    </div>
+  </div>
+</AppLayout>

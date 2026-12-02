@@ -1,0 +1,54 @@
+---
+import { z } from 'zod';
+import Layout from '@/layouts/Layout.astro';
+import IconoPublico from '@/components/publico/IconoPublico.astro';
+import PiePublico from '@/components/publico/PiePublico.astro';
+import CabeceraCotizacion from '@/components/cotizacion/CabeceraCotizacion.astro';
+import AgregarProducto from '@/components/cotizacion/AgregarProducto.astro';
+import { crearClientePublico } from '@/lib/supabase/publico';
+import { listarProductosCotizacion } from '@/modules/cotizaciones/persistencia';
+import type { ProductoCotizacion } from '@/modules/cotizaciones/schemas';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'no-store');
+let producto: ProductoCotizacion | undefined;
+let errorCarga = false;
+if (z.uuid().safeParse(Astro.params.id).success) {
+  try { producto = (await listarProductosCotizacion(crearClientePublico())).find((item) => item.id === Astro.params.id); }
+  catch { errorCarga = true; }
+}
+if (!producto) Astro.response.status = errorCarga ? 503 : 404;
+---
+
+<Layout title={producto ? `${producto.nombre} · Catálogo solidario` : 'Producto no disponible'}>
+  <div class="cotizacion-publica min-h-screen flex flex-col bg-[#f7f6fb] text-[#2f2753]">
+    <CabeceraCotizacion />
+    <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
+      <a href="/cotizacion" class="inline-flex min-h-12 items-center gap-2 text-sm font-semibold text-[#4c4688] hover:underline"><IconoPublico nombre="volver" />Volver al catálogo</a>
+      {producto ? <article class="mt-6 grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+        <img src="/images/producto-placeholder.svg" alt={`Imagen de muestra de ${producto.nombre}`} width="1200" height="900"
+          class="aspect-[4/3] w-full rounded-xl object-cover" />
+        <div class="py-2">
+          <h1 class="text-3xl font-bold tracking-[-0.03em] sm:text-4xl">{producto.nombre}</h1>
+          <p class="mt-3 text-base text-slate-600">{producto.organizacionNombre} · {producto.paisNombre}</p>
+          <h2 class="mt-8 text-lg font-bold">Descripción</h2>
+          <p class="mt-3 whitespace-pre-line text-base leading-7 text-slate-600">{producto.descripcion || 'Consulta al equipo para conocer más sobre este producto.'}</p>
+          <dl class="mt-6 text-base">
+            <div class="flex gap-3"><dt class="font-semibold">Unidad:</dt><dd>{producto.unidad}</dd></div>
+            <div class="mt-3 flex gap-3"><dt class="font-semibold">Precio:</dt><dd>A cotizar</dd></div>
+          </dl>
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <AgregarProducto producto={producto} texto="Agregar a mi cotización" />
+            <a href="/cotizacion/carrito" class="inline-flex min-h-12 items-center font-semibold text-[#4c4688] hover:underline">Ver mi cotización</a>
+          </div>
+          <p class="mt-4 text-sm leading-6 text-slate-500">Puedes ajustar las cantidades en tu cotización antes de enviar la solicitud.</p>
+        </div>
+      </article> : <section class="mt-6 rounded-xl bg-white p-6 sm:p-10">
+        <h1 class="text-2xl font-bold">{errorCarga ? 'No pudimos cargar este producto' : 'Producto no disponible'}</h1>
+        <p class="mt-3 text-base leading-7 text-slate-600">{errorCarga ? 'Intenta nuevamente en unos momentos.' : 'El producto no existe o ya no está disponible en el catálogo.'}</p>
+        {errorCarga && <a href={Astro.url.pathname} class="mt-4 inline-flex min-h-12 items-center font-semibold text-[#4c4688] underline">Volver a intentar</a>}
+      </section>}
+    </main>
+    <PiePublico />
+  </div>
+</Layout>

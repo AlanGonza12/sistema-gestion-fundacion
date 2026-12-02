@@ -1,0 +1,23 @@
+---
+export const prerender = true;
+import Publico from '@/components/publico/Publico.astro';
+import IconoPublico from '@/components/publico/IconoPublico.astro';
+---
+<Publico title="Nosotros | Fundación Gestionar Esperanzas" description="Conoce cómo se organiza el trabajo de la Fundación Gestionar Esperanzas junto a las organizaciones." actual="/nosotros">
+  <section class="contenedor institucional-hero nosotros-hero">
+    <div><h1>Nosotros</h1><p class="institucional-proposito">Acompañamos a quienes construyen comunidad.</p></div>
+    <div class="institucional-intro"><p>Somos Fundación Gestionar Esperanzas. Trabajamos junto a organizaciones comunitarias en Argentina, Chile y Uruguay para fortalecer su desarrollo y acompañar su labor con personas en contextos vulnerables.</p><p>Conectamos programas, planes de trabajo y acciones para que cada organización cuente con herramientas para seguir creciendo.</p></div>
+  </section>
+  <section class="contenedor nosotros-pilares" aria-labelledby="pilares-titulo">
+    <div class="institucional-seccion-titulo"><h2 id="pilares-titulo">Cómo trabajamos</h2><p>El acompañamiento se construye con presencia, organización y cuidado de la información.</p></div>
+    <div class="pilares-grid">
+      <article class="pilar"><IconoPublico nombre="personas" /><h3>Acompañamiento territorial</h3><p>Trabajamos junto a las organizaciones comunitarias, reconociendo su contexto y sus necesidades. El vínculo en cada territorio orienta el apoyo y el seguimiento.</p></article>
+      <article class="pilar"><IconoPublico nombre="programas" /><h3>Metodología y programas</h3><p>Los Programas Institucionales orientan los planes de trabajo. Cada plan reúne acciones que permiten organizar el acompañamiento y seguir sus avances y resultados.</p><a class="landing-enlace" href="/programas">Conocer los programas <IconoPublico nombre="derecha" /></a></article>
+      <article class="pilar"><IconoPublico nombre="formalizacion" /><h3>Transparencia y resguardo</h3><p>La información institucional se presenta de forma pública. Los datos de gestión, documentos y antecedentes de personas y organizaciones se consultan mediante accesos autorizados.</p></article>
+    </div>
+  </section>
+  <section class="contenedor institucional-accesos" id="acceso-invitado" aria-labelledby="acceso-titulo">
+    <div><h2 id="acceso-titulo">¿Necesitas consultar la plataforma?</h2><p>Solicita acceso como Invitado para consultar la información autorizada. La Fundación revisa cada solicitud antes de conceder el acceso.</p></div>
+    <div class="acciones"><a class="boton boton-principal" href="/solicitar-acceso">Solicitar acceso como Invitado <IconoPublico nombre="derecha" /></a><a class="boton" href="/login">Acceso del equipo <IconoPublico nombre="acceso" /></a></div>
+  </section>
+</Publico>

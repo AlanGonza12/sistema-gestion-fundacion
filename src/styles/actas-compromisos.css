@@ -1,0 +1,78 @@
+.registro-vista {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.registro-superficie {
+  border-radius: var(--radius-lg);
+  background: var(--color-superficie);
+  box-shadow: 0 4px 24px rgb(47 39 83 / 5%);
+}
+
+.registro-vista :is(input:not([type=hidden]):not([type=checkbox]), select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 48px;
+  border-color: var(--color-borde-campo);
+  border-bottom-color: var(--color-borde);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-campo);
+}
+
+.registro-vista :is(input, select, textarea).border-urgencia-rojo {
+  border-color: var(--color-urgencia-rojo);
+}
+
+.registro-vista :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-accion-principal);
+  outline-offset: 2px;
+}
+
+.registro-vista :is(input, textarea)::placeholder {
+  color: var(--color-texto-secundario);
+}
+
+.registro-vista :is(.registro-primario, .registro-secundario) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1rem;
+  min-height: 48px;
+  border-radius: var(--radius-md);
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.registro-vista .registro-primario {
+  background: var(--color-accion-principal);
+  color: var(--color-texto-invertido);
+  box-shadow: var(--shadow-accion-principal);
+}
+
+.registro-vista .registro-primario:hover:not(:disabled) {
+  background: var(--color-accion-principal-hover);
+}
+
+.registro-vista .registro-secundario {
+  border-color: transparent;
+  background: var(--color-marca-primario-suave);
+  color: var(--color-marca-primario);
+}
+
+.registro-vista .registro-secundario:hover:not(:disabled) {
+  background: var(--color-borde-suave);
+}
+
+.registro-vista :is(#titulo-historial-actas, #titulo-compromisos) {
+  scroll-margin-top: 6rem;
+}
+
+.registro-vista nav[aria-label='Paginación'] > div {
+  flex-wrap: wrap;
+}
+
+.registro-vista nav[aria-label='Paginación'] [aria-current='page'] {
+  background: var(--color-accion-principal);
+  color: var(--color-texto-invertido);
+  box-shadow: none;
+}

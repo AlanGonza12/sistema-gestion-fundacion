@@ -1,0 +1,13 @@
+---
+import CabeceraPublica from '@/components/publico/CabeceraPublica.astro';
+import IconoPublico from '@/components/publico/IconoPublico.astro';
+interface Props {
+  enlaceHref?: string;
+  enlaceTexto?: string;
+}
+
+const { enlaceHref, enlaceTexto } = Astro.props;
+---
+
+<CabeceraPublica actual="/cotizacion" carrito />
+{enlaceHref && enlaceTexto && <div class="mx-auto max-w-6xl px-4 pt-5 text-sm font-semibold text-[#4c4688] sm:px-6"><a href={enlaceHref} class="inline-flex min-h-12 items-center gap-2 hover:underline"><IconoPublico nombre="volver" />{enlaceTexto}</a></div>}

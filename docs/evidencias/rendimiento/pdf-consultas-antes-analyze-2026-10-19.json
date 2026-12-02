@@ -1,0 +1,624 @@
+{
+  "tipo": "Diagnóstico único con instrumentación; no es p95",
+  "fechaUTC": "2026-10-19T18:10:13.151Z",
+  "totalMs": 13486.038300000002,
+  "serverTiming": "compilacion;dur=8128.198700000001,generacion;dur=3338.3187999999973",
+  "bytes": 497537,
+  "consultas": [
+    {
+      "inicioMs": 18.694100000000617,
+      "finMs": 540.431700000001,
+      "ruta": "/auth/v1/user",
+      "estado": 200,
+      "bytes": 500,
+      "parametros": [],
+      "lotesIds": {},
+      "duracionMs": 521.7376000000004
+    },
+    {
+      "inicioMs": 546.1033000000007,
+      "finMs": 2001.5959999999995,
+      "ruta": "/rest/v1/perfiles",
+      "estado": 200,
+      "bytes": 35,
+      "parametros": [
+        "select",
+        "id"
+      ],
+      "lotesIds": {},
+      "duracionMs": 1455.4926999999989
+    },
+    {
+      "inicioMs": 2030.4645,
+      "finMs": 2292.9997000000003,
+      "ruta": "/rest/v1/donaciones",
+      "estado": 200,
+      "bytes": 953,
+      "parametros": [
+        "select",
+        "eliminado_en",
+        "fecha",
+        "fecha",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {},
+      "duracionMs": 262.53520000000026
+    },
+    {
+      "inicioMs": 2029.158800000001,
+      "finMs": 4310.0942,
+      "ruta": "/rest/v1/planes",
+      "estado": 200,
+      "bytes": 362631,
+      "parametros": [
+        "select",
+        "eliminado_en",
+        "fecha_inicio",
+        "fecha_termino",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {},
+      "duracionMs": 2280.9353999999985
+    },
+    {
+      "inicioMs": 4318.8526999999995,
+      "finMs": 4783.743400000001,
+      "ruta": "/rest/v1/compromisos",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "eliminado_en",
+        "acta.plan_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "acta.plan_id": 100
+      },
+      "duracionMs": 464.89070000000174
+    },
+    {
+      "inicioMs": 4786.405100000002,
+      "finMs": 5387.937100000001,
+      "ruta": "/rest/v1/compromisos",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "eliminado_en",
+        "acta.plan_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "acta.plan_id": 100
+      },
+      "duracionMs": 601.5319999999992
+    },
+    {
+      "inicioMs": 4317.7472,
+      "finMs": 5580.980300000001,
+      "ruta": "/rest/v1/acciones",
+      "estado": 200,
+      "bytes": 366898,
+      "parametros": [
+        "select",
+        "eliminado_en",
+        "plan_id",
+        "fecha_inicio",
+        "fecha_termino",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "plan_id": 100
+      },
+      "duracionMs": 1263.2331000000013
+    },
+    {
+      "inicioMs": 5389.526400000001,
+      "finMs": 5967.6615,
+      "ruta": "/rest/v1/compromisos",
+      "estado": 200,
+      "bytes": 821,
+      "parametros": [
+        "select",
+        "eliminado_en",
+        "acta.plan_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "acta.plan_id": 100
+      },
+      "duracionMs": 578.1350999999995
+    },
+    {
+      "inicioMs": 5969.275899999999,
+      "finMs": 6130.872700000002,
+      "ruta": "/rest/v1/compromisos",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "eliminado_en",
+        "acta.plan_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "acta.plan_id": 2
+      },
+      "duracionMs": 161.596800000003
+    },
+    {
+      "inicioMs": 5586.850400000001,
+      "finMs": 6728.719800000001,
+      "ruta": "/rest/v1/acciones",
+      "estado": 200,
+      "bytes": 366898,
+      "parametros": [
+        "select",
+        "eliminado_en",
+        "plan_id",
+        "fecha_inicio",
+        "fecha_termino",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "plan_id": 100
+      },
+      "duracionMs": 1141.8693999999996
+    },
+    {
+      "inicioMs": 6736.089399999999,
+      "finMs": 7511.7934000000005,
+      "ruta": "/rest/v1/acciones",
+      "estado": 200,
+      "bytes": 363105,
+      "parametros": [
+        "select",
+        "eliminado_en",
+        "plan_id",
+        "fecha_inicio",
+        "fecha_termino",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "plan_id": 100
+      },
+      "duracionMs": 775.7040000000015
+    },
+    {
+      "inicioMs": 7523.5453,
+      "finMs": 7656.114800000001,
+      "ruta": "/rest/v1/acciones",
+      "estado": 200,
+      "bytes": 7336,
+      "parametros": [
+        "select",
+        "eliminado_en",
+        "plan_id",
+        "fecha_inicio",
+        "fecha_termino",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "plan_id": 2
+      },
+      "duracionMs": 132.56950000000143
+    },
+    {
+      "inicioMs": 7665.911399999999,
+      "finMs": 8092.903700000001,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 426.9923000000017
+    },
+    {
+      "inicioMs": 8094.754200000001,
+      "finMs": 8533.134,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 438.3797999999988
+    },
+    {
+      "inicioMs": 8534.031700000001,
+      "finMs": 8683.9383,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 149.90659999999843
+    },
+    {
+      "inicioMs": 8684.9818,
+      "finMs": 8727.308299999999,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 42.326499999999214
+    },
+    {
+      "inicioMs": 8728.515300000001,
+      "finMs": 8957.8058,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 229.29049999999916
+    },
+    {
+      "inicioMs": 8958.8624,
+      "finMs": 9010.597800000001,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 51.73540000000139
+    },
+    {
+      "inicioMs": 9011.532099999999,
+      "finMs": 9043.960400000002,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 32.42830000000322
+    },
+    {
+      "inicioMs": 9044.9253,
+      "finMs": 9075.3503,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 30.424999999999272
+    },
+    {
+      "inicioMs": 9076.271299999999,
+      "finMs": 9109.916900000002,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 33.64560000000347
+    },
+    {
+      "inicioMs": 9110.915500000001,
+      "finMs": 9337.791200000001,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 226.8757000000005
+    },
+    {
+      "inicioMs": 9338.5878,
+      "finMs": 9365.6812,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 27.093400000001566
+    },
+    {
+      "inicioMs": 9366.603100000002,
+      "finMs": 9741.115200000002,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 374.5120999999999
+    },
+    {
+      "inicioMs": 9742.5362,
+      "finMs": 9765.133,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 22.596799999999348
+    },
+    {
+      "inicioMs": 9766.024,
+      "finMs": 9797.7116,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 31.68760000000111
+    },
+    {
+      "inicioMs": 9798.560899999999,
+      "finMs": 9842.643900000001,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 44.08300000000236
+    },
+    {
+      "inicioMs": 9843.535300000001,
+      "finMs": 9871.358699999999,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 27.82339999999749
+    },
+    {
+      "inicioMs": 9872.507500000002,
+      "finMs": 9894.162699999999,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 21.65519999999742
+    },
+    {
+      "inicioMs": 9894.7436,
+      "finMs": 9927.075299999999,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 1283,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 32.33169999999882
+    },
+    {
+      "inicioMs": 9927.727499999999,
+      "finMs": 9965.1488,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 37.42130000000179
+    },
+    {
+      "inicioMs": 9965.9209,
+      "finMs": 10017.910300000001,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 51.989400000002206
+    },
+    {
+      "inicioMs": 10018.907799999999,
+      "finMs": 10069.260499999999,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 100
+      },
+      "duracionMs": 50.35269999999946
+    },
+    {
+      "inicioMs": 10070.414600000002,
+      "finMs": 10110.7462,
+      "ruta": "/rest/v1/accion_indicador",
+      "estado": 200,
+      "bytes": 2,
+      "parametros": [
+        "select",
+        "accion_id",
+        "order",
+        "offset",
+        "limit"
+      ],
+      "lotesIds": {
+        "accion_id": 6
+      },
+      "duracionMs": 40.33159999999771
+    }
+  ]
+}

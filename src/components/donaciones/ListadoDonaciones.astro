@@ -1,0 +1,63 @@
+---
+import type { Donacion } from '@/modules/donaciones/queries';
+import { ETIQUETAS_ESTADO, ETIQUETAS_TIPO, valorDonacion } from '@/modules/donaciones/presentacion';
+import PaginacionVisual from '@/components/ui/PaginacionVisual.astro';
+import { fechaTexto } from '@/components/acciones/presentacion';
+import '@/styles/archivos-donaciones.css';
+
+interface Props { donaciones: Donacion[]; }
+const { donaciones } = Astro.props;
+---
+
+{donaciones.length === 0 ? (
+  <div class="archivos-superficie px-5 py-8 text-center">
+    <p class="font-semibold text-[#2f2753]">No hay Donaciones registradas.</p>
+    <p class="mt-1 text-sm text-texto-secundario">Las donaciones aparecerán aquí cuando se registren.</p>
+  </div>
+) : (
+  <section aria-label="Listado de donaciones" class="archivos-vista archivos-superficie">
+    <div class="hidden overflow-hidden rounded-t-lg xl:block">
+      <table id="tabla-donaciones" class="w-full text-left text-sm">
+        <caption class="sr-only">Donaciones registradas</caption>
+        <thead class="tabla-cabecera-morada"><tr>
+          <th class="px-5 py-3.5 text-xs font-semibold text-[#57556a]">Fecha</th>
+          <th class="px-5 py-3.5 text-xs font-semibold text-[#57556a]">Organización</th>
+          <th class="px-5 py-3.5 text-xs font-semibold text-[#57556a]">Donante</th>
+          <th class="px-5 py-3.5 text-xs font-semibold text-[#57556a]">Tipo</th>
+          <th class="px-5 py-3.5 text-xs font-semibold text-[#57556a]">Estado</th>
+          <th class="px-5 py-3.5 text-xs font-semibold text-[#57556a]">Valor</th>
+        </tr></thead>
+        <tbody class="divide-y divide-borde-suave">
+          {donaciones.map((donacion) => <tr class="group transition-colors hover:bg-slate-50">
+            <td class="whitespace-nowrap px-5 py-3.5 text-texto-secundario">{fechaTexto(donacion.fecha)}</td>
+            <td class="px-5 py-3.5"><a href={`/app/donaciones/${donacion.id}`} class="font-semibold text-[#2f2753] transition group-hover:text-verde-accesible hover:text-verde-accesible">{donacion.organizacion?.nombre ?? 'Organización no disponible'}</a></td>
+            <td class="px-5 py-3.5 text-texto-secundario">{donacion.donante}</td>
+            <td class="px-5 py-3.5 text-texto-secundario">{ETIQUETAS_TIPO[donacion.tipo] ?? donacion.tipo}</td>
+            <td class="px-5 py-3.5"><span class="font-semibold text-[#423c76]">{ETIQUETAS_ESTADO[donacion.estado] ?? donacion.estado}</span></td>
+            <td class="px-5 py-3.5 text-texto-secundario">{valorDonacion(donacion)}</td>
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+    {donaciones.length > 10 && <div class="hidden xl:block"><PaginacionVisual idContenedor="tabla-donaciones" itemsPorPagina={10} etiquetaItems="donaciones" mantenerFoco /></div>}
+    <div class="xl:hidden">
+      <ul id="lista-donaciones" class="divide-y divide-borde-suave px-4">
+        {donaciones.map((donacion) => (
+          <li class="space-y-3 py-4">
+            <div>
+              <a href={`/app/donaciones/${donacion.id}`} class="touch-target inline-flex items-center font-bold text-marca-primario hover:underline">{donacion.organizacion?.nombre ?? 'Organización no disponible'}</a>
+              <p class="text-sm text-texto-secundario">Donante · {donacion.donante}</p>
+            </div>
+            <dl class="grid grid-cols-2 gap-3 text-sm">
+              <div><dt class="font-bold text-texto">Fecha</dt><dd class="text-texto-secundario">{fechaTexto(donacion.fecha)}</dd></div>
+              <div><dt class="font-bold text-texto">Estado</dt><dd class="text-marca-primario">{ETIQUETAS_ESTADO[donacion.estado] ?? donacion.estado}</dd></div>
+              <div><dt class="font-bold text-texto">Tipo</dt><dd class="text-texto-secundario">{ETIQUETAS_TIPO[donacion.tipo] ?? donacion.tipo}</dd></div>
+              <div><dt class="font-bold text-texto">Valor</dt><dd class="text-texto-secundario tabular-nums">{valorDonacion(donacion)}</dd></div>
+            </dl>
+          </li>
+        ))}
+      </ul>
+      {donaciones.length > 10 && <PaginacionVisual idContenedor="lista-donaciones" itemsPorPagina={10} etiquetaItems="donaciones" mantenerFoco />}
+    </div>
+  </section>
+)}

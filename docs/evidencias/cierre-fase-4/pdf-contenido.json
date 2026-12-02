@@ -1,0 +1,23 @@
+{
+  "paginas": 103,
+  "bytes": 202222,
+  "seccionesVerificadas": [
+    "organizaciones",
+    "planes",
+    "acciones"
+  ],
+  "filas": {
+    "organizaciones": {
+      "total": 52,
+      "hashIds": "1c07dbf5e8366191c718327fdf9f2ca72f517845132bbb51f207a1098671eb64"
+    },
+    "planes": {
+      "total": 302,
+      "hashIds": "8680678f6a73a182746a50f30e1a97cdb2756a0017b24c45e9d750837e665f4a"
+    },
+    "acciones": {
+      "total": 2106,
+      "hashIds": "628cb8b77c82c8d446b818c801490f7027c8d9746074fb2841edb740cb5de373"
+    }
+  }
+}

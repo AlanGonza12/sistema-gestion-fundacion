@@ -1,0 +1,90 @@
+---
+import Etiqueta from '@/components/ui/Etiqueta';
+import PaginacionVisual from '@/components/ui/PaginacionVisual.astro';
+import { fechaTexto } from '@/components/acciones/presentacion';
+import { estadoVisibleCompromiso } from '@/components/compromisos/presentacion';
+import type { CompromisoRow } from '@/modules/compromisos/queries';
+import '@/styles/actas-compromisos.css';
+
+interface Props {
+  compromisos: CompromisoRow[];
+  hoyPorPais: Record<string, string>;
+}
+
+const { compromisos, hoyPorPais } = Astro.props;
+const filas = compromisos.map((compromiso) => ({
+  compromiso,
+  estado: estadoVisibleCompromiso(compromiso.estado, compromiso.fecha_limite, hoyPorPais[compromiso.pais_id]),
+  href: `/app/compromisos/${compromiso.id}`,
+  fecha: fechaTexto(compromiso.fecha_limite),
+}));
+---
+
+{filas.length === 0 ? (
+  <div class="registro-superficie px-5 py-8 text-center">
+    <p class="font-bold text-marca-secundario">No hay compromisos registrados.</p>
+    <p class="mt-1 text-sm text-texto-secundario">Aquí aparecerán los acuerdos registrados en actas y acciones.</p>
+  </div>
+) : (
+  <section aria-label="Listado de compromisos" class="registro-vista registro-superficie">
+    <div class="hidden lg:block">
+      <div class="overflow-hidden rounded-t-lg">
+        <table id="tabla-compromisos" class="w-full text-left text-sm">
+          <caption class="sr-only">Compromisos registrados</caption>
+          <thead class="tabla-cabecera-morada">
+            <tr>
+              <th scope="col" class="px-4 py-3">Compromiso</th>
+              <th scope="col" class="px-4 py-3">Responsable</th>
+              <th scope="col" class="px-4 py-3">Fecha límite</th>
+              <th scope="col" class="px-4 py-3">Estado</th>
+              <th scope="col" class="px-4 py-3"><span class="sr-only">Detalle</span></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-borde-suave">
+            {filas.map(({ compromiso, estado, href, fecha }) => (
+              <tr class="transition-colors hover:bg-marca-primario-suave">
+                <th scope="row" class="px-4 py-3 font-bold text-marca-secundario">{compromiso.descripcion}</th>
+                <td class="px-4 py-3 text-texto-secundario">
+                  <p>{compromiso.responsable}</p>
+                  {compromiso.contacto && <p class="mt-0.5 text-xs">{compromiso.contacto}</p>}
+                </td>
+                <td class="px-4 py-3 tabular-nums text-texto-secundario"><time datetime={compromiso.fecha_limite}>{fecha}</time></td>
+                <td class="px-4 py-3"><Etiqueta {...estado} className="whitespace-nowrap normal-case! tracking-normal!" /></td>
+                <td class="px-4 py-2 text-right">
+                  <a href={href} aria-label={`Ver detalle del compromiso: ${compromiso.descripcion}`} class="touch-target inline-flex items-center whitespace-nowrap font-bold text-marca-primario transition-colors hover:text-accion-principal hover:underline">Ver detalle</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {filas.length > 7 && <PaginacionVisual idContenedor="tabla-compromisos" itemsPorPagina={7} etiquetaItems="compromisos" mantenerFoco />}
+    </div>
+
+    <div class="lg:hidden">
+      <ul id="lista-compromisos" aria-label="Compromisos registrados" class="divide-y divide-borde-suave px-4">
+        {filas.map(({ compromiso, estado, href, fecha }) => (
+          <li class="space-y-2 py-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <p class="font-bold text-marca-secundario">{compromiso.descripcion}</p>
+              <Etiqueta {...estado} className="normal-case! tracking-normal!" />
+            </div>
+            <dl class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <div>
+                <dt class="font-bold text-texto">Responsable</dt>
+                <dd class="text-texto-secundario">{compromiso.responsable}</dd>
+                {compromiso.contacto && <dd class="text-texto-secundario">{compromiso.contacto}</dd>}
+              </div>
+              <div>
+                <dt class="font-bold text-texto">Fecha límite</dt>
+                <dd class="text-texto-secundario"><time datetime={compromiso.fecha_limite}>{fecha}</time></dd>
+              </div>
+            </dl>
+            <a href={href} aria-label={`Ver detalle del compromiso: ${compromiso.descripcion}`} class="touch-target inline-flex items-center text-sm font-bold text-marca-primario transition-colors hover:text-accion-principal hover:underline">Ver detalle</a>
+          </li>
+        ))}
+      </ul>
+      {filas.length > 7 && <PaginacionVisual idContenedor="lista-compromisos" itemsPorPagina={7} etiquetaItems="compromisos" mantenerFoco />}
+    </div>
+  </section>
+)}

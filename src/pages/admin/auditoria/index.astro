@@ -1,0 +1,89 @@
+---
+import "@/styles/administracion.css";
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import { listarAuditoria, listarUsuariosAuditoria, listarPaisesAuditoria } from '@/modules/auditoria/queries';
+import { filtrosAuditoriaSchema, type RegistroAuditoria } from '@/modules/auditoria/schemas';
+
+export const prerender = false;
+for (const nombre of ['Cache-Control', 'CDN-Cache-Control', 'Vercel-CDN-Cache-Control']) Astro.response.headers.set(nombre, 'no-store');
+Astro.response.headers.set('Referrer-Policy', 'same-origin');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+if (!Astro.locals.user) return Astro.redirect('/login');
+if (Astro.locals.rol !== 'administrador') return Astro.redirect('/app');
+
+let registros: RegistroAuditoria[] = [];
+let usuarios: Awaited<ReturnType<typeof listarUsuariosAuditoria>> = [];
+let paises: Awaited<ReturnType<typeof listarPaisesAuditoria>> = [];
+let error = '';
+let hayMas = false;
+const valores = (nombre: string) => Astro.url.searchParams.get(nombre) ?? '';
+const validacion = filtrosAuditoriaSchema.safeParse({
+  usuarioId: valores('usuarioId') || undefined, paisId: valores('paisId') || undefined,
+  operacion: valores('operacion') || undefined, tabla: valores('tabla') || undefined,
+  registroId: valores('registroId') || undefined, desde: valores('desde') || undefined,
+  hasta: valores('hasta') || undefined, pagina: valores('pagina') || 1,
+});
+const filtros = validacion.success ? validacion.data : { pagina: 1 };
+if (!validacion.success) {
+  error = 'Revisa los identificadores, la página y el rango de fechas de los filtros.';
+  Astro.response.status = 400;
+} else {
+  try {
+    const [listado, opcionesUsuarios, opcionesPaises] = await Promise.all([
+      listarAuditoria(Astro.locals.supabase, filtros),
+      listarUsuariosAuditoria(Astro.locals.supabase),
+      listarPaisesAuditoria(Astro.locals.supabase),
+    ]);
+    registros = listado.registros;
+    hayMas = listado.hayMas;
+    usuarios = opcionesUsuarios;
+    paises = opcionesPaises;
+  } catch {
+    error = 'No se pudo cargar la auditoría. Intenta nuevamente más tarde.';
+    Astro.response.status = 503;
+  }
+}
+const enlacePagina = (pagina: number) => { const params = new URLSearchParams(Astro.url.searchParams); params.set('pagina', String(pagina)); return '/admin/auditoria?' + params; };
+const mostrarJson = (valor: unknown) => valor === null || valor === undefined ? 'Sin datos' : JSON.stringify(valor, null, 2);
+---
+<AdminLayout title="Auditoría">
+  <div class="admin-vista space-y-6">
+    <header class="flex flex-wrap items-start justify-between gap-4">
+      <div><h1 class="text-2xl font-bold text-texto">Auditoría</h1><p class="mt-1 text-sm text-texto-secundario">Consulta de cambios registrados. Esta vista es de solo lectura.</p></div>
+      <a href="/app/privacidad" class="admin-secundario">Solicitudes de datos personales</a>
+    </header>
+    {error && <p role="alert" class="rounded-md bg-red-50 p-4 text-red-900">{error}</p>}
+    <form method="GET" class="admin-superficie admin-filtros grid gap-4 p-5 md:grid-cols-2 xl:grid-cols-4">
+      <label><span class="block text-sm font-medium">Usuario (ID)</span><input name="usuarioId" list="usuarios-auditoria" value={valores('usuarioId')} aria-describedby="referencias-auditoria" class="touch-target mt-1 w-full rounded-md border px-3" /></label>
+      <datalist id="usuarios-auditoria">{usuarios.map((usuario) => <option value={usuario.id}>{usuario.nombre} · {usuario.correo}</option>)}</datalist>
+      <label><span class="block text-sm font-medium">País (ID)</span><input name="paisId" list="paises-auditoria" value={valores('paisId')} aria-describedby="referencias-auditoria" class="touch-target mt-1 w-full rounded-md border px-3" /></label>
+      <datalist id="paises-auditoria">{paises.map((pais) => <option value={pais.id}>{pais.nombre} · {pais.codigo}</option>)}</datalist>
+      <label><span class="block text-sm font-medium">Operación</span><input name="operacion" value={valores('operacion')} class="touch-target mt-1 w-full rounded-md border px-3" /></label>
+      <label><span class="block text-sm font-medium">Tabla</span><input name="tabla" value={valores('tabla')} class="touch-target mt-1 w-full rounded-md border px-3" /></label>
+      <label><span class="block text-sm font-medium">Registro</span><input name="registroId" value={valores('registroId')} class="touch-target mt-1 w-full rounded-md border px-3" /></label>
+      <label><span class="block text-sm font-medium">Desde (UTC)</span><input name="desde" type="date" value={valores('desde')} class="touch-target mt-1 w-full rounded-md border px-3" /></label>
+      <label><span class="block text-sm font-medium">Hasta (UTC)</span><input name="hasta" type="date" value={valores('hasta')} class="touch-target mt-1 w-full rounded-md border px-3" /></label>
+      <div class="flex items-end"><button type="submit" class="admin-primario">Filtrar</button></div>
+      <p id="referencias-auditoria" class="text-sm text-texto-secundario md:col-span-2 xl:col-span-4">Puedes escribir un ID histórico aunque ya no tenga nombre disponible. Las sugerencias incluyen cuentas y países desactivados. Los nombres son los disponibles actualmente; los datos del evento se conservan abajo.</p>
+    </form>
+    <section aria-label="Registros de auditoría" class="space-y-3">
+      {registros.map((registro) => <details class="admin-superficie admin-registro p-5">
+        <summary class="cursor-pointer">
+          <span class="font-semibold">{registro.operacion} · {registro.tabla}</span>
+          <time class="mt-1 block text-sm text-texto-secundario md:ml-3 md:inline" datetime={registro.creadoEn}>{new Date(registro.creadoEn).toLocaleString('es-CL', { timeZone: 'UTC' })} UTC</time>
+          <span class="mt-1 block break-words text-sm text-texto-secundario">{registro.usuarioNombre ?? (registro.usuarioId ? 'Usuario ' + registro.usuarioId : 'Sistema')} · {registro.paisNombre ?? (registro.paisId ? 'País ' + registro.paisId : 'Sin país')} · {registro.registroId ?? 'Sin registro'}</span>
+        </summary>
+        <dl class="mt-4 grid gap-4 border-t pt-4 text-sm md:grid-cols-2">
+          <div><dt class="font-semibold">Usuario</dt><dd class="break-all">{registro.usuarioCorreo ?? 'Nombre y correo no disponibles'} · rol {registro.rol ?? 'No disponible'}<br />ID: {registro.usuarioId ?? 'Sin identidad de cuenta'}</dd></div>
+          <div><dt class="font-semibold">País</dt><dd class="break-all">{registro.paisNombre ?? 'Nombre no disponible'} · ID: {registro.paisId ?? 'Sin país'}</dd></div>
+          <div><dt class="font-semibold">IP</dt><dd>{registro.ip ?? 'No registrada'}</dd></div>
+          <div><dt class="font-semibold">Evento</dt><dd class="break-all">{registro.id}</dd></div>
+          <div class="min-w-0"><dt class="font-semibold">Datos anteriores</dt><dd><pre class="mt-1 max-h-64 overflow-auto rounded bg-slate-50 p-3 text-xs">{mostrarJson(registro.datosAnteriores)}</pre></dd></div>
+          <div class="min-w-0"><dt class="font-semibold">Datos nuevos</dt><dd><pre class="mt-1 max-h-64 overflow-auto rounded bg-slate-50 p-3 text-xs">{mostrarJson(registro.datosNuevos)}</pre></dd></div>
+        </dl>
+      </details>)}
+      {!error && registros.length === 0 && <p class="admin-superficie p-6 text-texto-secundario">No hay registros para estos filtros.</p>}
+    </section>
+    <nav aria-label="Paginación" class="admin-paginacion flex gap-3">{filtros.pagina > 1 && <a class="admin-secundario" href={enlacePagina(filtros.pagina - 1)}>Anterior</a>}<span>Página {filtros.pagina}</span>{hayMas && <a class="admin-secundario" href={enlacePagina(filtros.pagina + 1)}>Siguiente</a>}</nav>
+  </div>
+</AdminLayout>

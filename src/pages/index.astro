@@ -1,0 +1,36 @@
+---
+export const prerender = true;
+import Publico from '@/components/publico/Publico.astro';
+import ProgramasInicio from '@/components/publico/ProgramasInicio.astro';
+import IconoPublico from '@/components/publico/IconoPublico.astro';
+---
+<Publico title="Fundación Gestionar Esperanzas" description="Conoce a FGE, su labor y sus Programas Institucionales." actual="/">
+  <section class="contenedor landing-hero">
+    <div class="landing-presentacion">
+      <h1>Comunidades que <br />crecen juntas.</h1>
+      <div class="landing-introduccion">
+        <p>En Fundación Gestionar Esperanzas acompañamos a organizaciones comunitarias para fortalecer su trabajo y construir nuevas oportunidades.</p>
+        <div class="acciones"><a class="boton boton-principal" href="/programas">Conocer los programas</a><a class="landing-enlace" href="/nosotros">Conocer la Fundación <IconoPublico nombre="derecha" /></a></div>
+      </div>
+    </div>
+    <figure class="landing-imagen">
+      <img src="/images/comunidad-fge.webp" alt="Imagen ilustrativa de personas colaborando alrededor de una mesa" width="1448" height="1086" fetchpriority="high" />
+    </figure>
+    <div class="landing-territorios"><p>Un mismo propósito, distintos territorios.</p><ul aria-label="Países donde trabaja FGE"><li>Chile</li><li>Argentina</li><li>Uruguay</li></ul></div>
+  </section>
+  <section class="contenedor landing-programas" aria-labelledby="programas-inicio">
+    <div class="landing-programas-intro"><h2 id="programas-inicio">Acompañar para<br />seguir creciendo.</h2><p>Cada organización tiene su historia y sus desafíos. Nuestros programas abren caminos para fortalecer su trabajo.</p></div>
+    <ProgramasInicio />
+  </section>
+  <section class="contenedor landing-catalogo" aria-labelledby="catalogo-inicio">
+    <div><h2 id="catalogo-inicio">Productos con propósito.</h2><p>Conoce los productos y servicios de las Organizaciones. Prepara tu selección y cuéntanos qué necesitas: el equipo se pondrá en contacto contigo.</p><a class="boton boton-claro" href="/cotizacion">Ver catálogo y cotizar</a></div>
+    <div class="landing-como-cotizar"><h3>Tu cotización, paso a paso</h3><ol><li><span>1</span><div>Elige los productos<small>Explora el catálogo por país.</small></div></li><li><span>2</span><div>Revisa tu selección<small>Ajusta las cantidades en el carrito.</small></div></li><li><span>3</span><div>Envía tu solicitud<small>No necesitas crear una cuenta.</small></div></li></ol></div>
+  </section>
+  <section class="contenedor landing-accesos" aria-labelledby="participar">
+    <h2 id="participar">Encuentra tu acceso.</h2><p>Un espacio de trabajo para el equipo y un acceso de consulta para quienes quieren conocer más.</p>
+    <div class="landing-accesos-grid">
+      <article><h3>Equipo de la Fundación</h3><p>Accede a tu espacio de trabajo para organizar planes, acompañar a las Organizaciones y dar seguimiento a las acciones.</p><a class="boton boton-principal" href="/login">Acceder a la plataforma interna</a></article>
+      <article><h3>Consulta como Invitado</h3><p>Solicita acceso a la información de consulta. La Fundación revisará tu solicitud y te enviará un enlace si es aprobada.</p><a class="boton" href="/solicitar-acceso">Solicitar acceso como Invitado</a></article>
+    </div>
+  </section>
+</Publico>

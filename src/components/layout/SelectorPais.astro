@@ -1,0 +1,54 @@
+---
+import { etiquetaAcceso, type PaisConsultable } from '@/modules/paises/contexto';
+
+/**
+ * Selector del pais consultado (RF18, HU04, HU08).
+ *
+ * Ofrece los paises activos y marca en cada uno si se puede escribir: el
+ * asignado, el de una cobertura vigente y los de solo consulta se distinguen
+ * con texto, no solo con color (RNF13). Es un formulario comun que envia al
+ * elegir; sin JavaScript aparece el boton "Cambiar".
+ */
+interface Props {
+  paises: readonly PaisConsultable[];
+  paisActivoId: string | null;
+  esAdministrador: boolean;
+  /** Ruta a la que se vuelve tras cambiar, con sus filtros. */
+  retorno: string;
+  /**
+   * El shell lo pinta dos veces (barra lateral y menu movil). Cada copia
+   * necesita su propio id: con uno repetido la etiqueta solo apunta a la
+   * primera y la segunda queda sin nombre accesible (RNF5).
+   */
+  id?: string;
+}
+
+const { paises, paisActivoId, esAdministrador, retorno, id = 'pais-activo' } = Astro.props;
+---
+
+{paises.length > 0 && (
+  <form method="post" action="/app/pais" data-astro-reload class="flex w-full items-center gap-2 md:w-auto">
+    <label for={id} class="text-sm font-semibold text-texto">País</label>
+    <select
+      id={id}
+      name="paisId"
+      class="touch-target w-full rounded-md border border-borde bg-superficie px-3 text-base text-texto md:w-auto"
+      onchange="this.form.requestSubmit()"
+    >
+      {paises.map((pais) => {
+        const etiqueta = etiquetaAcceso(pais, esAdministrador);
+        return (
+          <option value={pais.id} selected={pais.id === paisActivoId}>
+            {etiqueta ? `${pais.nombre} — ${etiqueta}` : pais.nombre}
+          </option>
+        );
+      })}
+    </select>
+    <input type="hidden" name="retorno" value={retorno} />
+    <noscript>
+      <button type="submit" class="touch-target rounded-md border border-borde px-3 text-sm font-semibold">
+        Cambiar
+      </button>
+    </noscript>
+  </form>
+)}

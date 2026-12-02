@@ -1,0 +1,66 @@
+{
+  "fechaUTC": "2026-10-19T19:31:01.9711832Z",
+  "rama": "feat/fase-4-pareja-3",
+  "head": "e6b501938326d58518415a70c815cbd58bf13add",
+  "integracion": "merge previo sin commit; sin push",
+  "check": {
+    "hints": 8,
+    "advertencias": 0,
+    "errores": 0
+  },
+  "vitest": {
+    "comando": "npm test -- --maxWorkers=2",
+    "aprobadas": 558,
+    "archivos": 72
+  },
+  "pgTAP": {
+    "entorno": "copia temporal aislada de la base local; planes demo excluidos solo en esa copia para test de seed",
+    "regresionSobreBaseOriginal": 18,
+    "aprobadas": 409,
+    "archivos": 35
+  },
+  "build": "npm run build: exit 0",
+  "contenedores": [
+    "supabase_edge_runtime_Proyecto_Fundacion_01 Up 3 minutes",
+    "supabase_studio_Proyecto_Fundacion_01 Up About a minute (healthy)",
+    "supabase_pg_meta_Proyecto_Fundacion_01 Up About a minute (healthy)",
+    "supabase_storage_Proyecto_Fundacion_01 Up About a minute (healthy)",
+    "supabase_rest_Proyecto_Fundacion_01 Up 2 hours",
+    "supabase_realtime_Proyecto_Fundacion_01 Up About a minute (healthy)",
+    "supabase_inbucket_Proyecto_Fundacion_01 Up About a minute (healthy)",
+    "supabase_auth_Proyecto_Fundacion_01 Up 2 hours (healthy)",
+    "supabase_kong_Proyecto_Fundacion_01 Up 2 hours (healthy)",
+    "supabase_db_Proyecto_Fundacion_01 Up 2 hours (healthy)"
+  ],
+  "fuentesSHA256": {
+    "src/middleware.ts": "bbea012553be97503a9e07f0f1bb4d2bb05805a49ea40268330aead7e1e68bcc",
+    "src/modules/auth/contexto-peticion.ts": "4f4bc484f0dac5470304e8ca3cf983a0ffea553d365fe24cb5f0020f3609f0c5",
+    "src/modules/auth/contexto-peticion.test.ts": "c9e05eabf5c574cb51a0565974777e44cbdd92e8aae268fcb40d26d573541a00",
+    "src/lib/fechas.ts": "7faf1e5a757fdc3d586d3822266fd1d2912ae709787e2d6e8f0fd13387232b69",
+    "src/lib/fechas.test.ts": "253c37cb0dc3b762f95c07d639fadb18025058f7a3abb9334b154e7052e69c57",
+    "src/lib/pdf.ts": "368c2444922ebceacfd844e748dea136997697b47d4d1bba0e3fe3e24d8c333c",
+    "src/lib/pdf.test.ts": "f1da332a9f5957ef3753037e90a354e0d56857d631b973e1e99393a57b3b9378",
+    "src/modules/reportes/queries.ts": "d68d7f4ba1da443f89afe2e49db876cf60580a784bc065abb5678bbd8759aa9d",
+    "src/modules/reportes/lotes.ts": "81272b96771eea5b15fd3cc69159a7a364af82469fded1f499601ef39944e667",
+    "src/modules/reportes/lotes.test.ts": "b58965e3af20eba9d8be0aaaa9e6acd10f024f9e3b15f9ac0879c74100aa8c5c",
+    "src/modules/seguimiento/queries.ts": "3607d81564c645b23d0b744d05a1adb80147cecae18992c4deca72c3b3fd3f8f",
+    "src/modules/seguimiento/queries.test.ts": "5db21a44218af4b8921b70d3ec934a4c5d76f0ecd222cdcf3d87b384619aafa8",
+    "src/pages/app/index.astro": "3ee62c712bbd7c223cd51eb50ad31df0e11216ed1befb6fded7ca7c44d3e7376",
+    "src/pages/app/donaciones/index.astro": "7413c0f45b896b1b19a99ed3e2a7f344c8eb6bb8f3975e69dc71923077969f04",
+    "src/styles/globals.css": "deea55af1dc8b2d3710f95d6586f1cbc09d10d4a882ad563f0e535a8f26a625a",
+    "supabase/migrations/0045_indices_rendimiento_fase4.sql": "56ccc7d5fee27eb2016a8ba6a6ebd70d01e0f8304ea7679f30f9f517f91b456b",
+    "supabase/tests/34_lectura_rendimiento.sql": "f99ca46fa15c4758f0461f5f4fc776ca4a2bab3861c5495d667df6172361a3d8"
+  },
+  "referencias": [
+    "navegacion-optimizada-2026-10-19.json",
+    "pdf-optimizado-2026-10-19.json",
+    "comparacion-optimizada-2026-10-19.json"
+  ],
+  "criterioCierre": "funcionalidad, integridad y seguridad; umbrales RNF16/RNF17 pendientes",
+  "comprobacionFinal": {
+    "loginHttp": 200,
+    "ultimaMigracion": "0045",
+    "servicios": "10 en ejecución; todas las comprobaciones de salud disponibles correctas",
+    "acciones": 2106
+  }
+}

@@ -1,0 +1,81 @@
+---
+import type { ActaRow } from '@/modules/actas/queries';
+
+interface AccionReferencia {
+  id: string;
+  nombre: string;
+}
+
+interface Props {
+  actas: ActaRow[];
+  acciones: AccionReferencia[];
+}
+
+const { actas, acciones } = Astro.props;
+
+function formatearFecha(fecha: string): string {
+  const partes = fecha.split('-');
+  if (partes.length !== 3) return fecha;
+  const [anio, mes, dia] = partes;
+  return `${dia}/${mes}/${anio}`;
+}
+
+function nombreAccion(accionId: string | null): string | null {
+  if (!accionId) return null;
+  return acciones.find((accion) => accion.id === accionId)?.nombre ?? null;
+}
+---
+
+{actas.length === 0 ? (
+  <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-10 text-center shadow-[0_8px_24px_rgba(37,28,66,0.04)]">
+    <p class="font-semibold text-[#2f2753]">Este Plan todavía no tiene Actas registradas.</p>
+    <p class="mt-1 text-sm text-texto-secundario">
+      Las Actas creadas aparecerán aquí y se conservarán como historial.
+    </p>
+  </div>
+) : (
+  <ol class="space-y-3" aria-label="Historial de Actas">
+    {actas.map((acta) => {
+      const accion = nombreAccion(acta.accion_id);
+
+      return (
+        <li
+          class="rounded-2xl border border-slate-300/90 bg-white p-5 shadow-[0_8px_24px_rgba(37,28,66,0.06)] transition hover:border-slate-400"
+          data-testid="acta-historial-item"
+        >
+          <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+            <div class="min-w-0 flex-1">
+              <h3 class="font-semibold text-[#2f2753]">{acta.objetivo}</h3>
+
+              <dl class="mt-3 grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+                <div>
+                  <dt class="text-xs font-semibold uppercase tracking-[0.08em] text-slate-400">Fecha</dt>
+                  <dd class="mt-1 text-texto-secundario">{formatearFecha(acta.fecha)}</dd>
+                </div>
+
+                <div>
+                  <dt class="text-xs font-semibold uppercase tracking-[0.08em] text-slate-400">Acción asociada</dt>
+                  <dd class="mt-1 text-texto-secundario">{accion ?? 'Sin Acción asociada'}</dd>
+                </div>
+              </dl>
+
+              {acta.notas && (
+                <div class="mt-4 border-t border-slate-100 pt-3">
+                  <p class="text-xs font-semibold uppercase tracking-[0.08em] text-slate-400">Notas</p>
+                  <p class="mt-1 whitespace-pre-line text-sm text-texto-secundario">{acta.notas}</p>
+                </div>
+              )}
+            </div>
+
+            <a
+              href={`/app/actas/${acta.id}`}
+              class="touch-target inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-[#423c76] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-slate-400 hover:bg-slate-50"
+            >
+              Ver detalle
+            </a>
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+)}

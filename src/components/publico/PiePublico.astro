@@ -1,0 +1,16 @@
+---
+import './publico.css';
+import IconoPublico from './IconoPublico.astro';
+---
+<footer class="fge-pie">
+  <div class="fge-contenedor fge-pie-interior">
+    <div class="fge-pie-marca">
+      <img src="/icons/logo-fge.png" width="1144" height="326" alt="Fundación Gestionar Esperanzas" loading="lazy" />
+      <p>Acompañamos a organizaciones.<br />Construimos comunidad.</p>
+      <p class="fge-territorios">Chile · Argentina · Uruguay</p>
+    </div>
+    <div class="fge-pie-columna"><h2>Conoce la Fundación</h2><nav aria-label="Información institucional"><a href="/nosotros"><IconoPublico nombre="personas" /><span class="fge-pie-texto">Nosotros</span></a><a href="/programas"><IconoPublico nombre="programas" /><span class="fge-pie-texto">Programas Institucionales</span></a></nav></div>
+    <div class="fge-pie-columna"><h2>Accesos</h2><nav aria-label="Accesos"><a href="/cotizacion"><IconoPublico nombre="catalogo" /><span class="fge-pie-texto">Catálogo y cotizaciones</span></a><a href="/login"><IconoPublico nombre="acceso" /><span class="fge-pie-texto">Acceso del equipo</span></a><a href="/solicitar-acceso"><IconoPublico nombre="referentes" /><span class="fge-pie-texto">Solicitar acceso como Invitado</span></a></nav></div>
+  </div>
+  <div class="fge-contenedor fge-pie-final"><p>© {new Date().getFullYear()} Fundación Gestionar Esperanzas</p></div>
+</footer>

@@ -1,0 +1,105 @@
+---
+import { rangosRapidos, type Periodo } from '@/modules/seguimiento/periodo';
+import { enlaceSeguimiento } from './enlaces';
+interface Props { periodo: Periodo; disponible: Periodo | null; hoy: string; params: URLSearchParams; disponibilidadError: boolean; }
+const { periodo, disponible, hoy, params, disponibilidadError } = Astro.props;
+const formato = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const fecha = (valor: string) => formato.format(new Date(`${valor}T12:00:00Z`));
+const rapidos = rangosRapidos(hoy);
+const seleccionado = rapidos.find(r => r.desde === periodo.desde && r.hasta === periodo.hasta);
+const etiqueta = seleccionado ? `${seleccionado.nombre} · ${seleccionado.nombre === 'Este año' ? hoy.slice(0, 4) : fecha(periodo.desde)}` : `${fecha(periodo.desde)} – ${fecha(periodo.hasta)}`;
+const opciones = [...rapidos, ...(disponible ? [{ nombre: 'Todo el período disponible', ...disponible }] : [])];
+---
+<details class="selector-periodo" id="selector-periodo">
+  <summary class="touch-target">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18"/></svg>
+    <span><span class="periodo-label">Período</span><span>{etiqueta}</span></span>
+    <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 10 5 5 5-5"/></svg>
+  </summary>
+  <div class="periodo-fondo" aria-hidden="true"></div>
+  <div class="periodo-panel">
+    <nav aria-label="Períodos rápidos" class="periodos-rapidos">
+      {opciones.map(r => <a class="touch-target" href={enlaceSeguimiento(params, { desde: r.desde, hasta: r.hasta, anio: null, pagina: null })} aria-current={r.desde === periodo.desde && r.hasta === periodo.hasta ? 'date' : undefined}>{r.nombre}</a>)}
+    </nav>
+    <form method="get" action="/app#panel-trabajo" id="form-periodo">
+      {Array.from(params.entries()).filter(([k]) => !['desde', 'hasta', 'anio', 'pagina', 'buscar_org', 'pagina_org'].includes(k)).map(([k, v]) => <input type="hidden" name={k} value={v} />)}
+      <fieldset><legend>Personalizado</legend><div class="fechas-periodo">
+        <label>Desde<input class="touch-target" type="date" name="desde" id="periodo-desde" value={periodo.desde} required /></label>
+        <label>Hasta<input class="touch-target" type="date" name="hasta" id="periodo-hasta" value={periodo.hasta} min={periodo.desde} required /></label>
+      </div></fieldset>
+      <p>{disponible ? `Información disponible: ${fecha(disponible.desde)} – ${fecha(disponible.hasta)}.` : disponibilidadError ? 'No se pudo consultar la disponibilidad de fechas.' : 'Este territorio todavía no tiene Planes ni Acciones registrados.'}</p>
+      <p>Acciones por vencimiento y Planes que coinciden con el período.</p>
+      <button class="touch-target" type="submit">Aplicar período</button>
+    </form>
+  </div>
+</details>
+<script>
+  // Se mantiene <details> funcional sin JS; con JS se espera la salida antes de cerrarlo.
+  const animaciones = new WeakMap<HTMLDetailsElement, Animation[]>();
+  function cambiarPeriodo(selector: HTMLDetailsElement, abrir: boolean, devolverFoco = false) {
+    animaciones.get(selector)?.forEach(animacion => animacion.cancel());
+    selector.dataset.cerrando = String(!abrir);
+    if (abrir) selector.open = true;
+    const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const panel = selector.querySelector<HTMLElement>('.periodo-panel')!;
+    const fondo = selector.querySelector<HTMLElement>('.periodo-fondo')!;
+    const duracion = reducido ? 0 : abrir ? 220 : 150;
+    const fotogramas = [{ opacity: 0, transform: reducido ? 'none' : 'translateY(-6px) scale(.98)' }, { opacity: 1, transform: 'none' }];
+    const opciones: KeyframeAnimationOptions = { duration: duracion, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'both' };
+    const actuales = [
+      panel.animate(abrir ? fotogramas : [...fotogramas].reverse(), opciones),
+      fondo.animate(abrir ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], opciones),
+    ];
+    animaciones.set(selector, actuales);
+    void Promise.all(actuales.map(a => a.finished)).then(() => {
+      if (animaciones.get(selector) !== actuales) return;
+      if (!abrir) { selector.open = false; if (devolverFoco) selector.querySelector('summary')?.focus(); }
+      delete selector.dataset.cerrando;
+      actuales.forEach(a => a.cancel());
+      animaciones.delete(selector);
+    }).catch(() => { /* Una nueva interacción interrumpió la animación. */ });
+  }
+  document.addEventListener('input', event => {
+    const desde = event.target;
+    const hasta = document.querySelector<HTMLInputElement>('#periodo-hasta');
+    if (desde instanceof HTMLInputElement && desde.id === 'periodo-desde' && hasta) hasta.min = desde.value;
+  });
+  document.addEventListener('keydown', event => {
+    const selector = document.querySelector<HTMLDetailsElement>('#selector-periodo');
+    if (event.key === 'Escape' && selector?.open) cambiarPeriodo(selector, false, true);
+  });
+  document.addEventListener('click', event => {
+    const selector = document.querySelector<HTMLDetailsElement>('#selector-periodo');
+    if (!selector || !(event.target instanceof Element)) return;
+    if (event.target.closest('#selector-periodo > summary')) {
+      event.preventDefault();
+      cambiarPeriodo(selector, !selector.open || selector.dataset.cerrando === 'true');
+    } else if (selector.open && (event.target.closest('.periodo-fondo') || !selector.contains(event.target))) {
+      cambiarPeriodo(selector, false, true);
+    }
+  });
+</script>
+<style>
+  .selector-periodo { position: relative; max-width: 100%; }
+  .selector-periodo[open] { z-index: 60; }
+  .periodo-fondo { position: fixed; inset: 0; background: rgb(0 0 0 / 20%); z-index: 0; }
+  .selector-periodo[open] > summary { position: relative; z-index: 1; }
+  summary { display: flex; align-items: center; gap: .75rem; padding: .625rem .875rem; cursor: pointer; background: white; border-radius: .875rem; color: var(--color-marca-primario); box-shadow: 0 4px 24px rgb(47 39 83 / 6%); list-style: none; font-size: .875rem; font-weight: 700; }
+  summary::-webkit-details-marker { display: none; }
+  summary > span { display: grid; gap: .125rem; }
+  .periodo-label { color: var(--color-texto-secundario); font-size: .75rem; font-weight: 400; }
+  svg { width: 20px; height: 20px; flex-shrink: 0; }
+  .chevron { width: 16px; }
+  .periodo-panel { position: absolute; right: 0; top: calc(100% + .625rem); z-index: 30; width: 360px; max-width: calc(100vw - 2.5rem); background: white; border-radius: 1rem; box-shadow: 0 12px 40px rgb(47 39 83 / 16%); padding: 1rem; }
+  .periodos-rapidos { display: flex; flex-direction: column; gap: .25rem; margin-bottom: 1rem; }
+  a { display: flex; align-items: center; padding: .5rem .75rem; border-radius: .5rem; color: var(--color-marca-primario); font-size: .8125rem; }
+  a:hover, a[aria-current] { background: var(--color-marca-primario-suave); }
+  legend { font-size: .875rem; font-weight: 700; margin-bottom: .625rem; }
+  .fechas-periodo { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+  label { min-width: 0; display: grid; gap: .375rem; font-size: .8125rem; color: var(--color-texto-secundario); }
+  input { width: 100%; min-width: 0; border: 1px solid var(--color-borde); border-radius: .5rem; padding: .5rem; color: var(--color-texto); font-size: .875rem; }
+  p { font-size: .75rem; line-height: 1.5; color: var(--color-texto-secundario); margin-top: .75rem; }
+  button { margin-top: 1rem; width: 100%; background: var(--color-marca-primario); color: white; border-radius: .625rem; font-size: .875rem; font-weight: 700; }
+  button:hover { background: var(--color-marca-primario-hover); }
+  @media (max-width: 639px) { .periodo-panel { left: 0; right: auto; } }
+</style>

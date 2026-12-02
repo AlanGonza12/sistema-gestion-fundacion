@@ -1,0 +1,123 @@
+{
+  "fechaUTC": "2026-10-14T17:11:42.778Z",
+  "nota": "Diagnóstico auxiliar, 3 muestras por operación; no sustituye p95 de navegación. Bytes del JSON de data decodificado, no tráfico HTTP total. Donaciones usa una proyección reducida.",
+  "results": [
+    {
+      "nombre": "auth.getUser",
+      "n": 3,
+      "muestrasMs": [
+        434.2363,
+        270.94709999999986,
+        112.22839999999997
+      ],
+      "promedioMs": 272.47059999999993,
+      "maximoMs": 434.2363,
+      "bytesJson": 509,
+      "filas": 1
+    },
+    {
+      "nombre": "perfil middleware",
+      "n": 3,
+      "muestrasMs": [
+        779.0867000000003,
+        207.47699999999986,
+        91.9014000000002
+      ],
+      "promedioMs": 359.48836666666676,
+      "maximoMs": 779.0867000000003,
+      "bytesJson": 84,
+      "filas": 1
+    },
+    {
+      "nombre": "paises activos",
+      "n": 3,
+      "muestrasMs": [
+        66.13670000000002,
+        101.95690000000013,
+        69.08719999999994
+      ],
+      "promedioMs": 79.06026666666669,
+      "maximoMs": 101.95690000000013,
+      "bytesJson": 356,
+      "filas": 3
+    },
+    {
+      "nombre": "paises_operables",
+      "n": 3,
+      "muestrasMs": [
+        155.54200000000037,
+        153.40139999999974,
+        58.652900000000045
+      ],
+      "promedioMs": 122.53210000000006,
+      "maximoMs": 155.54200000000037,
+      "bytesJson": 132,
+      "filas": 1
+    },
+    {
+      "nombre": "organizaciones Chile",
+      "n": 3,
+      "muestrasMs": [
+        205.27220000000034,
+        201.77720000000045,
+        42.87930000000051
+      ],
+      "promedioMs": 149.97623333333377,
+      "maximoMs": 205.27220000000034,
+      "bytesJson": 5152,
+      "filas": 24
+    },
+    {
+      "nombre": "permiso escritura",
+      "n": 3,
+      "muestrasMs": [
+        156.64999999999964,
+        50.57769999999982,
+        68.47240000000056
+      ],
+      "promedioMs": 91.90003333333334,
+      "maximoMs": 156.64999999999964,
+      "bytesJson": 4,
+      "filas": 1
+    },
+    {
+      "nombre": "donaciones Chile",
+      "n": 3,
+      "muestrasMs": [
+        155.92029999999977,
+        131.3112000000001,
+        94.96460000000025
+      ],
+      "promedioMs": 127.39870000000003,
+      "maximoMs": 155.92029999999977,
+      "bytesJson": 242,
+      "filas": 1
+    },
+    {
+      "nombre": "catalogo indicadores",
+      "n": 3,
+      "muestrasMs": [
+        65.75799999999981,
+        56.59029999999984,
+        56.52000000000044
+      ],
+      "promedioMs": 59.6227666666667,
+      "maximoMs": 65.75799999999981,
+      "bytesJson": 423,
+      "filas": 5
+    },
+    {
+      "nombre": "metas Chile",
+      "n": 3,
+      "muestrasMs": [
+        91.54399999999987,
+        77.20820000000003,
+        16.704600000000028
+      ],
+      "promedioMs": 61.81893333333331,
+      "maximoMs": 91.54399999999987,
+      "bytesJson": 289,
+      "filas": 2
+    }
+  ]
+}

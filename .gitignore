@@ -1,0 +1,56 @@
+# build
+dist/
+.output/
+.vercel/
+.astro/
+
+# dependencias
+node_modules/
+.pnp
+.pnp.js
+
+# entorno  -- NUNCA subir claves
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# supabase local
+supabase/.branches
+supabase/.temp
+supabase/.env
+
+# pruebas
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# respaldos privados de demostraciones y vistas locales
+/backups-demo/
+
+# logs
+*.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# editores / sistema
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# planificacion interna de Diego
+docs/planificacion-jira.md
+
+# referencias y revisiones locales de diseño
+.impeccable/
+.taste-skill/
+
+# contexto local de las herramientas de diseño
+/PRODUCT.md
+
+# DESIGN.md es la guía visual compartida del proyecto y se versiona.

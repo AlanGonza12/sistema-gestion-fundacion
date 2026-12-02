@@ -1,0 +1,85 @@
+---
+import "@/styles/administracion.css";
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import { cabecerasInvitados, exigirAdministradorInvitados, gestionarInvitadoHttp, presentarErrorInvitados } from '@/modules/invitados/http';
+import { clienteAdministradorInvitados } from '@/modules/invitados/persistencia';
+import { listarSolicitudesInvitado } from '@/modules/invitados/queries';
+import { filtrosInvitadosSchema, type SolicitudAdministrativa } from '@/modules/invitados/schemas';
+import { estadoAccesoInvitado } from '@/modules/invitados/estado';
+export const prerender = false;
+cabecerasInvitados(Astro.response.headers);
+exigirAdministradorInvitados(Astro.locals);
+let error = ''; let solicitudes: SolicitudAdministrativa[] = []; let hayMas = false;
+if (Astro.request.method === 'POST') {
+  try {
+    const datos = Object.fromEntries(await Astro.request.formData());
+    const resultado = await gestionarInvitadoHttp(Astro, datos.operacion, datos);
+    const destino = new URL('/admin/invitados', Astro.url);
+    destino.searchParams.set('resultado', 'estadoEnvio' in resultado ? String(resultado.estadoEnvio) : 'actualizado');
+    return Astro.redirect(destino.pathname + destino.search, 303);
+  } catch (fallo) { const r = presentarErrorInvitados(fallo); error = r.mensaje; Astro.response.status = r.status; }
+}
+const validacion = filtrosInvitadosSchema.safeParse({ estado: Astro.url.searchParams.get('estado') || undefined,
+  pagina: Astro.url.searchParams.get('pagina') ?? 1 });
+const filtros = validacion.success ? validacion.data : { pagina: 1, estado: undefined };
+try {
+  if (!validacion.success) throw validacion.error;
+  const listado = await listarSolicitudesInvitado(await clienteAdministradorInvitados(Astro.locals.supabase), filtros);
+  solicitudes = listado.solicitudes; hayMas = listado.hayMas;
+} catch (fallo) { const r = presentarErrorInvitados(fallo); error ||= r.mensaje; Astro.response.status = r.status; }
+function etiquetaSolicitud(s: SolicitudAdministrativa) {
+  if (s.estado === 'pendiente') return 'Pendiente de revisión';
+  if (s.estado === 'rechazada') return 'Solicitud rechazada';
+  if (s.estado === 'revocada' || s.acceso?.revocadoEn) return 'Acceso revocado';
+  if (!s.acceso) return 'Aprobada · acceso pendiente';
+  const vigencia = estadoAccesoInvitado(s.acceso);
+  if (vigencia === 'vencido') return 'Acceso vencido';
+  if (vigencia === 'vigente') return 'Acceso activo';
+  return s.acceso.estadoEnvio === 'enviado' ? 'Enlace enviado' : s.acceso.estadoEnvio === 'fallido' ? 'Aprobada · envío fallido' : 'Aprobada · envío pendiente';
+}
+const resultado = Astro.url.searchParams.get('resultado');
+const enlacePagina = (pagina: number) => `/admin/invitados?${new URLSearchParams({ pagina: String(pagina), ...(filtros.estado ? { estado: filtros.estado } : {}) })}`;
+---
+<AdminLayout title="Solicitudes de Invitados">
+  <div class="admin-vista space-y-6">
+    <header><h1 class="text-2xl font-bold">Solicitudes de Invitados</h1><p class="mt-2 text-slate-600">Revisa solicitudes, envíos y accesos de consulta. La revocación impide nuevas consultas de inmediato.</p></header>
+    {resultado === 'enviado' && <p role="status" class="rounded-lg bg-green-50 p-4">El proveedor aceptó el envío del enlace al correo aprobado.</p>}
+    {resultado === 'fallido' && <p role="alert" class="rounded-lg bg-amber-50 p-4">La aprobación se guardó, pero no se pudo enviar el correo. Puedes reintentar el envío.</p>}
+    {resultado === 'actualizado' && <p role="status" class="rounded-lg bg-green-50 p-4">Solicitud actualizada.</p>}
+    {error && <p role="alert" class="rounded-lg bg-red-50 p-4 text-urgencia-rojo">{error}</p>}
+    <form method="GET" class="admin-superficie admin-filtros grid items-end gap-4 p-5 md:grid-cols-[minmax(0,20rem)_auto] md:justify-start">
+      <div><label for="estado-invitados" class="mb-1 block font-medium">Estado</label><select id="estado-invitados" name="estado" class="w-full px-3 py-2">
+        <option value="">Todos</option>{['pendiente', 'aprobada', 'rechazada', 'revocada'].map((estado) => <option selected={filtros.estado === estado} value={estado}>{estado}</option>)}
+      </select></div><button class="admin-primario justify-self-start" type="submit">Filtrar</button>
+    </form>
+    <section aria-label="Solicitudes registradas" class="space-y-4">
+      {solicitudes.map((solicitud) => <article class="admin-superficie p-5 md:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3"><h2 class="text-lg font-bold">{solicitud.nombre}</h2><span class="shrink-0 rounded-full bg-marca-primario-suave px-3 py-1 text-xs font-bold text-marca-primario">{etiquetaSolicitud(solicitud)}</span></div>
+        <p class="mt-1 break-all text-sm text-texto-secundario">{solicitud.correo}</p>
+        <dl class="mt-3 grid gap-2 text-sm md:grid-cols-2">
+          <div><dt class="font-semibold">Institución</dt><dd>{solicitud.institucion || 'Sin indicar'}</dd></div>
+          <div><dt class="font-semibold">Solicitud</dt><dd>{new Date(solicitud.creadoEn).toLocaleString('es-CL', { timeZone: 'America/Santiago' })}</dd></div>
+          {solicitud.motivo && <div class="md:col-span-2"><dt class="font-semibold">Motivo</dt><dd class="whitespace-pre-wrap">{solicitud.motivo}</dd></div>}
+          {solicitud.revisadaEn && <div><dt class="font-semibold">Revisión</dt><dd>{new Date(solicitud.revisadaEn).toLocaleString('es-CL', { timeZone: 'America/Santiago' })}</dd></div>}
+          {solicitud.acceso && <><div><dt class="font-semibold">Acceso</dt><dd>{{sin_usar:'Sin utilizar',vigente:'Vigente',vencido:'Vencido',revocado:'Revocado'}[estadoAccesoInvitado(solicitud.acceso)]}</dd></div><div><dt class="font-semibold">Correo</dt><dd>{solicitud.acceso.estadoEnvio}</dd></div>
+            <div><dt class="font-semibold">Primer ingreso</dt><dd>{solicitud.acceso.primerUso ? new Date(solicitud.acceso.primerUso).toLocaleString('es-CL', { timeZone: 'America/Santiago' }) : 'Sin utilizar'}</dd></div>
+            <div><dt class="font-semibold">Vencimiento</dt><dd>{solicitud.acceso.vencimiento ? new Date(solicitud.acceso.vencimiento).toLocaleString('es-CL', { timeZone: 'America/Santiago' }) : 'Se define al ingresar'}</dd></div></>}
+        </dl>
+        <div class="mt-4 flex flex-wrap gap-3">
+          {(solicitud.estado === 'pendiente' ? ['aprobar', 'rechazar'] : solicitud.estado === 'aprobada' ? [
+            ...(!solicitud.acceso?.primerUso ? ['reenviar'] : []), 'revocar',
+          ] : []).map((operacion) => <form method="POST">
+            <input type="hidden" name="solicitudId" value={solicitud.id} /><input type="hidden" name="operacion" value={operacion} />
+            <button class:list={["capitalize", operacion === "aprobar" ? "admin-primario" : "admin-secundario"]} type="submit">{operacion === 'reenviar' ? 'Reenviar enlace' : operacion}</button>
+          </form>)}
+        </div>
+      </article>)}
+      {!error && solicitudes.length === 0 && <p class="admin-superficie p-6 text-texto-secundario">No hay solicitudes para este filtro.</p>}
+    </section>
+    <nav aria-label="Paginación de solicitudes" class="admin-paginacion flex gap-3">
+      {filtros.pagina > 1 && <a class="admin-secundario" href={enlacePagina(filtros.pagina - 1)}>Anterior</a>}
+      <span>Página {filtros.pagina}</span>{hayMas && <a class="admin-secundario" href={enlacePagina(filtros.pagina + 1)}>Siguiente</a>}
+    </nav>
+    <a class="admin-secundario" href="/admin">Volver a administración</a>
+  </div>
+</AdminLayout>

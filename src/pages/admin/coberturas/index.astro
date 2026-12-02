@@ -1,0 +1,209 @@
+---
+import "@/styles/administracion.css";
+// HU04 / RF06, RF07, RF08, RF66, RF67: coberturas temporales. Solo el Administrador.
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import { ROLES } from '@/lib/constants';
+import { listarCoberturas } from '@/modules/coberturas-temporales/queries';
+import {
+  calcularEstadoCobertura,
+  coberturaModificable,
+  fechaLocal,
+} from '@/modules/coberturas-temporales/estado';
+import { listarPaisesActivos } from '@/modules/paises/queries';
+import { listarUsuarios } from '@/modules/usuarios/queries';
+import FormAltaCobertura from '@/components/admin/coberturas/FormAltaCobertura';
+import AccionesCobertura from '@/components/admin/coberturas/AccionesCobertura';
+import PaginacionVisual from '@/components/ui/PaginacionVisual.astro';
+
+const { supabase } = Astro.locals;
+const [coberturas, paises, usuarios] = await Promise.all([
+  listarCoberturas(supabase),
+  listarPaisesActivos(supabase),
+  listarUsuarios(supabase),
+]);
+
+const zonaPorPais = new Map(paises.map((p) => [p.id, p.zona_horaria]));
+const coordinadores = usuarios
+  .filter((u) => u.rol === ROLES.COORDINADOR && u.activo)
+  .map((u) => ({ id: u.id, nombre: `${u.nombre} (${u.pais?.codigo ?? 'sin país'})` }));
+const paisesSelector = paises.map(({ id, nombre }) => ({ id, nombre }));
+
+const filas = coberturas.map((c) => {
+  const hoy = fechaLocal(zonaPorPais.get(c.pais_id) ?? 'UTC');
+  return { c, estado: calcularEstadoCobertura(c, hoy), modificable: coberturaModificable(c, hoy) };
+});
+
+const ESTILO_ESTADO: Record<string, string> = {
+  vigente: 'bg-urgencia-verde-fondo text-urgencia-verde',
+  extendida: 'bg-urgencia-verde-fondo text-urgencia-verde',
+  programada: 'bg-amber-50 text-amber-700',
+  caducada: 'bg-slate-100 text-slate-600',
+  revocada: 'bg-urgencia-rojo-fondo text-urgencia-rojo',
+};
+---
+
+<AdminLayout title="Coberturas temporales">
+  <div class="admin-vista space-y-6">
+    <header>
+      <h1 class="text-2xl font-bold tracking-[-0.02em] text-[#2f2753]">Coberturas temporales</h1>
+      <p class="mt-1 max-w-4xl text-sm text-texto-secundario">
+        Autoriza a un Coordinador a operar temporalmente en otro país. Las coberturas caducan automáticamente en la fecha indicada y pueden extenderse o revocarse antes.
+      </p>
+    </header>
+
+    <FormAltaCobertura coordinadores={coordinadores} paises={paisesSelector} client:load />
+
+    <section
+      aria-labelledby="historial-coberturas"
+      class="admin-superficie coberturas-historial overflow-hidden"
+    >
+      <div class="admin-tabla-titulo">
+        <h2 id="historial-coberturas" class="font-semibold text-[#2f2753]">Historial de coberturas</h2>
+        <p class="mt-0.5 text-xs text-texto-secundario">{filas.length} {filas.length === 1 ? 'registro' : 'registros'}.</p>
+      </div>
+
+      {filas.length === 0 ? (
+        <div class="p-8 text-center text-sm text-texto-secundario">No hay coberturas temporales registradas.</div>
+      ) : (
+        <>
+          <table id="tabla-coberturas" class="admin-tabla coberturas-tabla" role="table" aria-labelledby="historial-coberturas">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">Coordinador</th>
+                <th scope="col" role="columnheader">País</th>
+                <th scope="col" role="columnheader">Desde</th>
+                <th scope="col" role="columnheader">Hasta</th>
+                <th scope="col" role="columnheader">Motivo</th>
+                <th scope="col" role="columnheader">Estado</th>
+                <th scope="col" role="columnheader">Acciones</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {filas.map(({ c, estado, modificable }) => (
+                <tr role="row">
+                  <td role="cell" class="cobertura-coordinador">
+                    <p class="font-semibold text-[#2f2753]">{c.coordinador?.nombre ?? '—'}</p>
+                    {c.coordinador?.correo && <p class="cobertura-dato-tabla mt-0.5 text-xs text-texto-secundario">{c.coordinador.correo}</p>}
+                  </td>
+                  <td role="cell" class="cobertura-pais text-texto-secundario">
+                    <span class="cobertura-etiqueta">País cubierto</span>
+                    {c.pais?.nombre ?? '—'}
+                  </td>
+                  <td role="cell" class="text-xs text-texto-secundario">
+                    <span class="cobertura-etiqueta">Desde</span>
+                    <time datetime={c.desde}>{c.desde}</time>
+                  </td>
+                  <td role="cell" class="text-xs text-texto-secundario">
+                    <span class="cobertura-etiqueta">Hasta</span>
+                    <time datetime={c.hasta}>{c.hasta}</time>
+                    {c.hasta_anterior && <p class="cobertura-dato-tabla mt-0.5 text-xs text-texto-secundario">Antes: <time datetime={c.hasta_anterior}>{c.hasta_anterior}</time></p>}
+                  </td>
+                  <td role="cell" class="cobertura-motivo text-texto-secundario">
+                    <p class="cobertura-dato-tabla">{c.motivo}</p>
+                    <details class="cobertura-detalles">
+                      <summary>Ver detalles<span class="sr-only"> de {c.coordinador?.nombre ?? 'la cobertura'}</span></summary>
+                      <dl class="space-y-3">
+                        {c.coordinador?.correo && <div><dt class="font-semibold">Correo</dt><dd>{c.coordinador.correo}</dd></div>}
+                        <div><dt class="font-semibold">Motivo</dt><dd>{c.motivo}</dd></div>
+                        {c.hasta_anterior && <div><dt class="font-semibold">Término anterior</dt><dd><time datetime={c.hasta_anterior}>{c.hasta_anterior}</time></dd></div>}
+                      </dl>
+                    </details>
+                  </td>
+                  <td role="cell" class="cobertura-estado">
+                    <span class={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${ESTILO_ESTADO[estado]}`}>
+                      {estado}
+                    </span>
+                  </td>
+                  <td role="cell" class:list={['cobertura-acciones', { 'cobertura-sin-acciones': !modificable }]}>
+                    <AccionesCobertura cobertura={{ id: c.id, hasta: c.hasta }} modificable={modificable} client:load />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <PaginacionVisual idContenedor="tabla-coberturas" mantenerFoco itemsPorPagina={6} etiquetaItems="coberturas" />
+        </>
+      )}
+    </section>
+  </div>
+</AdminLayout>
+
+<style>
+  .coberturas-historial {
+    container: historial-coberturas / inline-size;
+  }
+
+  .cobertura-etiqueta,
+  .cobertura-detalles {
+    display: none;
+  }
+
+  @container historial-coberturas (width < 56rem) {
+    .coberturas-historial .coberturas-tabla,
+    .coberturas-tabla tbody {
+      display: block;
+      min-width: 0;
+    }
+
+    .coberturas-tabla thead,
+    .coberturas-tabla .cobertura-dato-tabla,
+    .coberturas-tabla .cobertura-sin-acciones {
+      display: none;
+    }
+
+    .coberturas-tabla tbody {
+      padding-inline: 1rem;
+    }
+
+    .coberturas-tabla tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(5.5rem, max-content);
+      gap: .75rem;
+      margin-bottom: .75rem;
+      padding: 1rem;
+      border: 1px solid var(--color-borde-suave);
+      border-radius: var(--radius-lg);
+      background: var(--color-superficie);
+    }
+
+    .coberturas-historial .coberturas-tabla td {
+      min-width: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .cobertura-coordinador {
+      grid-area: 1 / 1;
+    }
+
+    .cobertura-estado {
+      grid-area: 1 / 2;
+      justify-self: end;
+    }
+
+    .cobertura-pais,
+    .cobertura-motivo,
+    .cobertura-acciones {
+      grid-column: 1 / -1;
+    }
+
+    .cobertura-etiqueta {
+      display: block;
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--color-texto);
+    }
+
+    .cobertura-detalles {
+      display: block;
+      border-block-start: 1px solid var(--color-borde-suave);
+    }
+
+    .cobertura-detalles summary {
+      align-content: center;
+      color: var(--color-marca-primario);
+      font-weight: 600;
+      cursor: pointer;
+    }
+  }
+</style>

@@ -1,0 +1,77 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import IconoPublico from '@/components/publico/IconoPublico.astro';
+import PiePublico from '@/components/publico/PiePublico.astro';
+import CabeceraCotizacion from '@/components/cotizacion/CabeceraCotizacion.astro';
+import PasosCotizacion from '@/components/cotizacion/PasosCotizacion.astro';
+import { actions } from 'astro:actions';
+import { crearClientePublico } from '@/lib/supabase/publico';
+import { listarProductosCotizacion } from '@/modules/cotizaciones/persistencia';
+
+export const prerender = false;
+const resultado = Astro.getActionResult(actions.cotizaciones.solicitarCarrito);
+let productos: Awaited<ReturnType<typeof listarProductosCotizacion>> = [];
+try { productos = await listarProductosCotizacion(crearClientePublico()); } catch { /* El formulario mostrará un estado vacío si la base no responde. */ }
+const paises = [...new Map(productos.map((producto) => [producto.paisId, { id: producto.paisId, nombre: producto.paisNombre }])).values()];
+const error = resultado?.error?.message;
+const enviado = Boolean(resultado?.data?.ok);
+const pasoActivo: 2 | 3 = enviado ? 3 : 2;
+---
+
+<Layout title="Solicitar cotización">
+  <div class="cotizacion-publica min-h-screen flex flex-col bg-[#f7f6fb] text-[#2f2753]">
+    <CabeceraCotizacion enlaceHref="/cotizacion/carrito" enlaceTexto="Volver a mi cotización" />
+
+    <main class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:py-14">
+      <div class="grid gap-8 lg:grid-cols-[220px_1fr]">
+        <PasosCotizacion pasoActivo={pasoActivo} />
+
+        <section class="border border-slate-200 bg-white p-5 shadow-[0_8px_24px_rgba(47,39,83,0.05)] sm:p-8">
+          <p class="text-sm font-semibold uppercase tracking-[0.14em] text-[#6b5fc1]">Paso {pasoActivo} de 3</p>
+          <h1 class="mt-2 text-2xl font-bold tracking-[-0.03em] sm:text-3xl">Completa tu solicitud de cotización</h1>
+          <p class="mt-2 text-sm text-slate-600">Recibiremos tus datos y el detalle de los productos seleccionados.</p>
+
+          {enviado ? <div class="mt-8 border border-emerald-200 bg-emerald-50 p-6 text-center">
+            <span class="mx-auto inline-flex size-12 items-center justify-center rounded-full bg-emerald-100 text-2xl text-emerald-700" aria-hidden="true">✓</span>
+            <h2 class="mt-4 text-xl font-bold text-emerald-900">Solicitud enviada con éxito</h2>
+            <p class="mt-2 text-sm text-emerald-800">Hemos recibido tu solicitud de cotización. El equipo se pondrá en contacto contigo.</p>
+            <p class="mt-3 break-words text-sm text-emerald-900">Referencia: <strong>{resultado?.data?.id}</strong></p>
+            <p class="mt-2 text-sm text-emerald-800">{resultado?.data?.estadoAcuse === 'enviado'
+              ? 'Te enviamos un correo de confirmación con esta referencia.'
+              : 'Tu solicitud está registrada, aunque no pudimos enviar el correo de confirmación. Conserva esta referencia; no necesitas enviar la solicitud de nuevo.'}</p>
+            <a href="/cotizacion" class="mt-6 inline-flex min-h-11 items-center rounded-full border border-[#4c4688] px-5 text-sm font-bold text-[#4c4688]">Volver al catálogo</a>
+          </div> : <>
+            <div id="resumen-solicitud" class="mt-6 border border-[#e2dff4] bg-[#faf9ff] p-4">
+              <h2 class="text-sm font-bold">Productos seleccionados</h2>
+              <div data-resumen-lista class="mt-3 space-y-2 text-sm"></div>
+              <p class="mt-3 border-t border-[#e2dff4] pt-3 text-sm font-bold">Total estimado: A cotizar · <span data-total-unidades>0</span> unidades</p>
+            </div>
+            {error && <p role="alert" class="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900">{error}</p>}
+            <form method="POST" action={actions.cotizaciones.solicitarCarrito} class="mt-7 space-y-5">
+              <input type="hidden" name="items" data-items />
+              <input type="hidden" name="paisId" data-pais-id />
+              <label class="block"><span class="text-sm font-semibold">País de la solicitud *</span><select name="paisVisible" data-pais-visible required class="touch-target mt-2 w-full rounded-xl border border-slate-300 bg-white px-3"><option value="">Selecciona un país</option>{paises.map((pais) => <option value={pais.id}>{pais.nombre}</option>)}</select></label>
+              <div class="grid gap-5 sm:grid-cols-2">
+                <label class="block"><span class="text-sm font-semibold">Nombre completo *</span><input name="remitenteNombre" required maxlength="200" autocomplete="name" class="touch-target mt-2 w-full rounded-xl border border-slate-300 px-3" /></label>
+                <label class="block"><span class="text-sm font-semibold">Correo electrónico *</span><input name="remitenteEmail" required type="email" maxlength="254" autocomplete="email" class="touch-target mt-2 w-full rounded-xl border border-slate-300 px-3" /></label>
+              </div>
+              <label class="block"><span class="text-sm font-semibold">Teléfono</span><input name="remitenteTelefono" maxlength="50" autocomplete="tel" class="touch-target mt-2 w-full rounded-xl border border-slate-300 px-3" /></label>
+              <label class="block"><span class="text-sm font-semibold">Mensaje adicional *</span><textarea name="mensaje" required maxlength="3000" rows="5" class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2" placeholder="Cuéntanos qué necesitas o qué debemos considerar."></textarea></label>
+              <div class="flex flex-wrap items-center justify-end gap-3"><a href="/cotizacion/carrito" class="touch-target inline-flex items-center rounded-full border border-slate-300 px-5 text-sm font-semibold text-slate-600">Volver al carrito</a><button type="submit" class="touch-target inline-flex items-center justify-center gap-2 rounded-xl bg-[#4c4688] px-5 text-sm font-bold text-white hover:bg-[#383165]">Enviar solicitud <IconoPublico nombre="derecha" /></button></div>
+            </form>
+          </>}
+        </section>
+      </div>
+    </main>
+
+    <PiePublico />
+  </div>
+
+  <script define:vars={{ productos, enviado }}>
+    const clave = 'fge-cotizacion-cart-v1'; const leer = () => { try { return JSON.parse(localStorage.getItem(clave) || '[]'); } catch { return []; } }; const mapa = new Map(productos.map((producto) => [producto.id, producto])); const carrito = enviado ? [] : leer().filter((item) => mapa.has(item.productoId)); const unidades = carrito.reduce((total, item) => total + item.cantidad, 0); const contador = document.querySelector('[data-cart-count]'); if (contador) contador.textContent = unidades; const total = document.querySelector('[data-total-unidades]'); if (total) total.textContent = unidades; const lista = document.querySelector('[data-resumen-lista]'); const inputItems = document.querySelector('[data-items]'); const inputPais = document.querySelector('[data-pais-id]'); const paisVisible = document.querySelector('[data-pais-visible]');
+    carrito.forEach((item) => { const producto = mapa.get(item.productoId); const fila = document.createElement('p'); fila.className = 'flex justify-between gap-3'; fila.textContent = `${producto.nombre} · ${producto.organizacionNombre}`; const cantidad = document.createElement('span'); cantidad.className = 'font-bold'; cantidad.textContent = `x${item.cantidad}`; fila.append(cantidad); lista?.append(fila); });
+    const paises = [...new Set(carrito.map((item) => item.paisId))]; if (paises.length === 1 && paisVisible) { paisVisible.value = paises[0]; inputPais.value = paises[0]; paisVisible.addEventListener('change', () => { inputPais.value = paisVisible.value; }); } else if (paisVisible) paisVisible.addEventListener('change', () => { inputPais.value = paisVisible.value; });
+    if (inputItems) inputItems.value = JSON.stringify(carrito.map((item) => ({ productoId: item.productoId, cantidad: item.cantidad })));
+    if (enviado) localStorage.removeItem(clave);
+  </script>
+</Layout>

@@ -1,0 +1,26 @@
+.publico .acceso-vista { width: min(100% - 4rem, 75rem); margin-inline: auto; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 5rem; padding-block: 4.5rem; }
+.publico .acceso-contenido { width: 100%; max-width: 30rem; justify-self: end; min-width: 0; }
+.publico .acceso-tarjeta { padding: 2.5rem; border: 0; border-radius: 20px; background: white; box-shadow: 0 4px 32px rgb(47 39 83 / 4%); overflow-wrap: anywhere; } /* taste-skill-ignore: profundidad tenue del formulario acorde a la maqueta referencial. */
+.publico .acceso-vista h1 { margin-top: 0; font-size: 1.875rem; font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
+.publico .acceso-vista p { line-height: 1.65; }
+.publico .acceso-vista label { font-size: .9375rem; font-weight: 700; color: #2f2753; }
+.publico .acceso-vista :is(input:not([type=hidden]), textarea, select) { min-height: 48px; min-width: 0; max-width: 100%; border: 1px solid #c9c4d9; border-radius: 10px; background: white; color: #251c42; font-size: 1rem; font-weight: 400; caret-color: #4c4688; }
+.publico .acceso-vista :is(input, textarea)::placeholder { color: #706987; }
+.publico .acceso-vista button { min-width: 48px; min-height: 48px; padding: .75rem 1rem; border: 0; border-radius: 12px; background: #147851; color: white; font-size: 1rem; font-weight: 700; cursor: pointer; }
+.publico .acceso-vista button:hover:not(:disabled) { background: #0f6040; }
+.publico .acceso-vista button:disabled { cursor: not-allowed; opacity: .6; }
+.publico .acceso-vista a { min-height: 48px; min-width: 48px; align-items: center; display: inline-flex; color: #4c4688; text-underline-offset: .25em; }
+.publico .acceso-vista a:hover { color: #383165; }
+.publico .acceso-vista :focus-visible { outline: 3px solid #4c4688; outline-offset: 3px; }
+.publico .acceso-vista :is(input, textarea):focus-visible { border-color: #4c4688; }
+.publico .acceso-vista :is([role=alert], [role=status]):not(:empty) { border-radius: 12px; padding: 1rem; background: #f0edf8; font-size: .9375rem; }
+.publico .acceso-vista [role=alert]:not(:empty) { background: #fee2e2; color: #991b1b; }
+.publico .acceso-vista [role=status]:not(:empty) { background: #edf8f2; color: #166043; }
+@media (width < 1000px) { .publico .acceso-vista { gap: 2rem; } .publico .acceso-tarjeta { padding: 2rem; } }
+@media (width < 640px) { .publico .acceso-vista { width: calc(100% - 2rem); padding-block: 2rem; } .publico .acceso-tarjeta { padding: 1.5rem; border-radius: 16px; } .publico .acceso-vista h1 { font-size: 1.75rem; } }
+@media (prefers-reduced-motion: no-preference) { .publico .acceso-vista :is(a, button, input, textarea) { transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease; } }
+
+.publico .acceso-vista-centrada { display: grid; grid-template-columns: 1fr; justify-items: center; min-height: calc(100dvh - 100px); padding-block: 3rem; }
+.publico .acceso-vista-centrada .acceso-contenido { justify-self: center; margin-inline: auto; }
+@media (width < 1100px) { .publico .acceso-vista-centrada { min-height: calc(100dvh - 88px); } }
+@media (width < 640px) { .publico .acceso-vista-centrada { min-height: calc(100dvh - 80px); padding-block: 2rem; } }

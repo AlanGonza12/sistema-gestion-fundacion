@@ -1,0 +1,46 @@
+---
+import { z } from 'zod';
+import AppLayout from '@/layouts/AppLayout.astro';
+import NavegacionOrganizacion from '@/components/layout/NavegacionOrganizacion.astro';
+import ListadoAcciones from '@/components/acciones/ListadoAcciones.astro';
+import { obtenerFichaOrganizacion } from '@/modules/organizaciones/queries';
+import { listarAccionesDeOrganizacion } from '@/modules/organizaciones/antecedentes';
+
+/**
+ * Acciones de todos los Planes de la Organizacion (RF21, RF37, RF80).
+ */
+const idResultado = z.uuid().safeParse(Astro.params.id);
+if (!idResultado.success) return Astro.redirect('/app/organizaciones');
+
+const { supabase, rol } = Astro.locals;
+
+const organizacion = await obtenerFichaOrganizacion(supabase, idResultado.data);
+if (!organizacion) return Astro.redirect('/app/organizaciones');
+
+const acciones = await listarAccionesDeOrganizacion(supabase, organizacion.id);
+
+const migas = [
+  { etiqueta: 'Organizaciones', href: '/app/organizaciones' },
+  { etiqueta: organizacion.nombre, href: `/app/organizaciones/${organizacion.id}` },
+  { etiqueta: 'Acciones' },
+];
+---
+
+<AppLayout title={`Acciones de ${organizacion.nombre}`} migas={migas} paisId={organizacion.pais_id}>
+  <div class="detalle-organizacion w-full space-y-6">
+    <header>
+      <h1 class="mt-1 text-2xl font-bold text-texto">{organizacion.nombre}</h1>
+      <p class="mt-2 text-texto-secundario">Acciones de todos sus Planes de Intervención, por fecha de término.</p>
+    </header>
+
+    <NavegacionOrganizacion organizacionId={organizacion.id} actual="acciones" />
+
+    {acciones.length === 0 ? (
+      <p class="rounded-md border border-dashed border-borde bg-superficie px-5 py-8 text-center text-texto-secundario">
+        Esta Organización todavía no tiene Acciones registradas.
+      </p>
+    ) : (
+      <ListadoAcciones acciones={acciones} />
+    )}
+  </div>
+</AppLayout>

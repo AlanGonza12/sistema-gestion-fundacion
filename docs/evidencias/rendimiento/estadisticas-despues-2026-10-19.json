@@ -1,0 +1,7 @@
+[{"relname":"accion_indicador","reltuples":3,"columnas_con_estadisticas":5}, 
+ {"relname":"acciones","reltuples":2106,"columnas_con_estadisticas":14}, 
+ {"relname":"organizaciones","reltuples":72,"columnas_con_estadisticas":23}, 
+ {"relname":"paises","reltuples":3,"columnas_con_estadisticas":7}, 
+ {"relname":"perfiles","reltuples":5,"columnas_con_estadisticas":8}, 
+ {"relname":"planes","reltuples":302,"columnas_con_estadisticas":16}, 
+ {"relname":"programas","reltuples":6,"columnas_con_estadisticas":12}]

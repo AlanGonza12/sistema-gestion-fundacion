@@ -1,0 +1,14 @@
+---
+export const prerender = true;
+Astro.response.status = 404;
+import Publico from '@/components/publico/Publico.astro';
+import IconoPublico from '@/components/publico/IconoPublico.astro';
+---
+<Publico title="Página no encontrada · FGE" description="La página que buscas no está disponible. Vuelve al inicio de Fundación Gestionar Esperanzas.">
+  <section class="contenedor pagina-no-encontrada">
+    <span class="error-codigo" aria-hidden="true">404</span>
+    <h1>No encontramos esta página.</h1>
+    <p>Puede que el enlace haya cambiado o que la dirección esté incompleta. Puedes volver al inicio para encontrar lo que necesitas.</p>
+    <a class="boton boton-principal" href="/"><IconoPublico nombre="volver" />Volver al Inicio</a>
+  </section>
+</Publico>

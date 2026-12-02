@@ -1,0 +1,356 @@
+---
+import { z } from 'zod';
+import { actions } from 'astro:actions';
+
+import '@/styles/planes.css';
+import AppLayout from '@/layouts/AppLayout.astro';
+
+import EncabezadoPlan from '@/components/layout/EncabezadoPlan.astro';
+import ListadoAcciones from '@/components/acciones/ListadoAcciones.astro';
+
+import { puedeEscribirPais } from '@/modules/auth/permisos';
+
+import {
+  obtenerPlan,
+} from '@/modules/planes/queries';
+
+import {
+  listarAccionesPorPlan,
+} from '@/modules/acciones/queries';
+
+const id = z.uuid().safeParse(
+  Astro.params.id
+);
+
+if (!id.success) {
+  return Astro.redirect('/app/planes');
+}
+
+const {
+  supabase,
+  rol,
+} = Astro.locals;
+
+const plan = await obtenerPlan(
+  supabase,
+  id.data
+);
+
+if (!plan) {
+  return Astro.redirect('/app/planes');
+}
+
+/**
+ * Cargamos las Acciones completas.
+ *
+ * obtenerPlan() solamente necesita los estados para
+ * calcular el porcentaje de avance.
+ *
+ * listarAccionesPorPlan() trae en cambio toda la
+ * información necesaria para mostrarlas.
+ */
+const [
+  acciones,
+  puedeEscribir,
+] = await Promise.all([
+  listarAccionesPorPlan(
+    supabase,
+    plan.id
+  ),
+
+  puedeEscribirPais(
+    supabase,
+    plan.pais_id
+  ),
+]);
+
+/**
+ * Un Programa histórico permanece en consulta.
+ *
+ * Tampoco mostramos controles de escritura al Invitado
+ * o a una cuenta sin cobertura sobre el país.
+ */
+const puedeCrearAccion =
+  rol !== 'invitado' &&
+  plan.programa.estado !== 'cerrado' &&
+  puedeEscribir;
+
+const cambioPrograma = Astro.getActionResult(actions.planes.cambiarPrograma);
+if (cambioPrograma?.data) return Astro.redirect(Astro.url.pathname + Astro.url.search, 303);
+const errorPrograma = cambioPrograma?.error?.message;
+let programas: { id: string; nombre: string }[] = [];
+let errorCatalogo = false;
+if (puedeEscribir && rol !== 'invitado') {
+  const respuesta = await supabase.from('programas').select('id,nombre')
+    .eq('estado', 'activo').is('eliminado_en', null).order('nombre');
+  programas = respuesta.data ?? [];
+  errorCatalogo = Boolean(respuesta.error);
+}
+
+const migas = [
+  {
+    etiqueta: 'Organizaciones',
+    href: '/app/organizaciones',
+  },
+  {
+    etiqueta: plan.organizacion.nombre,
+    href: `/app/organizaciones/${plan.organizacion.id}`,
+  },
+  {
+    etiqueta: plan.programa.nombre,
+    href: `/app/organizaciones/${plan.organizacion.id}/programas`,
+  },
+  {
+    etiqueta: plan.nombre,
+  },
+];
+---
+
+<AppLayout
+  title={plan.nombre}
+  migas={migas}
+  paisId={plan.pais_id}
+>
+  <div class="planes-vista w-full space-y-6">
+    <EncabezadoPlan
+      organizacion={plan.organizacion}
+      programa={plan.programa}
+    >
+      <h1 class="text-2xl font-bold text-marca-secundario">
+        {plan.nombre}
+      </h1>
+    </EncabezadoPlan>
+
+
+    {
+      plan.programa.estado === 'cerrado' && (
+        <p
+          class="rounded-lg bg-urgencia-amarillo-fondo px-4 py-3 text-sm font-medium text-urgencia-amarillo"
+        >
+          Programa histórico. Este Plan permanece disponible para consulta.
+        </p>
+      )
+    }
+
+    <section
+      aria-label="Objetivos y avance del plan" class="plan-superficie grid grid-cols-1 gap-6 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] md:p-6"
+    >
+      <dl class="space-y-4">
+        <div>
+          <dt
+            class="text-sm font-semibold text-texto"
+          >
+            Situación o necesidad
+          </dt>
+
+          <dd
+            class="mt-1 whitespace-pre-line text-texto-secundario"
+          >
+            {plan.situacion}
+          </dd>
+        </div>
+
+        <div>
+          <dt
+            class="text-sm font-semibold text-texto"
+          >
+            Objetivo general
+          </dt>
+
+          <dd
+            class="mt-1 whitespace-pre-line text-texto-secundario"
+          >
+            {plan.objetivo_general}
+          </dd>
+        </div>
+
+        <div>
+          <dt
+            class="text-sm font-semibold text-texto"
+          >
+            Objetivos específicos
+          </dt>
+
+          <dd
+            class="mt-1 whitespace-pre-line text-texto-secundario"
+          >
+            {plan.objetivos_especificos}
+          </dd>
+        </div>
+
+        <div>
+          <dt
+            class="text-sm font-semibold text-texto"
+          >
+            Resultado esperado
+          </dt>
+
+          <dd
+            class="mt-1 whitespace-pre-line text-texto-secundario"
+          >
+            {plan.resultado_esperado}
+          </dd>
+        </div>
+      </dl>
+
+      <aside
+        class="space-y-4 border-t border-borde-suave pt-4 md:border-l md:border-t-0 md:pl-6 md:pt-0"
+      >
+        <div>
+          <p
+            class="text-sm font-semibold text-texto"
+          >
+            Avance
+          </p>
+
+          <p
+            class="mt-1 text-3xl font-bold text-marca-primario"
+          >
+            {plan.avance}%
+          </p>
+
+          <progress
+            aria-label="Avance del plan"
+            value={plan.avance}
+            max="100"
+            class="mt-2 h-3 w-full accent-marca-primario"
+          >
+            {plan.avance}%
+          </progress>
+        </div>
+
+        <dl class="space-y-3 text-sm">
+          <div>
+            <dt
+              class="font-semibold text-texto"
+            >
+              Responsable
+            </dt>
+
+            <dd
+              class="text-texto-secundario"
+            >
+              {plan.responsable.nombre}
+            </dd>
+          </div>
+
+          <div>
+            <dt
+              class="font-semibold text-texto"
+            >
+              Inicio
+            </dt>
+
+            <dd
+              class="text-texto-secundario"
+            >
+              {plan.fecha_inicio}
+            </dd>
+          </div>
+
+          <div>
+            <dt
+              class="font-semibold text-texto"
+            >
+              Término
+            </dt>
+
+            <dd
+              class="text-texto-secundario"
+            >
+              {plan.fecha_termino}
+            </dd>
+          </div>
+        </dl>
+      </aside>
+    </section>
+
+    {puedeEscribir && rol !== 'invitado' && <details open={Boolean(errorPrograma)} class="plan-superficie px-4 md:px-6">
+      <summary class="touch-target cursor-pointer py-3 font-bold text-marca-primario">Cambiar Programa del Plan</summary>
+      <p id="ayuda-programa" class="pb-3 max-w-prose text-sm text-texto-secundario">El cambio conserva las Acciones del Plan. Si tienen líneas del Programa actual, debes quitarlas explícitamente antes de seleccionar otro Programa.</p>
+      {errorCatalogo ? <p role="alert" class="mt-3 text-urgencia-rojo">No se pudo cargar el catálogo. Recarga para volver a intentarlo.</p> : <form method="POST" action={actions.planes.cambiarPrograma} class="mt-4 flex flex-col gap-3 md:flex-row md:items-end pb-4">
+        <input type="hidden" name="id" value={plan.id} /><input type="hidden" name="version" value={plan.version} />
+        <label class="min-w-0 w-full text-sm font-semibold md:flex-1">Nuevo Programa<select name="programaId" required aria-describedby="ayuda-programa" class="mt-1 block min-h-12 w-full rounded-md border border-borde bg-white px-3 text-base focus-visible:outline-2 focus-visible:outline-marca-primario" autocomplete="off">
+          {!programas.some(p => p.id === plan.programa_id) && <option value="" selected disabled>Selecciona un Programa activo</option>}
+          {programas.map(p => <option value={p.id} selected={p.id === plan.programa_id}>{p.nombre}</option>)}
+        </select></label>
+        <button type="submit" disabled={!programas.length} class="plan-primario touch-target w-full md:w-auto disabled:cursor-not-allowed disabled:opacity-50">Guardar Programa</button>
+      </form>}
+      {errorPrograma && <p role="alert" class="mt-3 text-sm text-urgencia-rojo">{errorPrograma}</p>}
+    </details>}
+
+    <section aria-labelledby="titulo-evidencias" class="plan-superficie flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between md:p-6">
+      <div>
+        <h2 id="titulo-evidencias" class="text-lg font-semibold text-texto">Evidencias</h2>
+        <p class="text-sm text-texto-secundario">Fotos, videos y documentos de respaldo.</p>
+      </div>
+      <a
+        href={`/app/evidencias?origen=plan&id=${plan.id}`}
+        class="plan-secundario touch-target"
+      >
+        Ver evidencias
+      </a>
+    </section>
+
+    <section
+      id="acciones"
+      aria-labelledby="titulo-acciones"
+      class="space-y-4"
+    >
+      <header
+        class="flex flex-wrap items-end justify-between gap-4"
+      >
+        <div>
+          <h2
+            id="titulo-acciones"
+            class="text-xl font-semibold text-texto"
+          >
+            Acciones
+          </h2>
+
+          <p
+            class="mt-1 text-sm text-texto-secundario"
+          >
+            {
+              acciones.length === 0
+                ? 'Este Plan todavía no tiene acciones registradas.'
+                : `${acciones.length} ${
+                    acciones.length === 1
+                      ? 'Acción asociada'
+                      : 'Acciones asociadas'
+                  } a este Plan.`
+            }
+          </p>
+        </div>
+
+        {
+        puedeCrearAccion && (
+          <div
+            class="flex flex-wrap items-center gap-2"
+          >
+            <a
+              href={`/app/actas?plan=${plan.id}`}
+              class="plan-secundario touch-target"
+            >
+              Nueva Acta
+            </a>
+
+            <a
+              href={`/app/planes/${plan.id}/acciones/nueva`}
+              class="plan-primario touch-target"
+            >
+              Nueva Acción
+            </a>
+          </div>
+        )
+      }
+      </header>
+
+      <ListadoAcciones
+        acciones={acciones}
+        puedeEditar={puedeCrearAccion}
+        mostrarAtajos
+      />
+    </section>
+  </div>
+</AppLayout>

@@ -1,0 +1,31 @@
+---
+import '@/styles/planes.css';
+import { z } from 'zod';
+import AppLayout from '@/layouts/AppLayout.astro';
+import FormularioPlan from '@/components/planes/FormularioPlan';
+import { puedeEscribirPais } from '@/modules/auth/permisos';
+import { listarOpcionesPlan } from '@/modules/planes/queries';
+
+const { supabase, paisActivoId, rol } = Astro.locals;
+if (!paisActivoId || rol === 'invitado' || !(await puedeEscribirPais(supabase, paisActivoId))) {
+  return Astro.redirect('/app/planes');
+}
+const opciones = await listarOpcionesPlan(supabase, paisActivoId);
+const organizacionParam = z.uuid().safeParse(Astro.url.searchParams.get('organizacion'));
+const organizacionInicialId = organizacionParam.success && opciones.organizaciones.some((org) => org.id === organizacionParam.data)
+  ? organizacionParam.data
+  : undefined;
+const migas = [{ etiqueta: 'Planes', href: '/app/planes' }, { etiqueta: 'Nuevo Plan' }];
+---
+
+<AppLayout title="Nuevo Plan de Intervención" migas={migas}>
+  <div class="planes-vista w-full space-y-6">
+    <header>
+      <h1 class="text-2xl font-bold text-marca-secundario">Nuevo Plan de Intervención</h1>
+      <p class="mt-1 text-sm text-texto-secundario">Completa los datos del plan. Podrás añadir sus acciones después de crearlo.</p>
+    </header>
+    <div class="plan-superficie p-4 md:p-6">
+      <FormularioPlan organizaciones={opciones.organizaciones} responsables={opciones.responsables} organizacionInicialId={organizacionInicialId} client:load />
+    </div>
+  </div>
+</AppLayout>

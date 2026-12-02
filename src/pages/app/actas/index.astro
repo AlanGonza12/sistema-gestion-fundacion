@@ -1,0 +1,476 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import '@/styles/actas-compromisos.css';
+import ListadoActas from '@/components/actas/ListadoActas.astro';
+
+import {
+  FormularioActa,
+} from '@/components/actas/FormularioActa';
+
+import {
+  ROLES_INTERNOS,
+} from '@/lib/constants';
+
+import {
+  paisesConEscritura,
+} from '@/modules/auth/permisos';
+
+import {
+  listarPlanes,
+} from '@/modules/planes/queries';
+
+import {
+  listarAccionesPorPlan,
+} from '@/modules/acciones/queries';
+
+import {
+  listarActas,
+  listarUsuariosInternosActa,
+} from '@/modules/actas/queries';
+
+const {
+  supabase,
+  rol,
+  user,
+} = Astro.locals;
+
+const usuarioId =
+  user?.id ?? '';
+
+const esCuentaInterna =
+  rol !== null &&
+  ROLES_INTERNOS.includes(
+    rol
+  );
+
+/**
+ * Cargamos todos los Planes visibles.
+ *
+ * La lectura puede ser multipaís, por lo que después
+ * filtramos los países donde la cuenta realmente tiene
+ * permiso de escritura.
+ */
+const planesVisibles =
+  await listarPlanes(
+    supabase
+  );
+
+const paisesConPermiso =
+  esCuentaInterna
+    ? await paisesConEscritura(
+        supabase,
+        planesVisibles.map(
+          (plan) =>
+            plan.pais_id
+        )
+      )
+    : new Set<string>();
+
+/**
+ * Solo ofrecemos Planes:
+ *
+ * - de países donde puede escribir;
+ * - cuyo Programa continúa activo.
+ */
+const planes =
+  planesVisibles.filter(
+    (plan) =>
+      paisesConPermiso.has(
+        plan.pais_id
+      ) &&
+      plan.programa.estado !==
+        'cerrado'
+  );
+
+const planId =
+  Astro.url.searchParams.get(
+    'plan'
+  );
+
+const accionId =
+  Astro.url.searchParams.get(
+    'accion'
+  );
+
+const actaCreadaId =
+  Astro.url.searchParams.get(
+    'creada'
+  );
+
+/**
+ * Nunca confiamos directamente en el ID de la URL.
+ * Debe pertenecer al conjunto de Planes que esta
+ * cuenta realmente puede modificar.
+ */
+const planSeleccionado =
+  planId
+    ? planes.find(
+        (plan) =>
+          plan.id === planId
+      ) ?? null
+    : null;
+
+const acciones =
+  planSeleccionado
+    ? await listarAccionesPorPlan(
+        supabase,
+        planSeleccionado.id
+      )
+    : [];
+
+const accionSeleccionada =
+  accionId
+    ? acciones.find(
+        (accion) =>
+          accion.id ===
+          accionId
+      ) ?? null
+    : null;
+
+const usuariosInternos =
+  planSeleccionado &&
+  esCuentaInterna
+    ? await listarUsuariosInternosActa(
+        supabase
+      )
+    : [];
+
+const actas =
+  planSeleccionado
+    ? await listarActas(
+        supabase,
+        planSeleccionado.id
+      )
+    : [];
+
+const migas = [
+  {
+    etiqueta: 'Actas',
+  },
+];
+---
+
+<AppLayout
+  title="Actas"
+  migas={migas}
+  paisId={
+    planSeleccionado?.pais_id
+  }
+>
+  <div
+    class="registro-vista w-full space-y-6"
+  >
+    <header>
+      <h1
+        class="text-2xl font-bold text-marca-secundario"
+      >
+        Actas
+      </h1>
+
+      <p
+        class="mt-1 text-sm text-texto-secundario"
+      >
+        Registre reuniones,
+        asistentes y compromisos
+        asociados a un Plan de
+        Intervención.
+      </p>
+      {planSeleccionado && (
+        <a href="#titulo-historial-actas" class="touch-target mt-1 inline-flex items-center text-sm font-bold text-marca-primario hover:underline">Ver historial del plan</a>
+      )}
+    </header>
+
+    {
+      actaCreadaId && (
+        <div
+          class="rounded-lg bg-urgencia-verde-fondo p-4 text-urgencia-verde"
+          role="status"
+        >
+          <p class="font-semibold">
+            Acta guardada correctamente.
+          </p>
+        </div>
+      )
+    }
+
+    {
+      !esCuentaInterna ? (
+        <div
+          class="w-full registro-superficie p-4 md:p-6"
+        >
+          <p
+            class="text-texto-secundario"
+          >
+            Su cuenta puede consultar
+            información, pero no registrar
+            nuevas Actas.
+          </p>
+        </div>
+      ) : planes.length === 0 ? (
+        <div
+          class="w-full registro-superficie p-4 md:p-6"
+        >
+          <p
+            class="font-semibold text-texto"
+          >
+            No hay Planes disponibles.
+          </p>
+
+          <p
+            class="mt-1 text-sm text-texto-secundario"
+          >
+            No existen Planes activos en
+            países donde tenga permiso de
+            escritura.
+          </p>
+        </div>
+      ) : (
+        <div class="w-full space-y-6">
+          <section
+            class="w-full registro-superficie p-4 md:p-6"
+            aria-labelledby="seleccion-contexto"
+          >
+            <h2
+              id="seleccion-contexto"
+              class="text-lg font-bold text-marca-secundario"
+            >
+              Plan y Acción
+            </h2>
+
+            <p
+              class="mt-1 text-sm text-texto-secundario"
+            >
+              Seleccione primero el Plan.
+              La Acción es opcional.
+            </p>
+
+            <form
+              method="get"
+              action="/app/actas"
+              class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_auto]"
+            >
+              <div>
+                <label
+                  for="plan"
+                  class="mb-1 block text-sm font-semibold text-texto"
+                >
+                  Plan
+                </label>
+
+                <select
+                  id="plan"
+                  name="plan"
+                  required
+                  class="touch-target w-full border bg-superficie px-3 text-base text-texto"
+                >
+                  <option value="">
+                    Seleccione un Plan
+                  </option>
+
+                  {
+                    planes.map(
+                      (plan) => (
+                        <option
+                          value={plan.id}
+                          selected={
+                            planSeleccionado?.id ===
+                            plan.id
+                          }
+                        >
+                          {plan.organizacion.nombre}
+                          {' — '}
+                          {plan.nombre}
+                        </option>
+                      )
+                    )
+                  }
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                class="registro-primario self-end transition-colors"
+              >
+                Continuar
+              </button>
+            </form>
+
+            {
+              planSeleccionado && (
+                <form
+                  method="get"
+                  action="/app/actas"
+                  class="mt-5 border-t border-borde-suave pt-5"
+                >
+                  <input
+                    type="hidden"
+                    name="plan"
+                    value={
+                      planSeleccionado.id
+                    }
+                  />
+
+                  <div
+                    class="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_auto]"
+                  >
+                    <div>
+                      <label
+                        for="accion"
+                        class="mb-1 block text-sm font-semibold text-texto"
+                      >
+                        Acción asociada
+                      </label>
+
+                      <select
+                        id="accion"
+                        name="accion"
+                        class="touch-target w-full border bg-superficie px-3 text-base text-texto"
+                      >
+                        <option
+                          value=""
+                          selected={
+                            !accionSeleccionada
+                          }
+                        >
+                          Sin Acción asociada
+                        </option>
+
+                        {
+                          acciones.map(
+                            (
+                              accion
+                            ) => (
+                              <option
+                                value={
+                                  accion.id
+                                }
+                                selected={
+                                  accionSeleccionada?.id ===
+                                  accion.id
+                                }
+                              >
+                                {
+                                  accion.nombre
+                                }
+                              </option>
+                            )
+                          )
+                        }
+                      </select>
+                    </div>
+
+                    <button
+                      type="submit"
+                      class="registro-secundario self-end transition-colors"
+                    >
+                      Aplicar
+                    </button>
+                  </div>
+                </form>
+              )
+            }
+          </section>
+
+          {
+            planSeleccionado && (
+              <>
+                <section
+                  aria-labelledby="titulo-nueva-acta"
+                  class="w-full space-y-4 registro-superficie p-4 md:p-6"
+                >
+                  <div>
+                    <h2
+                      id="titulo-nueva-acta"
+                      class="text-lg font-bold text-marca-secundario"
+                    >
+                      Nueva Acta
+                    </h2>
+
+                    <p
+                      class="mt-1 text-sm text-texto-secundario"
+                    >
+                      Plan:
+                      {' '}
+                      <strong>
+                        {
+                          planSeleccionado.nombre
+                        }
+                      </strong>
+
+                      {
+                        accionSeleccionada && (
+                          <>
+                            {' · Acción: '}
+                            <strong>
+                              {
+                                accionSeleccionada.nombre
+                              }
+                            </strong>
+                          </>
+                        )
+                      }
+                    </p>
+                  </div>
+
+                  <FormularioActa
+                    client:load
+                    planId={
+                      planSeleccionado.id
+                    }
+                    accionId={
+                      accionSeleccionada?.id
+                    }
+                    usuarioId={
+                      usuarioId
+                    }
+                    usuariosInternos={
+                      usuariosInternos
+                    }
+                  />
+                </section>
+
+                <section
+                  aria-labelledby="titulo-historial-actas"
+                  class="space-y-4"
+                >
+                  <header>
+                    <h2
+                      id="titulo-historial-actas"
+                      class="text-lg font-bold text-marca-secundario"
+                    >
+                      Historial de Actas
+                    </h2>
+
+                    <p
+                      class="mt-1 text-sm text-texto-secundario"
+                    >
+                      {
+                        actas.length === 0
+                          ? null
+                          : `${actas.length} ${
+                              actas.length === 1
+                                ? 'Acta registrada'
+                                : 'Actas registradas'
+                            } para este Plan.`
+                      }
+                    </p>
+                  </header>
+
+                  <ListadoActas
+                    actas={actas}
+                    acciones={acciones.map(
+                      (accion) => ({
+                        id: accion.id,
+                        nombre: accion.nombre,
+                      })
+                    )}
+                  />
+                </section>
+              </>
+            )
+          }
+        </div>
+      )
+    }
+  </div>
+</AppLayout>

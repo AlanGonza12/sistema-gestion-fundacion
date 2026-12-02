@@ -1,0 +1,51 @@
+---
+// RF02: solicitud de enlace de restablecimiento de contrasena.
+import AuthLayout from '@/layouts/AuthLayout.astro';
+import { actions } from 'astro:actions';
+
+if (Astro.locals.user) return Astro.redirect('/app');
+
+const resultado = Astro.getActionResult(actions.auth.solicitarRestablecimiento);
+const enviado = Boolean(resultado?.data?.ok);
+---
+
+<AuthLayout title="Restablecer contraseña">
+  <section class="acceso-tarjeta">
+    <h1 class="mt-2 text-2xl font-bold">Restablecer contraseña</h1>
+    <p class="mt-2 text-sm text-slate-600">
+      Ingresa tu correo registrado. Si existe una cuenta activa, recibirás un enlace temporal.
+    </p>
+
+    <form method="POST" action={actions.auth.solicitarRestablecimiento} class="mt-6 space-y-4">
+      <label class="block">
+        <span class="text-sm font-medium text-slate-700">Correo electrónico</span>
+        <input
+          class="touch-target mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-base outline-none focus:border-marca-primario"
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+        />
+      </label>
+
+      <button
+        class="touch-target w-full rounded-md bg-marca-primario px-4 py-2 font-semibold text-white transition hover:bg-marca-primario-hover"
+        type="submit"
+      >
+        Enviar enlace
+      </button>
+    </form>
+
+    {
+      enviado && (
+        <p class="mt-4 text-sm text-urgencia-verde" role="status">
+          Si el correo está registrado, enviaremos las instrucciones de recuperación.
+        </p>
+      )
+    }
+
+    <p class="mt-5 text-sm text-slate-600">
+      <a href="/login" class="font-medium underline">Volver al inicio de sesión</a>
+    </p>
+  </section>
+</AuthLayout>

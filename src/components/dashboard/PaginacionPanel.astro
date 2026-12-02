@@ -1,0 +1,55 @@
+---
+import { enlaceSeguimiento } from './enlaces';
+import { paginasVisibles } from './paginacion';
+interface Props { pagina: number; paginas: number; params: URLSearchParams; etiqueta: string; }
+const { pagina, paginas, params, etiqueta } = Astro.props;
+const enlace = (numero: number) => enlaceSeguimiento(params, { pagina: numero });
+const extraMovil = (numero: number) => paginas > 7 && ((pagina <= 3 && numero > 3 && numero <= 5) || (pagina >= paginas - 2 && numero >= paginas - 4 && numero < paginas - 2));
+const controles = [
+  { nombre: 'Anterior', rel: 'prev', destino: pagina - 1, habilitado: pagina > 1, clase: 'anterior', trazo: 'm14 6-6 6 6 6' },
+  { nombre: 'Siguiente', rel: 'next', destino: pagina + 1, habilitado: pagina < paginas, clase: 'siguiente', trazo: 'm10 6 6 6-6 6' },
+];
+---
+{paginas > 1 && <nav aria-label={etiqueta} class="paginacion-panel">
+  <span class="sr-only">Página {pagina} de {paginas}</span>
+  {controles.slice(0, 1).map(control => control.habilitado ?
+    <a class:list={['control-pagina', control.clase]} href={enlace(control.destino)} rel={control.rel}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={control.trazo}/></svg><span>{control.nombre}</span>
+    </a> :
+    <span class:list={['control-pagina', control.clase]} aria-disabled="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={control.trazo}/></svg><span>{control.nombre}</span></span>
+  )}
+  <div class="paginas-numeradas">
+    {paginasVisibles(pagina, paginas).map(numero => numero === 'separador' ? <span class="separador" aria-hidden="true">…</span> :
+      numero === pagina ? <span class="numero-pagina" aria-current="page" aria-label={`Página ${numero}, actual`}>{numero}</span> :
+      <a class:list={['numero-pagina', { 'extra-movil': extraMovil(numero) }]} href={enlace(numero)} aria-label={numero === paginas ? `Página ${numero}, última página` : `Ir a la página ${numero}`}>{numero}</a>
+    )}
+  </div>
+  {controles.slice(1).map(control => control.habilitado ?
+    <a class:list={['control-pagina', control.clase]} href={enlace(control.destino)} rel={control.rel}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={control.trazo}/></svg><span>{control.nombre}</span>
+    </a> :
+    <span class:list={['control-pagina', control.clase]} aria-disabled="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={control.trazo}/></svg><span>{control.nombre}</span></span>
+  )}
+</nav>}
+<style>
+  .paginacion-panel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding-top: 1rem; margin-top: 1.25rem; }
+  .control-pagina, .numero-pagina { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; border-radius: .625rem; color: var(--color-marca-primario); font-size: .8125rem; font-weight: 700; }
+  .control-pagina { gap: .375rem; padding: .5rem .75rem; background: #f6f5f9; }
+  .anterior { grid-column: 1; grid-row: 1; }
+  .siguiente { grid-column: 3; grid-row: 1; }
+  .siguiente svg { order: 1; }
+  svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .paginas-numeradas { grid-column: 2; grid-row: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem; }
+  .numero-pagina { min-width: 48px; padding: .5rem; font-variant-numeric: tabular-nums; }
+  .numero-pagina[aria-current] { background: var(--color-marca-primario); color: white; }
+  a:hover { background: #eeebf5; }
+  .control-pagina[aria-disabled] { opacity: .5; }
+  .separador { padding: 0 .25rem; color: var(--color-texto-secundario); }
+  @media (max-width: 1399px) {
+    .paginacion-panel { grid-template-columns: 1fr 1fr; gap: .75rem; }
+    .paginas-numeradas { grid-column: 1 / -1; grid-row: 1; }
+    .anterior { grid-column: 1; grid-row: 2; justify-self: start; }
+    .siguiente { grid-column: 2; grid-row: 2; justify-self: end; }
+  }
+  @media (max-width: 639px) { .extra-movil { display: none; } }
+</style>

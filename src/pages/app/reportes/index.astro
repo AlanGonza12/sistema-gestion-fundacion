@@ -1,0 +1,185 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import '@/styles/reportes.css';
+import FiltrosReporte from './_FiltrosReporte';
+import PrevisualizacionReporte from '@/components/reportes/PrevisualizacionReporte';
+import Aviso from '@/components/ui/Aviso';
+import { compilarReporte, type ReporteCompilado } from '@/modules/reportes/compilacion';
+import { filtrosReporteSchema } from '@/modules/reportes/schemas';
+import { esReporteVacio } from '@/modules/reportes/mutations';
+import { crearReporteExterno, type ReporteExterno } from '@/modules/reportes/externo';
+import { hoyEnPais } from '@/lib/fechas';
+import { estados as estadosAccion } from '@/components/acciones/presentacion';
+
+
+export const prerender = false;
+
+const { supabase, paisActivoId, rol } = Astro.locals;
+
+// Proyección mínima paginada: el preset respeta RLS, territorio y solapamiento de fechas.
+async function actividadDisponible() {
+  const items: Array<{programaId: string; paisId: string; inicio: string; termino: string}> = [];
+  for (let desde = 0; ; desde += 1000) {
+    const {data, error} = await supabase.from('planes')
+      .select('programa_id,pais_id,fecha_inicio,fecha_termino,organizacion:organizaciones!planes_organizacion_id_fkey!inner(eliminado_en)')
+      .is('eliminado_en', null).is('organizacion.eliminado_en', null).order('id').range(desde, desde + 999);
+    if (error) return null;
+    items.push(...(data ?? []).map(p => ({programaId: p.programa_id, paisId: p.pais_id, inicio: p.fecha_inicio, termino: p.fecha_termino})));
+    if (!data || data.length < 1000) return items;
+  }
+}
+
+// 1. Obtener catálogos para los selectores de filtro
+const [resPaises, resOrgs, resProgs, resIndicadores, actividadProgramas] = await Promise.all([
+  supabase.from('paises').select('id, nombre, codigo').order('nombre'),
+  supabase.from('organizaciones').select('id, nombre, pais_id, estado').is('eliminado_en', null).order('nombre'),
+  supabase.from('programas').select('id, nombre, estado').is('eliminado_en', null).order('nombre'),
+  supabase.from('indicadores').select('id, nombre, unidad').order('id'),
+  actividadDisponible(),
+]);
+
+const paises = (resPaises.data ?? []).map((p) => ({
+  id: p.id,
+  nombre: p.nombre,
+  codigo: p.codigo,
+}));
+
+const organizaciones = (resOrgs.data ?? []).map((o) => ({
+  id: o.id,
+  nombre: o.estado === 'historica' ? `${o.nombre} (histórica)` : o.nombre,
+  paisId: o.pais_id,
+}));
+
+const programas = (resProgs.data ?? []).map((pr) => ({
+  id: pr.id,
+  nombre: pr.estado === 'cerrado' ? `${pr.nombre} (cerrado)` : pr.nombre,
+}));
+
+// 2. Parámetros de búsqueda
+// Unificación del significado del territorio / país:
+// - Si el parámetro paisId NO está en la URL (primera visita a /app/reportes), se toma el país activo por defecto.
+// - Si el parámetro paisId está presente pero vacío (paisId=), representa explícitamente "Todos los países autorizados" (null).
+// - Si viene con un ID, se filtra por ese ID.
+const tieneParamPais = Astro.url.searchParams.has('paisId');
+const rawPaisParam = Astro.url.searchParams.get('paisId')?.trim();
+const paisId = tieneParamPais
+  ? (rawPaisParam ? rawPaisParam : null)
+  : (paisActivoId ?? null);
+
+const anioActual = hoyEnPais(Astro.locals.paises, paisId ?? '').slice(0, 4);
+const fechaInicio = Astro.url.searchParams.get('fechaInicio') ?? `${anioActual}-01-01`;
+const fechaTermino = Astro.url.searchParams.get('fechaTermino') ?? `${anioActual}-12-31`;
+
+const organizacionId = Astro.url.searchParams.get('organizacionId') || '';
+const programaId = Astro.url.searchParams.get('programaId') || '';
+const indicadoresIds = Astro.url.searchParams.getAll('indicadoresIds');
+const indicadores = resIndicadores.data ?? [];
+const tipoReporte = (Astro.url.searchParams.get('tipo') === 'externo' ? 'externo' : 'interno') as 'interno' | 'externo';
+
+// 3. Validación y compilación del reporte
+let reporte: ReporteCompilado | null = null;
+let reporteExterno: ReporteExterno | null = null;
+let errorValidacion: string | null = null;
+let esVacio = false;
+
+const rawFiltros = {
+  fechaInicio,
+  fechaTermino,
+  paisId: paisId || null,
+  organizacionId: organizacionId || null,
+  programaId: programaId || null,
+  indicadoresIds,
+};
+
+const parseResult = filtrosReporteSchema.safeParse(rawFiltros);
+if (!parseResult.success) {
+  errorValidacion = parseResult.error.issues[0]?.message ?? 'Filtros de reporte inválidos.';
+} else if (resIndicadores.error) {
+  errorValidacion = 'No se pudo cargar el catálogo de Indicadores.';
+} else if (resPaises.error || resOrgs.error || resProgs.error || actividadProgramas === null) {
+  errorValidacion = 'No se pudieron cargar los países, organizaciones y programas disponibles.';
+} else if (!parseResult.data.indicadoresIds?.every((id) => indicadores.some((indicador) => indicador.id === id))) {
+  errorValidacion = 'Selecciona indicadores del catálogo autorizado.';
+} else {
+  try {
+    reporte = await compilarReporte(supabase, parseResult.data);
+    esVacio = esReporteVacio(reporte);
+
+    if (tipoReporte === 'externo') {
+      try {
+        reporteExterno = crearReporteExterno(reporte, rol);
+      } catch (err: any) {
+        errorValidacion = err.message ?? 'No autorizado para generar reporte externo';
+      }
+    }
+  } catch (err: any) {
+    errorValidacion = err.message ?? 'Error al compilar datos del reporte.';
+  }
+}
+
+const numero = new Intl.NumberFormat('es-CL');
+const volumen = reporte ? reporte.organizaciones.total + reporte.planes.total + reporte.acciones.total
+  + reporte.compromisos.total + reporte.donaciones.total + reporte.indicadores.items.length : 0;
+const muestras = reporte && tipoReporte === 'interno' ? [
+  { etiqueta: 'Organizaciones', filas: reporte.organizaciones.items.map(o => `${o.nombre}: ${numero.format(o.beneficiariosAtendidos)} beneficiarios`) },
+  { etiqueta: 'Planes', filas: reporte.planes.items.map(p => `${p.nombre} — ${p.organizacionNombre}: ${p.avance}% de avance`) },
+  { etiqueta: 'Acciones', filas: reporte.acciones.items.map(a => `${a.nombre} — ${a.planNombre}: ${estadosAccion[a.estado].texto}`) },
+  { etiqueta: 'Compromisos', filas: reporte.compromisos.items.map(c => `${c.descripcion}: ${c.estado}`) },
+  { etiqueta: 'Donaciones', filas: reporte.donaciones.items.map(d => `${d.descripcion}: ${numero.format(d.cantidad)} ${d.unidad}`) },
+  { etiqueta: 'Indicadores', filas: reporte.indicadores.items.map(i => `${i.nombre}: ${i.resultadoTotal === null ? 'Sin resultado' : numero.format(i.resultadoTotal)} / meta ${numero.format(i.metaTotal)} ${i.unidad}`) },
+] : [];
+const migas = [{ etiqueta: 'Reportes' }];
+---
+
+<AppLayout title="Reportes Institucionales" migas={migas} paisId={paisId || undefined}>
+  <div class="reportes-vista space-y-6">
+    <header class="flex flex-col gap-2">
+      <h1 class="text-2xl font-bold text-marca-secundario">
+        Reportes Institucionales
+      </h1>
+      <p class="text-texto-secundario">Consulta los resultados de la gestión y genera el reporte para sus destinatarios.</p>
+    </header>
+
+    <a href="#titulo-previsualizacion" class="reportes-salto reporte-secundario">Ver vista previa</a>
+    <div class="reportes-split">
+      <aside class="reportes-config" aria-label="Configuración del reporte">
+        <FiltrosReporte client:load
+          fechaInicioDefault={fechaInicio} fechaTerminoDefault={fechaTermino}
+          hoyDefault={hoyEnPais(Astro.locals.paises, paisId ?? '')}
+          paisIdDefault={paisId} organizacionIdDefault={organizacionId}
+          programaIdDefault={programaId} indicadoresIdsDefault={indicadoresIds}
+          tipoDefault={tipoReporte} paises={paises} organizaciones={organizaciones}
+          programas={programas} indicadores={indicadores} actividadProgramas={actividadProgramas ?? []}
+          puedeExportar={!esVacio && reporte !== null && !errorValidacion} />
+      </aside>
+      <section class="reportes-preview" aria-label="Vista previa del reporte">
+        <header class="reportes-preview-cabecera">
+          <h2 id="titulo-previsualizacion" class="text-lg font-bold text-marca-secundario">Previsualización del reporte</h2>
+          <p class="text-sm text-texto-secundario">Se actualiza al cambiar los filtros.</p>
+        </header>
+        <div class="reporte-hoja-stage">
+        <div id="reporte-carga" role="status" hidden>
+          <span class="sr-only">Actualizando el reporte…</span>
+          <div class="reporte-skeleton" aria-hidden="true"><span class="reporte-skeleton-logo"></span><span class="reporte-skeleton-titulo"></span><span class="reporte-skeleton-subtitulo"></span>{Array.from({length: 8}, () => <div><span></span><span></span></div>)}</div>
+        </div>
+        <div id="reporte-preview" data-exportable={!esVacio && reporte !== null && !errorValidacion ? 'true' : 'false'}>
+          {errorValidacion && <Aviso tipo="error" titulo="No se pudo previsualizar el reporte" mensaje={errorValidacion} />}
+          {!errorValidacion && esVacio && <div class="reporte-vacio">
+            <h3 class="font-bold">Período sin registros</h3>
+            <p>No se encontraron planes, acciones, donaciones ni compromisos entre {fechaInicio} y {fechaTermino}. Ajusta el período o el territorio. El sistema no emite un documento PDF en blanco.</p>
+          </div>}
+          {!errorValidacion && !esVacio && reporte && <>
+            <div class="reporte-volumen-compacto">
+              <span>{tipoReporte === 'interno' ? `${numero.format(volumen)} registros` : 'Resumen agregado'}</span>
+              {tipoReporte === 'interno' && volumen > 150 && <span title="Acota el período, país o programa si necesitas un documento más breve.">Volumen alto</span>}
+            </div>
+            {tipoReporte === 'interno' ? <PrevisualizacionReporte tipo="interno" reporte={reporte} detalles={muestras} />
+              : reporteExterno && <PrevisualizacionReporte tipo="externo" reporte={reporteExterno} />}
+
+          </>}
+        </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</AppLayout>

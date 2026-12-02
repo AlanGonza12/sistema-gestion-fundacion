@@ -1,0 +1,130 @@
+---
+import { z } from 'zod';
+
+import AppLayout from '@/layouts/AppLayout.astro';
+import '@/styles/acciones.css';
+import FormularioAccion from '@/components/acciones/FormularioAccion';
+
+import { puedeEscribirPais } from '@/modules/auth/permisos';
+import { obtenerPlan } from '@/modules/planes/queries';
+import { listarLineasAccion, listarResponsablesAccion } from '@/modules/acciones/queries';
+
+/**
+ * Validamos primero el ID recibido en la URL.
+ */
+const id = z.uuid().safeParse(Astro.params.id);
+
+if (!id.success) {
+  return Astro.redirect('/app/planes');
+}
+
+const { supabase, rol } = Astro.locals;
+
+/**
+ * Buscamos el Plan.
+ *
+ * obtenerPlan() respeta RLS y además ignora Planes
+ * eliminados lógicamente.
+ */
+const plan = await obtenerPlan(
+  supabase,
+  id.data
+);
+
+if (!plan) {
+  return Astro.redirect('/app/planes');
+}
+
+/**
+ * Solo puede crearse una Acción cuando:
+ *
+ * - la cuenta no es Invitado;
+ * - tiene permiso de escritura sobre el país;
+ * - el Programa asociado al Plan sigue activo.
+ *
+ * Los Programas cerrados son históricos y quedan
+ * disponibles únicamente para consulta.
+ */
+const puedeEditar =
+  rol !== 'invitado' &&
+  plan.programa.estado !== 'cerrado' &&
+  await puedeEscribirPais(
+    supabase,
+    plan.pais_id
+  );
+
+if (!puedeEditar) {
+  return Astro.redirect(
+    `/app/planes/${plan.id}`
+  );
+}
+
+/**
+ * Los responsables disponibles deben ser
+ * Coordinadores activos del mismo país del Plan.
+ */
+const responsables =
+  await listarResponsablesAccion(
+    supabase,
+    plan.pais_id
+  );
+
+const lineas = await listarLineasAccion(
+  supabase,
+  plan.programa.id
+);
+
+const migas = [
+  {
+    etiqueta: 'Organizaciones',
+    href: '/app/organizaciones',
+  },
+  {
+    etiqueta: plan.organizacion.nombre,
+    href: `/app/organizaciones/${plan.organizacion.id}`,
+  },
+  {
+    etiqueta: 'Planes',
+    href: `/app/planes?organizacion=${plan.organizacion.id}`,
+  },
+  {
+    etiqueta: plan.nombre,
+    href: `/app/planes/${plan.id}`,
+  },
+  {
+    etiqueta: 'Nueva Acción',
+  },
+];
+---
+
+<AppLayout
+  title="Nueva Acción"
+  migas={migas}
+  paisId={plan.pais_id}
+>
+  <div class="accion-vista w-full space-y-6">
+    <header>
+      <h1 class="text-2xl font-bold text-marca-secundario">
+        Nueva Acción
+      </h1>
+
+      <p class="mt-2 text-texto-secundario">
+        Registra una Acción para el Plan{' '}
+        <strong class="font-semibold text-texto">
+          {plan.nombre}
+        </strong>.
+      </p>
+    </header>
+
+    <div
+      class="accion-superficie p-4 md:p-6"
+    >
+      <FormularioAccion
+        planId={plan.id}
+        responsables={responsables}
+        lineas={lineas}
+        client:load
+      />
+    </div>
+  </div>
+</AppLayout>

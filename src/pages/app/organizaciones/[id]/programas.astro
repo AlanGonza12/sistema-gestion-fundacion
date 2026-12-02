@@ -1,0 +1,196 @@
+---
+import { z } from 'zod';
+
+import AppLayout from '@/layouts/AppLayout.astro';
+import NavegacionOrganizacion from '@/components/layout/NavegacionOrganizacion.astro';
+import ProgramasPorPlanes from '@/components/organizaciones/ProgramasPorPlanes.astro';
+import Etiqueta from '@/components/ui/Etiqueta';
+
+import {
+  listarPlanes,
+  obtenerOrganizacionParaPlanes,
+  type PlanResumen,
+} from '@/modules/planes/queries';
+
+const idResultado = z.uuid().safeParse(Astro.params.id);
+
+if (!idResultado.success) {
+  return new Response(null, {
+    status: 404,
+  });
+}
+
+const organizacionId = idResultado.data;
+const { supabase } = Astro.locals;
+
+/* ------------------------------------------------------------------ */
+/* Organización                                                       */
+/* ------------------------------------------------------------------ */
+
+const organizacion =
+  await obtenerOrganizacionParaPlanes(
+    supabase,
+    organizacionId
+  );
+
+if (!organizacion) {
+  return new Response(null, {
+    status: 404,
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Planes                                                             */
+/* ------------------------------------------------------------------ */
+
+/*
+ * S3-T07:
+ *
+ * Los Programas mostrados en esta vista NO provienen de
+ * organizacion_programa.
+ *
+ * La única fuente es:
+ *
+ * Organización -> Plan -> Programa
+ *
+ * De esta forma:
+ * - un Programa aparece una sola vez aunque tenga varios Planes;
+ * - cada Plan conserva su enlace individual;
+ * - Programas cerrados siguen visibles si poseen Planes históricos.
+ */
+
+let planes: PlanResumen[] = [];
+
+let errorCarga = false;
+
+try {
+  planes = await listarPlanes(
+    supabase,
+    {
+      organizacionId,
+    }
+  );
+} catch (error) {
+  console.error(
+    '[organizaciones/programas] No se pudieron cargar los Planes:',
+    error
+  );
+
+  errorCarga = true;
+}
+
+/* ------------------------------------------------------------------ */
+/* Migas                                                              */
+/* ------------------------------------------------------------------ */
+
+const migas = [
+  {
+    etiqueta: 'Organizaciones',
+    href: '/app/organizaciones',
+  },
+  {
+    etiqueta: organizacion.nombre,
+    href: `/app/organizaciones/${organizacion.id}`,
+  },
+  {
+    etiqueta: 'Programas',
+  },
+];
+---
+
+<AppLayout
+  title={`Programas de ${organizacion.nombre}`}
+  migas={migas}
+  paisId={organizacion.pais_id}
+>
+  <div class="detalle-organizacion w-full space-y-6">
+
+    <header class="space-y-2">
+      <div class="flex flex-wrap items-center gap-3">
+
+        <h1 class="text-2xl font-bold text-texto">
+          {organizacion.nombre}
+        </h1>
+
+        {
+          organizacion.estado === 'historica' && (
+            <Etiqueta
+              texto="Histórica"
+              variante="neutro"
+            />
+          )
+        }
+
+      </div>
+
+      <p class="text-texto-secundario">
+        Consulta los programas vinculados a través de los planes de intervención de la organización.
+      </p>
+    </header>
+
+    <NavegacionOrganizacion
+      organizacionId={organizacion.id}
+      actual="programas"
+    />
+
+    {
+      organizacion.estado === 'historica' && (
+        <div
+          role="status"
+          class="rounded-md bg-urgencia-amarillo-fondo px-4 py-3 text-sm font-medium text-urgencia-amarillo"
+        >
+          Organización histórica. Sus Programas y Planes anteriores permanecen disponibles en modo de consulta.
+        </div>
+      )
+    }
+
+    {
+      errorCarga ? (
+        <section
+          role="alert"
+          aria-labelledby="titulo-error-programas"
+          class="rounded-lg border border-red-200 bg-red-50 p-5"
+        >
+          <h2
+            id="titulo-error-programas"
+            class="font-semibold text-red-900"
+          >
+            No se pudieron cargar los Programas
+          </h2>
+
+          <p class="mt-1 text-sm text-red-800">
+            Ocurrió un problema al consultar los Planes de esta Organización.
+            Intente nuevamente.
+          </p>
+
+          <a
+            href={Astro.url.pathname}
+            class="touch-target mt-4 inline-flex min-h-12 items-center justify-center rounded-md border border-red-300 bg-white px-4 text-sm font-semibold text-red-800 hover:bg-red-100"
+          >
+            Reintentar
+          </a>
+        </section>
+      ) : (
+        <section
+          aria-labelledby="titulo-programas-planes"
+          class="space-y-4"
+        >
+          <div>
+            <h2
+              id="titulo-programas-planes"
+              class="text-xl font-bold text-texto"
+            >
+              Programas relacionados
+            </h2>
+
+          </div>
+
+          <ProgramasPorPlanes
+            planes={planes}
+          />
+        </section>
+      )
+    }
+
+  </div>
+</AppLayout>

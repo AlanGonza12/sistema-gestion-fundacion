@@ -1,0 +1,213 @@
+---
+import { enlaceSeguimiento } from '@/components/dashboard/enlaces';
+import SelectorPeriodo from '@/components/dashboard/SelectorPeriodo.astro';
+import SkeletonDashboard from '@/components/dashboard/SkeletonDashboard.astro';
+import { resolverPeriodo, obtenerDisponibilidadPeriodo, type Periodo } from '@/modules/seguimiento/periodo';
+import AppLayout from '@/layouts/AppLayout.astro';
+import { fechaLocal } from '@/lib/fechas';
+import GraficosDashboard from '@/components/dashboard/GraficosDashboard.astro';
+import type { PlanMetrica } from '@/modules/planes/queries';
+import ResumenDashboard from '@/components/dashboard/ResumenDashboard.astro';
+import ListadoSeguimiento from '@/components/dashboard/ListadoSeguimiento';
+import PaginacionPanel from '@/components/dashboard/PaginacionPanel.astro';
+import { obtenerMetricasDashboard } from '@/modules/planes/queries';
+import { obtenerSeguimientoAcciones } from '@/modules/seguimiento/queries';
+import { presentarDashboard, ACCIONES_POR_PAGINA } from '@/modules/seguimiento/dashboard';
+
+const { supabase, paisActivoId, paises } = Astro.locals;
+const params = Astro.url.searchParams;
+const paisActivo = paises.find(pais => pais.id === paisActivoId) ?? null;
+const nombrePaisActivo = paisActivo?.nombre ?? 'País no disponible';
+// Gestión del filtro por Período / Año (por defecto el año actual)
+const zonaHoraria = paisActivo?.zonaHoraria ?? 'America/Santiago';
+const hoy = fechaLocal(zonaHoraria);
+const { periodo, invalido: periodoInvalido } = resolverPeriodo(params, hoy);
+// Canonicaliza los parámetros para conservar el rango en todas las navegaciones.
+params.delete('anio');
+params.set('desde', periodo.desde);
+params.set('hasta', periodo.hasta);
+const formatoPeriodo = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const etiquetaPeriodo = `${formatoPeriodo.format(new Date(`${periodo.desde}T12:00:00Z`))} – ${formatoPeriodo.format(new Date(`${periodo.hasta}T12:00:00Z`))}`;
+let disponible: Periodo | null = null;
+let disponibilidadError = false;
+
+let datos: ReturnType<typeof presentarDashboard> | null = null;
+let planesDashboard: PlanMetrica[] = [];
+let initialError: string | null = null;
+
+try {
+  if (!paisActivo) throw new Error('Falta contexto territorial');
+  const [metricas, seguimiento, disponibilidad] = await Promise.all([
+    obtenerMetricasDashboard(supabase, paisActivo.id, periodo),
+    obtenerSeguimientoAcciones(supabase, new Date(), paisActivo.id, periodo),
+    obtenerDisponibilidadPeriodo(supabase, paisActivo.id).catch(() => { disponibilidadError = true; return null; }),
+  ]);
+  disponible = disponibilidad;
+  planesDashboard = metricas.planes;
+  datos = presentarDashboard(metricas, seguimiento, paisActivo, Number(params.get('pagina') ?? 1), {
+    seguimiento: params.get('seguimiento') ?? (params.has('porPagina') ? 'todas' : seguimiento.vencidas.length ? 'vencidas' : 'proximas'),
+    buscar: params.get('buscar') ?? '', organizacion: params.get('organizacion') ?? '',
+    programa: params.get('programa') ?? '', estado: params.get('estado') ?? '', urgencia: params.get('urgencia') ?? '',
+  }, Number(params.get('porPagina') ?? ACCIONES_POR_PAGINA));
+} catch (error) {
+  console.error('[dashboard] Error al cargar métricas y seguimiento:', error);
+  initialError = 'No se pudieron cargar las métricas y el seguimiento del país seleccionado.';
+}
+
+const enlace = (cambios: Record<string, string | number | null>) => enlaceSeguimiento(params, cambios);
+
+const secundarios = ['organizacion', 'programa', 'estado', 'urgencia'] as const;
+const filtrosActivos = datos ? secundarios.filter(clave => datos.filtros[clave]).length : 0;
+const hayBusqueda = Boolean(datos?.filtros.buscar);
+const fechaActual = new Date();
+const campo = 'touch-target mt-1.5 w-full min-w-0 rounded-lg border border-borde bg-superficie px-3 text-base text-texto';
+---
+<AppLayout title="Inicio">
+  <div class="dashboard space-y-6 pb-3" data-dashboard data-hoy={hoy}>
+    <p class="sr-only" role="status" aria-live="polite" data-dashboard-status></p>
+    <header class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-bold text-marca-secundario">Inicio</h1>
+        <p class="mt-1 text-sm text-texto-secundario">Gestión y acompañamiento de {nombrePaisActivo}</p>
+      </div>
+      <SelectorPeriodo periodo={periodo} disponible={disponible} hoy={hoy} params={params} disponibilidadError={disponibilidadError} />
+    </header>
+    {periodoInvalido && <p role="status" class="rounded-lg bg-marca-primario-suave p-3 text-sm text-marca-primario">El rango de fechas no era válido. Se muestra el período anual.</p>}
+
+    <section aria-labelledby="resumen-titulo">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+        <h2 id="resumen-titulo" class="font-bold text-marca-secundario">Resumen del territorio</h2>
+        <div class="flex flex-wrap items-center gap-3 text-texto-secundario">
+          <span>{nombrePaisActivo}</span>
+          <time datetime={fechaLocal(zonaHoraria)}>{new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium', timeZone: zonaHoraria }).format(fechaActual)}</time>
+          {paisActivo && !paisActivo.puedeEscribir && <span class="rounded-md bg-marca-primario-suave px-2 py-1 font-bold text-marca-primario">Solo lectura</span>}
+        </div>
+      </div>
+      <div data-loading-region="resumen" aria-busy="false"><div data-region-content>
+      {initialError ? <p role="alert" class="rounded-xl bg-urgencia-rojo-fondo p-4 text-urgencia-rojo">{initialError} <a class="touch-target inline-flex items-center underline" href={enlace({})}>Reintentar</a></p> : datos && <ResumenDashboard periodo={etiquetaPeriodo} metricas={datos.metricas} hrefPendientes={enlace({ seguimiento: 'todas', buscar: null, organizacion: null, programa: null, estado: null, urgencia: null, pagina: null })} />}
+      </div><SkeletonDashboard tipo="resumen" /></div>
+    </section>
+
+    <section id="panel-trabajo" aria-labelledby="trabajo-titulo" class="scroll-mt-4">
+      <header class="mb-3">
+        <h2 id="trabajo-titulo" class="text-xl font-bold text-marca-secundario">Seguimiento de Acciones</h2>
+        <p class="mt-1 text-sm text-texto-secundario">Pendientes y en desarrollo, con vencimiento entre {etiquetaPeriodo}.</p>
+      </header>
+      {datos && <div class="trabajo-grid"><div class="panel-dashboard" data-total={datos.total} data-visibles={datos.visibles} data-pais={paisActivo?.id}>
+        <div data-loading-region="estados" aria-busy="false"><div data-region-content>
+        <nav aria-label="Estado del seguimiento de acciones" class="estados-seguimiento">
+          {([{ valor: 'todas', texto: 'Todas las pendientes', color: 'text-marca-primario' }, { valor: 'proximas', texto: 'Próximas', color: 'text-urgencia-amarillo' }, { valor: 'vencidas', texto: 'Vencidas', color: 'text-urgencia-rojo' }] as const).map(tab => (
+            <a href={enlace({ seguimiento: tab.valor, pagina: null })} aria-current={datos.filtros.seguimiento === tab.valor ? 'page' : undefined} class:list={['estado-seguimiento', tab.color]}>
+              <svg class="estado-icono" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                {tab.valor === 'vencidas' ? <><path d="m10.3 4-8 14a1.8 1.8 0 0 0 1.6 2.7h16.2a1.8 1.8 0 0 0 1.6-2.7l-8-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></> : tab.valor === 'proximas' ? <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></> : <><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4m8-4v4M8 11h8m-8 4h5"/></>}
+              </svg>
+              <span class="estado-etiqueta">{tab.texto}</span><strong class="estado-cantidad tabular-nums">{datos.cantidades[tab.valor]}</strong>
+            </a>
+          ))}
+        </nav>
+        </div><SkeletonDashboard tipo="estados" /></div>
+
+        <form action="/app#panel-trabajo" method="get" class="my-4">
+          <input type="hidden" name="seguimiento" value={datos.filtros.seguimiento} />
+          <input type="hidden" name="desde" value={periodo.desde} />
+          <input type="hidden" name="hasta" value={periodo.hasta} />
+          {params.has('porPagina') && <input type="hidden" name="porPagina" value={datos.tamano} />}
+          <div class="flex flex-wrap items-end gap-2">
+            <label class="busqueda-accion min-w-0 flex-1 text-sm font-bold text-texto" for="buscar-accion">Buscar acción
+              <input id="buscar-accion" type="search" class={campo} name="buscar" value={datos.filtros.buscar} maxlength="120" placeholder="Acción, plan u organización" />
+            </label>
+            <button class="touch-target rounded-lg bg-marca-primario px-4 text-sm font-bold text-white hover:bg-marca-primario-hover">Buscar</button>
+            <button type="button" id="alternar-filtros" aria-controls="filtros-secundarios" aria-expanded={filtrosActivos > 0 ? 'true' : 'false'} class="boton-filtros touch-target inline-flex items-center gap-2 px-3 text-sm text-marca-primario"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h6m4 0h6M4 17h10m4 0h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg>Más filtros <span class="tabular-nums">({filtrosActivos})</span></button>
+          </div>
+              <div id="filtros-secundarios" hidden={filtrosActivos === 0} class="panel-filtros mt-4 grid gap-4 sm:grid-cols-2">
+                <label class="text-sm font-bold text-texto">Organización<select class={campo} name="organizacion"><option value="">Todas las organizaciones</option>{datos.organizacionesDisponibles.map(o => <option value={o.id} selected={datos.filtros.organizacion === o.id}>{o.nombre}</option>)}</select></label>
+                <label class="text-sm font-bold text-texto">Programa<select class={campo} name="programa"><option value="">Todos los programas</option>{datos.programasDisponibles.map(p => <option value={p.id} selected={datos.filtros.programa === p.id}>{p.nombre}</option>)}</select></label>
+                <label class="text-sm font-bold text-texto">Estado<select class={campo} name="estado"><option value="">Todos los estados pendientes</option><option value="no_iniciada" selected={datos.filtros.estado === 'no_iniciada'}>No iniciada</option><option value="en_desarrollo" selected={datos.filtros.estado === 'en_desarrollo'}>En desarrollo</option></select></label>
+                <label class="text-sm font-bold text-texto">Urgencia<select class={campo} name="urgencia"><option value="">Todas las urgencias</option>{[{ valor: 'rojo', texto: 'Vencida o vence pronto' }, { valor: 'amarillo', texto: 'Próxima a vencer' }, { valor: 'verde', texto: 'A tiempo' }].map(u => <option value={u.valor} selected={datos.filtros.urgencia === u.valor}>{u.texto}</option>)}</select></label>
+                <div class="acciones-filtros"><button class="touch-target rounded-lg bg-marca-primario px-4 text-sm font-bold text-white hover:bg-marca-primario-hover">Aplicar filtros</button></div>
+              </div>
+            {(filtrosActivos > 0 || hayBusqueda) && <a href={enlace({ organizacion: null, programa: null, estado: null, urgencia: null, pagina: null, buscar: null })} class="touch-target inline-flex shrink-0 items-center px-2 text-sm font-bold text-marca-primario underline underline-offset-4">Limpiar filtros</a>}
+          <noscript><style>#filtros-secundarios { display: grid !important; } #alternar-filtros { display: none; }</style></noscript>
+        </form>
+
+        <div data-loading-region="acciones" aria-busy="false"><div data-region-content>
+        {datos.total ? <ListadoSeguimiento accionesProximas={datos.proximas} accionesVencidas={datos.vencidas} currentPais={nombrePaisActivo} /> : <p class="rounded-lg bg-fondo p-5 text-sm text-texto-secundario">{datos.totalPais === 0 ? 'No hay acciones pendientes para este territorio y período.' : 'No hay acciones que coincidan con esta selección. Prueba otra pestaña o limpia los filtros.'}</p>}
+        <PaginacionPanel pagina={datos.pagina} paginas={datos.paginas} params={params} etiqueta="Páginas de acciones" />
+        </div><SkeletonDashboard tipo="acciones" /></div>
+      </div><aside aria-label="Avance y distribución de Acciones" data-loading-region="graficos" aria-busy="false"><div data-region-content><GraficosDashboard planes={planesDashboard} metricas={datos.metricas} /></div><SkeletonDashboard tipo="graficos" /></aside></div>}
+    </section>
+  </div>
+</AppLayout>
+<script>
+  import { configurarCargaDashboard } from '@/components/dashboard/carga';
+  configurarCargaDashboard();
+  const animacionesFiltros = new WeakMap<HTMLElement, Animation>();
+  // Delegación: los controles siguen funcionando después de cada intercambio SSR.
+  document.addEventListener('click', event => {
+    const boton = event.target instanceof Element ? event.target.closest('#alternar-filtros') : null;
+    const panel = document.querySelector<HTMLElement>('#filtros-secundarios');
+    if (!boton || !panel) return;
+    const abrir = boton.getAttribute('aria-expanded') !== 'true';
+    animacionesFiltros.get(panel)?.cancel();
+    boton.setAttribute('aria-expanded', String(abrir));
+    panel.hidden = false;
+    const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const estados = [{ opacity: 0, transform: reducido ? 'none' : 'translateY(-6px)' }, { opacity: 1, transform: 'none' }];
+    const animacion = panel.animate(abrir ? estados : [...estados].reverse(), {
+      duration: reducido ? 0 : abrir ? 200 : 140,
+      easing: 'cubic-bezier(.16, 1, .3, 1)',
+      fill: 'both',
+    });
+    animacionesFiltros.set(panel, animacion);
+    void animacion.finished.then(() => {
+      if (animacionesFiltros.get(panel) !== animacion) return;
+      panel.hidden = !abrir;
+      animacion.cancel();
+      animacionesFiltros.delete(panel);
+    }).catch(() => { /* Un segundo clic interrumpió la transición. */ });
+  });
+</script>
+<style>
+  #filtros-secundarios[hidden] { display: none; }
+  .boton-filtros { cursor: pointer; border: 0; border-radius: .625rem; background: #f6f5f9; color: var(--color-texto-secundario); font-size: .8125rem; font-weight: 600; }
+  .boton-filtros svg { color: var(--color-marca-primario); }
+  .boton-filtros:hover, .boton-filtros[aria-expanded='true'] { background: white; color: var(--color-marca-primario); box-shadow: 0 2px 8px rgb(47 39 83 / 8%); }
+  .boton-filtros:active { background: #f6f5f9; }
+  .panel-filtros { background: white; padding: .25rem 0 .5rem; }
+  .panel-filtros label { min-width: 0; color: var(--color-texto-secundario); font-size: .8125rem; line-height: 1.25rem; font-weight: 400; }
+  .panel-filtros select { background: #fbfafd; border-radius: .625rem; color: var(--color-marca-secundario); font-size: .875rem; font-weight: 400; cursor: pointer; }
+  .panel-filtros select:hover { background: var(--color-marca-primario-suave); }
+  .panel-filtros select:focus-visible { background: white; }
+  .acciones-filtros { grid-column: 1 / -1; display: flex; justify-content: flex-start; padding-top: .25rem; }
+  .acciones-filtros button { cursor: pointer; font-size: .8125rem; }
+  @media (max-width: 639px) { .busqueda-accion { flex-basis: 100%; } }
+  .trabajo-grid { display: grid; gap: 1.25rem; align-items: start; }
+  @media (min-width: 1200px) { .trabajo-grid { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); } }
+  .dashboard { color: var(--color-texto); }
+  .dashboard :global(:is(a, button, summary, input, select)) {
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .dashboard :global(:is(.kpi, .grafico-card, .accion-seguimiento)) {
+    transition: transform 220ms cubic-bezier(.16, 1, .3, 1), background-color 180ms ease, box-shadow 220ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .dashboard :global(.kpi:hover) { transform: scale(1.015); }
+    .dashboard :global(.accion-seguimiento:hover) { box-shadow: 0 4px 16px rgb(47 39 83 / 6%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dashboard :global(:is(.kpi, .grafico-card, .accion-seguimiento)) { transition: background-color 100ms ease, box-shadow 100ms ease; }
+  }
+  .panel-dashboard { border: 0; border-radius: 1rem; background: var(--color-superficie); box-shadow: 0 4px 24px rgb(47 39 83 / 5%); padding: 1.25rem; min-width: 0; }
+  .estados-seguimiento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; padding: .375rem; border-radius: .875rem; background: #f6f5f9; }
+  .estado-seguimiento { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .625rem; min-height: 48px; min-width: 0; border-radius: .625rem; padding: .5rem .75rem; font-size: .8125rem; font-weight: 600; }
+  .estado-icono { width: 18px; height: 18px; }
+  .estado-etiqueta { color: var(--color-texto-secundario); }
+  .estado-cantidad { color: var(--color-marca-secundario); font-size: 1.125rem; line-height: 1.5rem; font-weight: 700; }
+  .estado-seguimiento[aria-current='page'] { background: white; box-shadow: 0 2px 8px rgb(47 39 83 / 8%); }
+  .estado-seguimiento[aria-current='page'] .estado-etiqueta { color: var(--color-marca-primario); font-weight: 700; }
+  .estado-seguimiento:hover { background: white; }
+  .dashboard :global(input::placeholder) { color: var(--color-texto-secundario); opacity: 1; }
+  @media (max-width: 639px) { .estado-seguimiento { grid-template-columns: auto auto; justify-content: space-between; gap: .375rem; padding: .625rem .5rem; } .estado-icono { grid-column: 1; grid-row: 1; } .estado-cantidad { grid-column: 2; grid-row: 1; } .estado-etiqueta { grid-column: 1 / -1; grid-row: 2; } }
+  @media (max-width: 479px) { .panel-dashboard { padding: .75rem; } }
+  @media (prefers-reduced-motion: no-preference) { .estado-seguimiento { transition: background-color 150ms ease-out; } }
+</style>

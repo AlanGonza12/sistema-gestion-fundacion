@@ -1,0 +1,22 @@
+---
+export type Icono = 'inicio' | 'personas' | 'programas' | 'catalogo' | 'acceso' | 'derecha' | 'volver' | 'formalizacion' | 'espacios' | 'referentes' | 'circular' | 'voluntariado' | 'donacion' | 'cerrar';
+interface Props { nombre: Icono; class?: string }
+const { nombre, class: clase = '' } = Astro.props;
+const trazos: Record<Icono, string> = {
+  cerrar: 'm6 6 12 12M18 6 6 18',
+  inicio: 'm3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9',
+  personas: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 4a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-3.87M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+  programas: 'M3 4h7l2 2h9v14H3ZM7 10h10M7 14h7',
+  catalogo: 'M4 7h16l-1 14H5ZM8 7V5a4 4 0 0 1 8 0v2',
+  acceso: 'M14 3h6v18h-6M3 12h12m-4-4 4 4-4 4',
+  derecha: 'M4 12h16m-6-6 6 6-6 6',
+  volver: 'M20 12H4m6-6-6 6 6 6',
+  formalizacion: 'M14 2H5v20h14V7ZM14 2v5h5M8 12h8M8 16h6',
+  espacios: 'm3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7',
+  referentes: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M5 21v-2a7 7 0 0 1 14 0v2',
+  circular: 'M20 7a9 9 0 0 0-15-2L3 7m0-5v5h5M4 17a9 9 0 0 0 15 2l2-2m0 5v-5h-5',
+  voluntariado: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8',
+  donacion: 'M3 8h18v4H3ZM5 12v9h14v-9M12 8v13M12 8H8a3 3 0 1 1 3-3ZM12 8h4a3 3 0 1 0-3-3Z',
+};
+---
+<svg class:list={['fge-icono', clase]} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={trazos[nombre]} /></svg>

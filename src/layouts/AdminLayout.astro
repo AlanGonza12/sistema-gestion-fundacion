@@ -1,0 +1,15 @@
+---
+import AppLayout from './AppLayout.astro';
+import type { Miga } from '@/components/layout/migas';
+
+interface Props {
+  title: string;
+  migas?: Miga[];
+}
+const { title, migas } = Astro.props;
+---
+
+<AppLayout title={title} migas={migas}>
+  {/* Acceso restringido al Administrador del Sistema (verificado en middleware.ts + RLS) */}
+  <slot />
+</AppLayout>

@@ -1,0 +1,159 @@
+---
+import { BUSQUEDA_MAX_CARACTERES, leerContexto, PARAMETROS_CONTEXTO } from '@/lib/contexto';
+
+/**
+ * Buscador por nombre y filtro por Programa (RF20, HU08, RNF27).
+ *
+ * Es el control; la busqueda insensible a mayusculas y acentos la resuelve
+ * la consulta de cada listado contra la columna generada `nombre_normalizado`
+ * (pareja 1). El filtro por pais no esta aqui: es el selector del encabezado,
+ * que ya segmenta toda la vista.
+ *
+ * Formulario GET comun: los filtros quedan en la URL, funcionan sin
+ * JavaScript y sobreviven a recargar o compartir el enlace.
+ */
+interface Props {
+  /** Ruta del listado que recibe los filtros. */
+  accion: string;
+  /** Texto de la etiqueta del campo, por ejemplo "Buscar organización". */
+  etiqueta: string;
+  /** Programas para filtrar. Si se omite, el filtro no aparece. */
+  programas?: readonly { id: string; nombre: string }[];
+  /** Presentación tipo toolbar, inspirada en los mockups del sistema. */
+  variante?: 'normal' | 'compacta';
+}
+
+const {
+  accion,
+  etiqueta,
+  programas,
+  variante = 'normal',
+} = Astro.props;
+
+const { q = '', programa = '' } = leerContexto(Astro.url.searchParams);
+const hayFiltros = Boolean(q || programa);
+
+// Un formulario GET reemplaza la query de su action por sus campos: los
+// parametros propios del listado (p. ej. ?organizacion=) viajan como ocultos.
+const destino = new URL(accion, 'http://fge.local');
+const propios = [...destino.searchParams].filter(
+  ([clave]) => clave !== PARAMETROS_CONTEXTO.BUSQUEDA && clave !== PARAMETROS_CONTEXTO.PROGRAMA
+);
+---
+
+<search>
+  {variante === 'compacta' ? (
+    <form
+      method="get"
+      action={destino.pathname}
+      class="flex flex-col gap-3 lg:flex-row lg:items-center"
+    >
+      {propios.map(([clave, valor]) => <input type="hidden" name={clave} value={valor} />)}
+
+      <div class="relative min-w-0 flex-1 lg:max-w-[520px]">
+        <label for="busqueda-nombre" class="sr-only">{etiqueta}</label>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-slate-400"
+        >
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+
+        <input
+          id="busqueda-nombre"
+          type="search"
+          name={PARAMETROS_CONTEXTO.BUSQUEDA}
+          value={q}
+          maxlength={BUSQUEDA_MAX_CARACTERES}
+          autocomplete="off"
+          placeholder={etiqueta}
+          class="touch-target w-full rounded-xl border border-slate-300 bg-white pl-10 pr-4 text-sm text-texto shadow-[0_6px_18px_rgba(15,23,42,0.05)] outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-paleta-verde focus:ring-2 focus:ring-paleta-verde/10"
+        />
+      </div>
+
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center lg:ml-auto">
+        {programas && (
+          <div class="min-w-0 sm:min-w-[220px] lg:min-w-[250px]">
+            <label for="busqueda-programa" class="sr-only">Programa</label>
+            <select
+              id="busqueda-programa"
+              name={PARAMETROS_CONTEXTO.PROGRAMA}
+              onchange="this.form?.submit()"
+              class="touch-target w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-texto shadow-[0_6px_18px_rgba(15,23,42,0.05)] outline-none transition hover:border-slate-400 focus:border-paleta-verde focus:ring-2 focus:ring-paleta-verde/10"
+            >
+              <option value="">Todos los programas</option>
+              {programas.map((p) => (
+                <option value={p.id} selected={p.id === programa}>{p.nombre}</option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {hayFiltros && (
+          <a
+            href={accion}
+            class="touch-target inline-flex items-center justify-center rounded-xl px-3 text-sm font-semibold text-texto-secundario transition hover:bg-slate-100 hover:text-texto"
+          >
+            Limpiar
+          </a>
+        )}
+      </div>
+    </form>
+  ) : (
+    <form method="get" action={destino.pathname} class="org-barra-busqueda grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)_auto] md:items-end">
+      {propios.map(([clave, valor]) => <input type="hidden" name={clave} value={valor} />)}
+      <div>
+        <label for="busqueda-nombre" class="block text-sm font-semibold text-texto">{etiqueta}</label>
+        <input
+          id="busqueda-nombre"
+          type="search"
+          name={PARAMETROS_CONTEXTO.BUSQUEDA}
+          value={q}
+          maxlength={BUSQUEDA_MAX_CARACTERES}
+          autocomplete="off"
+          class="touch-target mt-1 w-full rounded-md border border-borde bg-superficie px-3 text-base text-texto"
+        />
+      </div>
+
+      {programas && (
+        <div>
+          <label for="busqueda-programa" class="block text-sm font-semibold text-texto">Programa</label>
+          <select
+            id="busqueda-programa"
+            name={PARAMETROS_CONTEXTO.PROGRAMA}
+            class="touch-target mt-1 w-full rounded-md border border-borde bg-superficie px-3 text-base text-texto"
+          >
+            <option value="">Todos los programas</option>
+            {programas.map((p) => (
+              <option value={p.id} selected={p.id === programa}>{p.nombre}</option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      <div class="flex gap-2">
+        <button
+          type="submit"
+          class="touch-target rounded-md bg-marca-primario px-4 font-semibold text-texto-invertido transition hover:bg-marca-primario-hover"
+        >
+          Buscar
+        </button>
+        {hayFiltros && (
+          <a
+            href={accion}
+            class="touch-target inline-flex items-center rounded-md border border-borde px-4 text-sm font-semibold text-texto"
+          >
+            Limpiar
+          </a>
+        )}
+      </div>
+    </form>
+  )}
+</search>

@@ -1,0 +1,173 @@
+---
+import { z } from 'zod';
+
+import AppLayout from '@/layouts/AppLayout.astro';
+import { fechaTexto } from '@/components/acciones/presentacion';
+import '@/styles/actas-compromisos.css';
+
+import CompromisoLista from '@/components/ui/CompromisoLista';
+import { hoyEnPais } from '@/lib/fechas';
+
+import {
+  ROLES_INTERNOS,
+} from '@/lib/constants';
+
+import {
+  puedeEscribirPais,
+} from '@/modules/auth/permisos';
+
+import {
+  obtenerPlan,
+} from '@/modules/planes/queries';
+
+import {
+  obtenerCompromisoDetalle,
+} from '@/modules/compromisos/queries';
+
+const id =
+  z.uuid().safeParse(
+    Astro.params.id
+  );
+
+if (!id.success) {
+  return Astro.redirect(
+    '/app/compromisos'
+  );
+}
+
+const {
+  supabase,
+  rol,
+} = Astro.locals;
+
+const detalle =
+  await obtenerCompromisoDetalle(
+    supabase,
+    id.data
+  );
+
+if (!detalle) {
+  return Astro.redirect(
+    '/app/compromisos'
+  );
+}
+
+const {
+  compromiso,
+  acta,
+  accion,
+} = detalle;
+
+/**
+ * El Plan puede obtenerse desde el Acta
+ * o desde la Acción de origen.
+ */
+const planId =
+  acta?.plan_id ??
+  accion?.plan_id ??
+  null;
+
+if (!planId) {
+  return Astro.redirect(
+    '/app/compromisos'
+  );
+}
+
+const plan =
+  await obtenerPlan(
+    supabase,
+    planId
+  );
+
+if (!plan) {
+  return Astro.redirect(
+    '/app/compromisos'
+  );
+}
+
+const puedeEditar =
+  rol !== null &&
+  ROLES_INTERNOS.includes(
+    rol
+  ) &&
+  plan.programa.estado !==
+    'cerrado' &&
+  await puedeEscribirPais(
+    supabase,
+    compromiso.pais_id
+  );
+
+const migas = [
+  {
+    etiqueta:
+      'Compromisos',
+    href:
+      '/app/compromisos',
+  },
+  {
+    etiqueta:
+      compromiso.descripcion,
+  },
+];
+---
+
+<AppLayout title="Detalle del Compromiso" migas={migas} paisId={compromiso.pais_id}>
+  <div class="registro-vista w-full space-y-6">
+    <header>
+      <h1 class="text-2xl font-bold text-marca-secundario">{compromiso.descripcion}</h1>
+      <p class="mt-1 text-texto-secundario">Compromiso de {plan.organizacion.nombre}</p>
+    </header>
+
+    <section aria-labelledby="titulo-compromiso" class="registro-superficie p-4 md:p-6">
+      <h2 id="titulo-compromiso" class="mb-4 text-lg font-bold text-marca-secundario">Seguimiento</h2>
+      <CompromisoLista
+        client:load
+        compromisos={[{
+          id: compromiso.id,
+          descripcion: compromiso.descripcion,
+          responsable: compromiso.responsable,
+          contacto: compromiso.contacto,
+          fecha_limite: compromiso.fecha_limite,
+          estado: compromiso.estado,
+          version: compromiso.version,
+        }]}
+        puedeEditar={puedeEditar}
+        hoy={hoyEnPais(Astro.locals.paises, compromiso.pais_id)}
+        vistaDetalle
+      />
+    </section>
+
+    <section aria-labelledby="titulo-origen" class="registro-superficie p-4 md:p-6">
+      <h2 id="titulo-origen" class="text-lg font-bold text-marca-secundario">Origen del compromiso</h2>
+      <dl class="mt-4 grid gap-4 md:grid-cols-2">
+        <div>
+          <dt class="text-sm font-bold text-texto">Acta</dt>
+          <dd>
+            {acta ? (
+              <a href={`/app/actas/${acta.id}#titulo-compromisos`} class="touch-target flex flex-col items-start justify-center py-1 font-bold text-marca-primario hover:underline">
+                <span>{acta.objetivo}</span>
+                <time datetime={acta.fecha} class="text-sm font-normal text-texto-secundario">{fechaTexto(acta.fecha)}</time>
+              </a>
+            ) : <span class="mt-1 block text-texto-secundario">Sin acta de origen</span>}
+          </dd>
+        </div>
+
+        <div>
+          <dt class="text-sm font-bold text-texto">Acción</dt>
+          <dd>
+            {accion ? (
+              <a href={`/app/planes/${accion.plan_id}/acciones/${accion.id}`} class="touch-target inline-flex items-center font-bold text-marca-primario hover:underline">{accion.nombre}</a>
+            ) : <span class="mt-1 block text-texto-secundario">Sin acción de origen</span>}
+          </dd>
+        </div>
+
+        <div>
+          <dt class="text-sm font-bold text-texto">Plan de intervención</dt>
+          <dd><a href={`/app/planes/${plan.id}`} class="touch-target inline-flex items-center font-bold text-marca-primario hover:underline">{plan.nombre}</a></dd>
+        </div>
+      </dl>
+    </section>
+
+    <a href="/app/compromisos" class="registro-secundario transition-colors">Volver a Compromisos</a>
+  </div>
+</AppLayout>

@@ -1,0 +1,80 @@
+.accion-vista {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.accion-superficie {
+  border-radius: var(--radius-lg);
+  background: var(--color-superficie);
+  box-shadow: 0 4px 24px rgb(47 39 83 / 5%);
+}
+
+.accion-grupo {
+  min-width: 0;
+  border-top: 1px solid var(--color-borde-suave);
+  padding-block-start: 1rem;
+}
+
+.accion-grupo legend {
+  padding-inline-end: .75rem;
+  font-weight: 700;
+  color: var(--color-marca-secundario);
+}
+
+.accion-vista :is(input:not([type=hidden]), select, textarea) {
+  min-height: 48px;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--color-borde-campo);
+  border-bottom-color: var(--color-borde);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-campo);
+}
+
+.accion-vista :is(input, textarea)::placeholder {
+  color: var(--color-texto-secundario);
+  opacity: 1;
+}
+
+.accion-vista :focus-visible {
+  outline: 2px solid var(--color-marca-primario);
+  outline-offset: 2px;
+}
+
+.accion-vista :is(input, select, textarea):focus-visible {
+  border-color: var(--color-accion-principal);
+  outline-color: var(--color-accion-principal);
+}
+
+.accion-vista :is(input, select, textarea)[aria-invalid=true] {
+  border-color: var(--color-urgencia-rojo);
+}
+
+.accion-vista :is(.accion-primario, .accion-secundario, .accion-quitar) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: var(--radius-md);
+  padding-inline: 1rem;
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.accion-vista .accion-primario {
+  color: var(--color-texto-invertido);
+  background: var(--color-accion-principal);
+  box-shadow: var(--shadow-accion-principal);
+}
+
+.accion-vista .accion-primario:hover:not(:disabled) { background: var(--color-accion-principal-hover); }
+.accion-vista .accion-secundario { color: var(--color-marca-primario); background: var(--color-marca-primario-suave); }
+.accion-vista .accion-secundario:hover { background: #eae7f3; }
+.accion-vista .accion-quitar { color: var(--color-urgencia-rojo); }
+.accion-vista .accion-quitar:hover { background: var(--color-urgencia-rojo-fondo); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .accion-vista :is(a, button, input, select, textarea) {
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  }
+}

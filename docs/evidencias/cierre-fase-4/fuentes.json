@@ -1,0 +1,15 @@
+{
+  "base": "2a42b560571ac34a63391f638377060489a9a67c",
+  "sha256": {
+    "src/pages/app/index.astro": "e9b7b89c50bc7cea7b6f94a1394b3386bfe335f6397f9b75cd60041a83956f8a",
+    "src/modules/seguimiento/dashboard.ts": "21f7e1246351e3858596ae1087008d985a1e98f8a4ef042b32e662b56069fd6f",
+    "src/modules/seguimiento/queries.ts": "91087a5dcd21dfff6e2e2d0f53adbec95028f927f04214a9ef38b7540fe8fd60",
+    "src/modules/planes/queries.ts": "4c9ca1810a9b32bffb12e6fc61b4f26b21fa19552f5a4089e88808d28d80702a",
+    "src/modules/reportes/queries.ts": "b63bfa8e7b1e16c321026e89ebcc58679d9c8a23fd55647c671e8b52c75bb1e1",
+    "src/lib/pdf.ts": "eaa70b550d9fe73b70d33959b43464396701314eeb36c13a21085c99297f1663",
+    "src/middleware.ts": "3296dffffd906ab1653a4e22227e0698334dcb252be5bb5f5203457d46152d42",
+    "scripts/adaptador-pdf-real.mjs": "b5726d0fa2333447b803cf74b0770e67b7c727eca7f83de91c8e26e9ef7f227e",
+    "scripts/medir-rendimiento.mjs": "9243e634243952a88033771ce5eb22255d19eb1771805695c799e55fdf84903f",
+    "scripts/servidor-pdf-benchmark.mjs": "ae05bee45f8e9893a9c29f8753f9f7245f67f76209b062ca12a89bbac29e36e3"
+  }
+}

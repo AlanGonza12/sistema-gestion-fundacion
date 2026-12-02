@@ -1,0 +1,268 @@
+{
+  "paises": [
+    {
+      "codigo": "CL",
+      "nombre": "Chile",
+      "codigo_telefonico": "+56",
+      "zona_horaria": "America/Santiago",
+      "activo": true
+    },
+    {
+      "codigo": "AR",
+      "nombre": "Argentina",
+      "codigo_telefonico": "+54",
+      "zona_horaria": "America/Argentina/Buenos_Aires",
+      "activo": true
+    },
+    {
+      "codigo": "UY",
+      "nombre": "Uruguay",
+      "codigo_telefonico": "+598",
+      "zona_horaria": "America/Montevideo",
+      "activo": true
+    }
+  ],
+  "programas": [
+    {
+      "nombre": "Donación de Recursos a Organizaciones Comunitarias",
+      "objetivo_general": "Proveer apoyo y recursos a las organizaciones comunitarias.",
+      "objetivos_especificos": "Organizar campañas recurrentes.\nEntregar asistencia permanente según las necesidades de cada organización.",
+      "descripcion": "Programa para canalizar alimentos y otros recursos hacia organizaciones comunitarias.",
+      "resultados_esperados": "Organizaciones abastecidas mediante campañas especiales y asistencia permanente.",
+      "referencias_ods_esg": null,
+      "imagen_url": null,
+      "estado": "activo",
+      "eliminado_en": null
+    },
+    {
+      "nombre": "Espacios con Valor",
+      "objetivo_general": "Gestionar recursos que mejoren los espacios donde las organizaciones de la red desarrollan sus actividades.",
+      "objetivos_especificos": "Fortalecer la infraestructura.\nGenerar condiciones dignas para las familias.",
+      "descripcion": "Programa de mejoramiento de infraestructura para los espacios de atención comunitaria.",
+      "resultados_esperados": "Espacios adecuados, sostenibles y capaces de brindar un servicio de calidad a la comunidad.",
+      "referencias_ods_esg": null,
+      "imagen_url": null,
+      "estado": "activo",
+      "eliminado_en": null
+    },
+    {
+      "nombre": "Programa de Formalización",
+      "objetivo_general": "Acompañar a las organizaciones comunitarias en su proceso de formalización y fortalecimiento institucional.",
+      "objetivos_especificos": "Definir valores institucionales.\nConformar equipos directivos.\nCapacitar para la mejora continua.\nGestionar trámites administrativos.\nFortalecer la comunicación en redes sociales.",
+      "descripcion": "Acompañamiento para que las organizaciones desarrollen una estructura formal, capacidades de gestión y mejores canales de comunicación.",
+      "resultados_esperados": "Organizaciones más autónomas, capaces de articularse con organismos públicos y privados, recibir donaciones y ampliar su alcance.",
+      "referencias_ods_esg": null,
+      "imagen_url": null,
+      "estado": "activo",
+      "eliminado_en": null
+    },
+    {
+      "nombre": "Referentes al Frente",
+      "objetivo_general": "Promover la gestión y el liderazgo de los dirigentes sociales.",
+      "objetivos_especificos": "Crear espacios de aprendizaje colectivo.\nAcompañar individualmente a los líderes en el área de la salud.",
+      "descripcion": "Programa de fortalecimiento de líderes comunitarios mediante formación y acompañamiento.",
+      "resultados_esperados": "Líderes con mejores herramientas para impulsar el desarrollo y la transformación social de sus comunidades.",
+      "referencias_ods_esg": null,
+      "imagen_url": null,
+      "estado": "activo",
+      "eliminado_en": null
+    },
+    {
+      "nombre": "Una vuelta +",
+      "objetivo_general": "Promover la economía circular mediante la transformación de materiales corporativos en desuso en productos con impacto ambiental y social medible.",
+      "objetivos_especificos": "Fortalecer organizaciones comunitarias y sus proyectos productivos.\nReducir el impacto ambiental.\nGenerar beneficios medibles para las empresas participantes.",
+      "descripcion": "Programa que vincula a empresas y organizaciones comunitarias para valorizar residuos y desarrollar productos corporativos sostenibles.",
+      "resultados_esperados": "Materiales recuperados y transformados, productos elaborados, organizaciones beneficiadas, personas impactadas e ingresos genuinos.",
+      "referencias_ods_esg": "ODS 8: Trabajo decente y crecimiento económico.\nODS 10: Reducción de las desigualdades.\nODS 12: Producción y consumo responsables.\nODS 13: Acción por el clima.\nODS 17: Alianzas para lograr los objetivos.\nESG: economía circular, gestión responsable de residuos, compras sostenibles e impacto social en comunidades vulnerables.",
+      "imagen_url": null,
+      "estado": "activo",
+      "eliminado_en": null
+    },
+    {
+      "nombre": "Voluntariado Corporativo «Una hora para salvar al mundo»",
+      "objetivo_general": "Articular acciones de voluntariado con el ámbito corporativo.",
+      "objetivos_especificos": "Involucrar a colaboradores de empresas.\nPromover la inclusión social.",
+      "descripcion": "Programa de voluntariado corporativo que conecta a equipos de empresas con organizaciones comunitarias.",
+      "resultados_esperados": "Colaboradores movilizados en actividades conjuntas que fortalecen la solidaridad, la cohesión social y el apoyo comunitario.",
+      "referencias_ods_esg": null,
+      "imagen_url": null,
+      "estado": "activo",
+      "eliminado_en": null
+    }
+  ],
+  "lineas_accion": [
+    {
+      "programa": "Donación de Recursos a Organizaciones Comunitarias",
+      "nombre": "Campañas recurrentes",
+      "resultado_esperado": "Donaciones organizadas en fechas de especial necesidad, como regreso a clases o festividades.",
+      "orden": 1,
+      "eliminado_en": null
+    },
+    {
+      "programa": "Donación de Recursos a Organizaciones Comunitarias",
+      "nombre": "Asistencia permanente",
+      "resultado_esperado": "Alimentos y otros recursos entregados de acuerdo con las necesidades de las organizaciones.",
+      "orden": 2,
+      "eliminado_en": null
+    },
+    {
+      "programa": "Espacios con Valor",
+      "nombre": "Fortalecimiento de la infraestructura",
+      "resultado_esperado": "Servicios prestados en condiciones adecuadas y sostenibles.",
+      "orden": 1,
+      "eliminado_en": null
+    },
+    {
+      "programa": "Espacios con Valor",
+      "nombre": "Condiciones dignas para las familias",
+      "resultado_esperado": "Entorno de atención mejorado y servicio comunitario de calidad.",
+      "orden": 2,
+      "eliminado_en": null
+    },
+    {
+      "programa": "Programa de Formalización",
+      "nombre": "Definición de valores institucionales",
+      "resultado_esperado": "Principios establecidos para guiar la actuación de la organización.",
+      "orden": 1,
+      "eliminado_en": null
+    },
+    {
+      "programa": "Programa de Formalización",
+      "nombre": "Conformación de equipos directivos",
+      "resultado_esperado": "Estructuras de liderazgo efectivas conformadas.",
+      "orden": 2,
+      "eliminado_en": null
+    },
+    {
+      "programa": "Programa de Formalización",
+      "nombre": "Capacitación para la mejora continua",
+      "resultado_esperado": "Organización con formación para adaptarse y crecer.",
+      "orden": 3,
+      "eliminado_en": null
+    },
+    {
+      "programa": "Programa de Formalización",
+      "nombre": "Gestión de trámites administrativos",
+      "resultado_esperado": "Personalidad jurídica y trámites necesarios para operar legalmente gestionados.",
+      "orden": 4,
+      "eliminado_en": null
+    },
+    {
+      "programa": "Programa de Formalización",
+      "nombre": "Comunicación y redes sociales",
+      "resultado_esperado": "Comunicación digital activa y mayor alcance del trabajo de la organización.",
+      "orden": 5,
+      "eliminado_en": null
+    },
+    {
+      "programa": "Referentes al Frente",
+      "nombre": "Talleres y aprendizaje colectivo",
+      "resultado_esperado": "Experiencias y buenas prácticas compartidas entre dirigentes.",
+      "orden": 1,
+      "eliminado_en": null
+    },
+    {
+      "programa": "Referentes al Frente",
+      "nombre": "Acompañamiento individual en salud",
+      "resultado_esperado": "Líderes con apoyo emocional y psicológico en el área de la salud.",
+      "orden": 2,
+      "eliminado_en": null
+    },
+    {
+      "programa": "Una vuelta +",
+      "nombre": "Fortalecimiento de proyectos productivos",
+      "resultado_esperado": "Producción ampliada e ingresos incrementados en las organizaciones participantes.",
+      "orden": 1,
+      "eliminado_en": null
+    },
+    {
+      "programa": "Una vuelta +",
+      "nombre": "Valorización de residuos",
+      "resultado_esperado": "Materiales corporativos en desuso transformados en productos útiles y trazables.",
+      "orden": 2,
+      "eliminado_en": null
+    },
+    {
+      "programa": "Una vuelta +",
+      "nombre": "Diferenciación corporativa",
+      "resultado_esperado": "Productos personalizados y alineados con la estrategia de sostenibilidad de la empresa.",
+      "orden": 3,
+      "eliminado_en": null
+    },
+    {
+      "programa": "Una vuelta +",
+      "nombre": "Medición de impacto",
+      "resultado_esperado": "Indicadores de material recuperado, productos elaborados, organizaciones y personas beneficiadas registrados.",
+      "orden": 4,
+      "eliminado_en": null
+    },
+    {
+      "programa": "Voluntariado Corporativo «Una hora para salvar al mundo»",
+      "nombre": "Involucramiento de colaboradores",
+      "resultado_esperado": "Sentido de comunidad y solidaridad fortalecido mediante actividades conjuntas.",
+      "orden": 1,
+      "eliminado_en": null
+    },
+    {
+      "programa": "Voluntariado Corporativo «Una hora para salvar al mundo»",
+      "nombre": "Promoción de la inclusión social",
+      "resultado_esperado": "Acciones corporativas ejecutadas en favor de la cohesión social y las organizaciones comunitarias.",
+      "orden": 2,
+      "eliminado_en": null
+    }
+  ],
+  "indicadores": [
+    {
+      "id": "acciones_ejecutadas",
+      "nombre": "Acciones ejecutadas",
+      "unidad": "acciones"
+    },
+    {
+      "id": "numero_beneficiarios",
+      "nombre": "Número de beneficiarios",
+      "unidad": "personas"
+    },
+    {
+      "id": "numero_capacitaciones",
+      "nombre": "Número de capacitaciones",
+      "unidad": "capacitaciones"
+    },
+    {
+      "id": "numero_participantes",
+      "nombre": "Número de participantes",
+      "unidad": "personas"
+    },
+    {
+      "id": "numero_raciones",
+      "nombre": "Número de raciones",
+      "unidad": "raciones"
+    }
+  ],
+  "buckets_referencia": [
+    {
+      "id": "evidencias",
+      "name": "evidencias",
+      "public": false,
+      "file_size_limit": null,
+      "allowed_mime_types": null
+    },
+    {
+      "id": "legal",
+      "name": "legal",
+      "public": false,
+      "file_size_limit": 10485760,
+      "allowed_mime_types": [
+        "application/pdf"
+      ]
+    },
+    {
+      "id": "programas",
+      "name": "programas",
+      "public": true,
+      "file_size_limit": 614400,
+      "allowed_mime_types": [
+        "image/webp"
+      ]
+    }
+  ]
+}

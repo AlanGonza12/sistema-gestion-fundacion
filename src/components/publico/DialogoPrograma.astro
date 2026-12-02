@@ -1,0 +1,47 @@
+---
+import IconoPublico from './IconoPublico.astro';
+import type { ProgramaPublico } from './programas-publicos';
+interface Props { programa: ProgramaPublico; detalle: string }
+const { programa, detalle } = Astro.props;
+---
+<button class="programa-abrir" type="button" data-abrir-programa={programa.id} aria-haspopup="dialog" aria-controls={`detalle-${programa.id}`} hidden>Conocer programa <IconoPublico nombre="derecha" /></button>
+<dialog id={`detalle-${programa.id}`} class="programa-dialogo" aria-labelledby={`dialogo-titulo-${programa.id}`} aria-describedby={`dialogo-resumen-${programa.id}`}>
+  <div class="programa-dialogo-cabecera"><span class="programa-simbolo"><IconoPublico nombre={programa.icono} /></span><button type="button" data-cerrar-programa aria-label="Cerrar detalle" autofocus><IconoPublico nombre="cerrar" /></button></div>
+  <div class="programa-dialogo-cuerpo"><h2 id={`dialogo-titulo-${programa.id}`}>{programa.nombre}</h2><p id={`dialogo-resumen-${programa.id}`} class="programa-dialogo-resumen">{programa.descripcion}</p><h3>En qué consiste</h3><p>{detalle}</p><h3>Qué propone</h3><ul>{programa.puntos.map((punto) => <li>{punto}</li>)}</ul></div>
+  <div class="programa-dialogo-pie"><button type="button" class="boton boton-verde" data-cerrar-programa>Volver a los programas</button></div>
+</dialog>
+<noscript><details class="programa-sin-js"><summary>Conocer programa</summary><p>{detalle}</p><ul>{programa.puntos.map((punto) => <li>{punto}</li>)}</ul></details></noscript>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-abrir-programa]').forEach((boton) => {
+    const dialogo = document.getElementById(`detalle-${boton.dataset.abrirPrograma}`) as HTMLDialogElement | null;
+    if (!dialogo || typeof dialogo.showModal !== 'function') return;
+    boton.hidden = false;
+    let cerrando = false;
+    const cerrar = async () => {
+      if (cerrando || !dialogo.open) return;
+      cerrando = true;
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        await dialogo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: 'ease' }).finished.catch(() => {});
+      }
+      dialogo.close(); cerrando = false;
+    };
+    boton.addEventListener('click', () => {
+      dialogo.showModal();
+      dialogo.querySelector<HTMLButtonElement>('[data-cerrar-programa]')?.focus({ preventScroll: true });
+    });
+    dialogo.addEventListener('keydown', (evento) => {
+      if (evento.key !== 'Tab') return;
+      const controles = [...dialogo.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+      const primero = controles[0], ultimo = controles.at(-1);
+      if (evento.shiftKey && document.activeElement === primero) { evento.preventDefault(); ultimo?.focus(); }
+      else if (!evento.shiftKey && document.activeElement === ultimo) { evento.preventDefault(); primero?.focus(); }
+    });
+    dialogo.querySelectorAll('[data-cerrar-programa]').forEach((control) => control.addEventListener('click', cerrar));
+    dialogo.addEventListener('cancel', (evento) => { evento.preventDefault(); void cerrar(); });
+    dialogo.addEventListener('close', () => boton.focus({ preventScroll: true }));
+    dialogo.addEventListener('click', (evento) => {
+      const caja = dialogo.getBoundingClientRect();
+      if (evento.target === dialogo && (evento.clientX < caja.left || evento.clientX > caja.right || evento.clientY < caja.top || evento.clientY > caja.bottom)) void cerrar();
+    });
+  });
+</script>

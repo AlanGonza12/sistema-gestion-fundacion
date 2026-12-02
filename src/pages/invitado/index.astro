@@ -1,0 +1,73 @@
+---
+import InvitadoLayout from '@/layouts/InvitadoLayout.astro';
+import {cabecerasInvitados,presentarErrorInvitados} from '@/modules/invitados/http';
+import {crearClienteInvitados} from '@/modules/invitados/persistencia';
+import {consultarSesionInvitado} from '@/modules/invitados/sesion';
+import {consultarRegistrosInvitado,consultarResumenInvitado,listarPaisesInvitado} from '@/modules/invitados/queries';
+import {COOKIE_INVITADO} from '@/modules/invitados/secretos';
+export const prerender=false;
+cabecerasInvitados(Astro.response.headers);
+const cliente=crearClienteInvitados();
+const secreto=Astro.cookies.get(COOKIE_INVITADO)?.value;
+let sesion;
+try {sesion=await consultarSesionInvitado(cliente,secreto);} catch(fallo) {
+  const r=presentarErrorInvitados(fallo);
+  if(r.status!==401&&r.status!==403)return new Response(r.mensaje,{status:r.status,headers:{'Cache-Control':'no-store'}});
+  Astro.cookies.delete(COOKIE_INVITADO,{path:'/invitado'});return Astro.redirect('/invitado/entrar?invalido=1',303);
+}
+const params=Astro.url.searchParams;
+const organizacionId=params.get('organizacionId')||undefined;
+const vista=organizacionId?'planes':params.get('vista')==='organizaciones'?'organizaciones':'resumen';
+let paises:Awaited<ReturnType<typeof listarPaisesInvitado>>=[];
+let paisId='';let error='';
+let resumen:Awaited<ReturnType<typeof consultarResumenInvitado>>|null=null;
+let listado:Awaited<ReturnType<typeof consultarRegistrosInvitado>>|null=null;
+const pagina=Number(params.get('pagina')??1);
+try {
+  paises=await listarPaisesInvitado(cliente);paisId=params.get('paisId')??paises[0]?.id??'';
+  if(paisId){
+    listado=await consultarRegistrosInvitado(cliente,secreto!,{paisId,organizacionId,pagina,categoria:params.get('categoria')??(organizacionId?'planes':'organizaciones')});
+    resumen=await consultarResumenInvitado(cliente,secreto!,paisId);
+  }
+}catch(fallo){
+  const r=presentarErrorInvitados(fallo);error=r.mensaje;Astro.response.status=r.status;
+  if(r.status===401||r.status===403){Astro.cookies.delete(COOKIE_INVITADO,{path:'/invitado'});return Astro.redirect('/invitado/entrar?invalido=1',303);}
+}
+const paisNombre=paises.find(p=>p.id===paisId)?.nombre??'País no disponible';
+const inicio=`/invitado?paisId=${paisId}`;
+const directorio=`${inicio}&vista=organizaciones`;
+const enlacePagina=(p:number)=>{const q=new URLSearchParams(params);q.set('paisId',paisId);q.set('pagina',String(p));return `/invitado?${q}`;};
+const estados:Record<string,string>={sin_acciones:'Sin avance registrado',no_iniciado:'No iniciado',en_desarrollo:'En desarrollo',cumplido:'Completado'};
+---
+<InvitadoLayout title="Consulta de Invitado" nombre={sesion.nombre} vencimiento={sesion.vencimiento} paises={paises} paisId={paisId} vista={vista}>
+  <header class="flex flex-wrap items-start justify-between gap-4">
+    <div><h1 class="text-xl font-bold text-marca-primario sm:text-2xl">{vista==='resumen'?`¡Hola, ${sesion.nombre}!`:vista==='planes'?'Avance de los planes':'Organizaciones acompañadas'}</h1><p class="mt-1 text-sm text-texto-secundario">{vista==='resumen'?'Conoce el trabajo y los avances de Fundación Gestionar Esperanzas.':'Información general del acompañamiento en el país seleccionado.'}</p></div>
+    <div class="flex gap-2 text-xs"><span class="rounded-full border border-[#e9e6f0] bg-white px-4 py-2 font-bold text-marca-primario">{paisNombre}</span><span class="rounded-full bg-[#eaf7f0] px-4 py-2 font-bold text-[#12734f]">Solo lectura</span></div>
+  </header>
+  <nav aria-label="Ruta de consulta" class="flex flex-wrap gap-2 text-sm text-texto-secundario"><a class="underline underline-offset-4" href={inicio}>Inicio</a>{vista!=='resumen'&&<><span aria-hidden="true">/</span><a href={directorio} class="underline underline-offset-4">Organizaciones</a></>}{vista==='planes'&&<><span aria-hidden="true">/</span><span>Planes de la organización</span></>}</nav>
+  {error&&<p role="alert" class="rounded-xl bg-urgencia-rojo-fondo p-4 text-urgencia-rojo">{error}</p>}
+  {!error&&resumen&&vista==='resumen'&&<section aria-label="Resumen del territorio"><h2 class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-texto-secundario">Resumen del territorio</h2><div class="grid gap-4 sm:grid-cols-3">{[{titulo:'Organizaciones acompañadas',valor:resumen.organizaciones},{titulo:'Planes registrados',valor:resumen.planes},{titulo:'Beneficiarios declarados',valor:resumen.beneficiarios}].map(c=><article class="panel-consulta"><span class="text-sm text-texto-secundario">{c.titulo}</span><p class="mt-3 text-3xl font-bold text-marca-primario">{c.valor.toLocaleString('es-CL')}</p><p class="mt-2 text-xs text-texto-secundario">{paisNombre}</p></article>)}</div><p class="mt-3 text-xs text-texto-secundario">Organizaciones activas y sus planes no eliminados. Los beneficiarios suman lo declarado por las organizaciones; no representan personas únicas.</p></section>}
+  {!error&&listado?.categoria==='organizaciones'&&<section aria-label="Organizaciones" class="panel-consulta">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-bold text-marca-secundario">{vista==='resumen'?'Explora las organizaciones':'Directorio de organizaciones'}</h2><p class="mt-1 text-sm text-texto-secundario">Conoce su labor y consulta el avance de sus planes.</p></div><label class="text-xs font-bold text-marca-secundario">Buscar en esta página<input id="buscar-consulta" type="search" disabled class="mt-1 block min-h-12 rounded-xl border border-borde px-3 text-sm font-normal" placeholder="Nombre de la organización" /></label></div>
+    <div class="grid gap-4 lg:grid-cols-2" id="directorio-consulta">{(vista==='resumen'?listado.datos.slice(0,4):listado.datos).map(org=><article data-nombre={org.nombre} class="rounded-2xl border border-[#e9e6f0] p-5 transition-shadow hover:shadow-md"><div class="flex gap-3"><span aria-hidden="true" class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-marca-primario-suave font-bold text-marca-primario">{org.nombre.slice(0,2).toUpperCase()}</span><div><h3 class="font-bold text-marca-secundario">{org.nombre}</h3><p class="mt-1 text-xs text-texto-secundario">{org.pais.nombre} · {org.region} · {org.comuna}</p></div></div><p class="mt-4 whitespace-pre-wrap text-sm leading-6 text-texto-secundario">{org.descripcion}</p><dl class="mt-4 space-y-1 text-sm"><div><dt class="inline font-bold">Público objetivo: </dt><dd class="inline">{org.publicoObjetivo}</dd></div><div><dt class="inline font-bold">Beneficiarios declarados: </dt><dd class="inline">{org.beneficiariosAtendidos}</dd></div></dl><a href={`${directorio}&categoria=planes&organizacionId=${org.id}`} class="mt-5 flex min-h-12 items-center justify-center rounded-xl bg-marca-primario-suave text-sm font-bold text-marca-primario hover:bg-[#e9e6f0]">Ver avance de planes <span aria-hidden="true" class="ml-2">→</span></a></article>)}</div>
+    {listado.datos.length===0&&<p class="rounded-xl bg-marca-primario-suave p-6 text-sm">Todavía no hay organizaciones disponibles en este país.</p>}
+    {vista==='resumen'&&<a href={directorio} class="mt-5 flex min-h-12 items-center justify-center rounded-xl border border-[#e9e6f0] text-sm font-bold text-[#12734f] hover:bg-[#eaf7f0]">Ver todas las organizaciones →</a>}
+    <p id="busqueda-vacia" role="status" hidden class="mt-4 rounded-xl bg-marca-primario-suave p-5 text-sm">No hay coincidencias en esta página. Prueba otro nombre o borra la búsqueda.</p>
+  </section>}
+  {!error&&listado?.categoria==='planes'&&<section aria-label="Planes" class="panel-consulta"><h2 class="text-lg font-bold text-marca-secundario">Planes de la organización</h2><p class="mt-2 text-sm text-texto-secundario">Consulta sus objetivos y progreso general. El detalle operativo es de uso interno.</p><div class="mt-5 grid gap-4 lg:grid-cols-2">{listado.datos.map(plan=><article class="rounded-2xl border border-[#e9e6f0] p-5"><span class="rounded-full bg-marca-primario-suave px-3 py-1 text-xs font-bold text-marca-primario">{estados[plan.estado]??'Estado no disponible'}</span><h3 class="mt-4 text-lg font-bold text-marca-secundario">{plan.nombre}</h3><p class="mt-2 whitespace-pre-wrap text-sm leading-6 text-texto-secundario">{plan.objetivoGeneral}</p><div class="mt-5 flex justify-between text-sm"><label for={`avance-${plan.id}`} class="font-bold">Avance del plan</label><strong class="text-marca-primario">{plan.porcentajeAvance}%</strong></div><progress id={`avance-${plan.id}`} value={plan.porcentajeAvance} max="100" class="mt-2 h-3 w-full">{plan.porcentajeAvance}%</progress></article>)}</div>{listado.datos.length===0&&<p class="mt-5 rounded-xl bg-marca-primario-suave p-6 text-sm">Esta organización todavía no tiene planes disponibles para consulta.</p>}<a class="mt-5 inline-flex min-h-12 items-center font-bold text-marca-primario underline underline-offset-4" href={directorio}>← Volver a organizaciones</a></section>}
+  {!error&&listado&&vista!=='resumen'&&<nav aria-label="Paginación de consulta" class="flex items-center justify-between gap-3 text-sm"><span class="text-texto-secundario">Página {pagina} · Hasta 20 registros por página</span><div class="flex gap-2">{pagina>1&&<a class="rounded-xl border border-[#e9e6f0] bg-white px-4 py-3 font-bold text-marca-primario" href={enlacePagina(pagina-1)}>Anterior</a>}{listado.hayMas&&<a class="rounded-xl border border-[#e9e6f0] bg-white px-4 py-3 font-bold text-marca-primario" href={enlacePagina(pagina+1)}>Siguiente</a>}</div></nav>}
+</InvitadoLayout>
+<style>
+.panel-consulta{border:1px solid #e9e6f0;border-radius:1rem;background:white;padding:1.25rem;box-shadow:0 3px 18px rgb(47 39 83 / 3%);}
+progress{appearance:none;border:none;border-radius:1rem;overflow:hidden;background:#f3f2f8;}
+progress::-webkit-progress-bar{background:#f3f2f8;}progress::-webkit-progress-value{background:#199d6b;border-radius:1rem;}progress::-moz-progress-bar{background:#199d6b;border-radius:1rem;}
+</style>
+<script>
+const campo=document.querySelector<HTMLInputElement>('#buscar-consulta');
+if(campo)campo.disabled=false;
+campo?.addEventListener('input',()=>{
+ const normalizar=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let visibles=0;
+ document.querySelectorAll<HTMLElement>('#directorio-consulta article').forEach(a=>{a.hidden=!normalizar(a.dataset.nombre??'').includes(normalizar(campo.value.trim()));if(!a.hidden)visibles++;});
+ const vacio=document.querySelector<HTMLElement>('#busqueda-vacia');if(vacio)vacio.hidden=visibles>0||!campo.value.trim();
+});
+</script>

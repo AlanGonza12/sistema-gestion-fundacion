@@ -1,0 +1,63 @@
+{
+  "proyectoDestino": "ncairbgkkyjtsuiknors",
+  "estadoInicial": "0049",
+  "estadoFinal": "0058",
+  "sha256Lote": "eb169e206fbd6bd89e7812889c8ea998c06673e019468182bff314e5eb12b02d",
+  "fuentes": [
+    {
+      "archivo": "0050_auditoria_exportacion_reporte.sql",
+      "sha256Original": "5cf1ee27f1476f830cd3eb32b25c1b2a3aa4d221cb6f8008db155db474d3b948",
+      "sha256Efectivo": "5cf1ee27f1476f830cd3eb32b25c1b2a3aa4d221cb6f8008db155db474d3b948",
+      "excepcion": null
+    },
+    {
+      "archivo": "0051_cotizaciones_publicas.sql",
+      "sha256Original": "91b70308d01cd1c1555fd9c4f5e3b654502f389e5145356878dc61bcb0709fa6",
+      "sha256Efectivo": "91b70308d01cd1c1555fd9c4f5e3b654502f389e5145356878dc61bcb0709fa6",
+      "excepcion": null
+    },
+    {
+      "archivo": "0052_catalogo_cotizacion.sql",
+      "sha256Original": "df31680851950a33b34ae1ae4555d864fe98f5b3de5feb9fb4f0d73f1215120b",
+      "sha256Efectivo": "cfb8960488f9418add2fb9ae8fd47c1df4b0a4bce683e7d3ad02b8439be9e022",
+      "excepcion": "Se aplica el esquema/RPC de 0052, excluyendo exclusivamente la carga demo final."
+    },
+    {
+      "archivo": "0053_catalogo_demo_existente.sql",
+      "sha256Original": "4ad90255916e9f73f2ce95993d4ce39e0309f29061a0941ea890eb0b645a5b68",
+      "sha256Efectivo": "2f788cc5628c4d626176d30ccecd35f42714c44d9f81eb0e7bfbe52d6e32d14d",
+      "excepcion": "Versión reconciliada como excepción operativa, sin ejecutar la carga demo."
+    },
+    {
+      "archivo": "0054_catalogo_institucional_publico.sql",
+      "sha256Original": "1d5eb29168da3bea454e19e6cb212aea2f769b513a95c7067bdf7b0a1eb7831c",
+      "sha256Efectivo": "1d5eb29168da3bea454e19e6cb212aea2f769b513a95c7067bdf7b0a1eb7831c",
+      "excepcion": null
+    },
+    {
+      "archivo": "0055_validacion_exportacion_reporte.sql",
+      "sha256Original": "b20ef55aecc9ca8c33495cae1bcd23207361adffd0ab95ba73224ac9b9d15c31",
+      "sha256Efectivo": "b20ef55aecc9ca8c33495cae1bcd23207361adffd0ab95ba73224ac9b9d15c31",
+      "excepcion": null
+    },
+    {
+      "archivo": "0056_seguridad_cotizaciones.sql",
+      "sha256Original": "ad391ac2d3a1821b3e822c15103f012974874a3f81957de99a010e5cd3535b52",
+      "sha256Efectivo": "ad391ac2d3a1821b3e822c15103f012974874a3f81957de99a010e5cd3535b52",
+      "excepcion": null
+    },
+    {
+      "archivo": "0057_catalogo_indicadores_exportacion.sql",
+      "sha256Original": "9b35185e3026998740f160eff2c460aff25556b679dcfea5633e9672babf6049",
+      "sha256Efectivo": "9b35185e3026998740f160eff2c460aff25556b679dcfea5633e9672babf6049",
+      "excepcion": null
+    },
+    {
+      "archivo": "0058_claves_rf85_exportacion.sql",
+      "sha256Original": "342c004f947438ea532b3bffa1e5ebeefb6cff21b05575be0c4c708b6a34e62e",
+      "sha256Efectivo": "342c004f947438ea532b3bffa1e5ebeefb6cff21b05575be0c4c708b6a34e62e",
+      "excepcion": null
+    }
+  ],
+  "advertencia": "0052/0053 tienen una excepción de datos documentada; no se afirma ejecución literal de sus fixtures. Requiere respaldo, aprobación operativa y ensayo previo."
+}

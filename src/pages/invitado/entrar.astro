@@ -1,0 +1,41 @@
+---
+import AuthLayout from '@/layouts/AuthLayout.astro';
+import { cabecerasInvitados, consumirEnlaceInvitadoHttp, presentarErrorInvitados } from '@/modules/invitados/http';
+export const prerender = false;
+cabecerasInvitados(Astro.response.headers);
+let error = '';
+if (Astro.request.method === 'POST') {
+  try {
+    await consumirEnlaceInvitadoHttp(Astro, Object.fromEntries(await Astro.request.formData()));
+    return Astro.redirect('/invitado', 303);
+  } catch (fallo) {
+    const resultado = presentarErrorInvitados(fallo); error = resultado.mensaje; Astro.response.status = resultado.status;
+  }
+}
+---
+<AuthLayout title="Activar acceso de consulta">
+  <section class="acceso-tarjeta">
+    <h1 class="text-2xl font-bold">Acceso de Invitado</h1>
+    <p class="mt-3 text-sm text-slate-600">Te damos la bienvenida. Podrás conocer las organizaciones y el avance de sus planes, sin modificar información. Al entrar comienzan tus 24 horas de consulta. El enlace se utiliza una sola vez.</p>
+    <form method="POST" id="activar-invitado" class="mt-5">
+      <input type="hidden" name="token" id="token-invitado" />
+      <button type="submit" id="boton-invitado" disabled class="touch-target w-full rounded-lg bg-marca-primario px-4 py-2 font-semibold text-white disabled:opacity-50">Iniciar consulta</button>
+    </form>
+    <p id="error-enlace" class="mt-3 text-sm text-urgencia-rojo" role="alert">{error}</p>
+    <noscript><p class="mt-3">Activa JavaScript para abrir el enlace recibido por correo.</p></noscript>
+    <a class="mt-5 inline-block text-sm underline" href="/solicitar-acceso">Solicitar un nuevo acceso</a>
+  </section>
+</AuthLayout>
+<script>
+  // GET no consume el enlace: evita que una previsualización de correo lo inutilice.
+  const token = new URLSearchParams(location.hash.slice(1)).get('token');
+  history.replaceState(null, '', location.pathname);
+  const entrada = document.querySelector<HTMLInputElement>('#token-invitado');
+  const boton = document.querySelector<HTMLButtonElement>('#boton-invitado');
+  if (token && /^[a-f0-9]{64}$/.test(token) && entrada && boton) {
+    entrada.value = token; boton.disabled = false;
+  } else {
+    const aviso = document.querySelector('#error-enlace');
+    if (aviso && !aviso.textContent) aviso.textContent = 'Abre el enlace completo que recibiste por correo.';
+  }
+</script>

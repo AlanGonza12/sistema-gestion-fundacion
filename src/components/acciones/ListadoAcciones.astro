@@ -1,0 +1,112 @@
+---
+import Etiqueta from '@/components/ui/Etiqueta';
+import AtajosAccion from './AtajosAccion.astro';
+import { estados, seguimiento, fechaTexto, periodo } from './presentacion';
+import type { AccionResumen } from '@/modules/acciones/queries';
+
+interface Props {
+  acciones: AccionResumen[];
+  puedeEditar?: boolean;
+  mostrarAtajos?: boolean;
+}
+const { acciones, puedeEditar = false, mostrarAtajos = false } = Astro.props;
+
+const filas = acciones.map(accion => {
+  const detalle = `/app/planes/${accion.plan_id}/acciones/${accion.id}`;
+  return {
+    accion,
+    estado: estados[accion.estado],
+    plazo: seguimiento(accion),
+    periodo: periodo(accion.fecha_inicio, accion.fecha_termino),
+    enlaces: [
+      { texto: 'Ver detalle', href: detalle },
+      { texto: 'Nueva Acta', href: `/app/actas?plan=${accion.plan_id}&accion=${accion.id}` },
+      { texto: 'Editar', href: detalle + '/editar' },
+    ],
+  };
+});
+---
+
+{filas.length === 0 ? (
+  <div class="rounded-md border border-dashed border-borde bg-fondo px-5 py-8 text-center">
+    <p class="font-medium text-texto">Este Plan todavía no tiene acciones.</p>
+    <p class="mt-1 text-sm text-texto-secundario">Las Acciones permiten registrar y dar seguimiento a las actividades del Plan.</p>
+  </div>
+) : (
+  <>
+    <div class:list={['acciones-tabla hidden overflow-x-auto rounded-lg bg-superficie md:block', { 'acciones-tabla-muestra': mostrarAtajos }]} role="region" aria-label="Tabla de acciones" tabindex="0">
+      <table class="w-full text-left text-sm">
+        <caption class="sr-only">Listado de acciones</caption>
+        <thead class="tabla-cabecera-morada">
+          <tr>
+            <th scope="col">Acción</th>
+            <th scope="col">Responsable</th>
+            <th scope="col">Línea de acción</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Seguimiento</th>
+            <th scope="col">Período</th>
+            {(puedeEditar || mostrarAtajos) && <th scope="col">{mostrarAtajos ? 'Atajos' : 'Acciones'}</th>}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-borde-suave">
+          {filas.map(({ accion, estado, plazo, periodo, enlaces }) => (
+            <tr class="align-middle transition-colors hover:bg-marca-primario-suave">
+              <th scope="row" class="font-bold text-marca-secundario">{accion.nombre}</th>
+              <td class="text-texto-secundario">{accion.responsable.nombre}</td>
+              <td class="text-texto-secundario">{accion.linea?.nombre ?? 'Sin línea'}</td>
+              <td><Etiqueta {...estado} className="whitespace-nowrap normal-case tracking-normal" /></td>
+              <td>{plazo ? <Etiqueta texto={plazo.texto} variante={plazo.variante} className="whitespace-nowrap normal-case tracking-normal" /> : <span aria-label="Sin seguimiento">—</span>}</td>
+              <td class="text-texto-secundario tabular-nums">{periodo}</td>
+              {mostrarAtajos ? <td><AtajosAccion planId={accion.plan_id} accionId={accion.id} nombre={accion.nombre} puedeEditar={puedeEditar} /></td> : puedeEditar && <td>
+                <div class="flex flex-wrap gap-x-3">
+                  {enlaces.map(enlace => <a href={enlace.href} class="touch-target inline-flex items-center whitespace-nowrap font-bold text-marca-primario hover:underline">{enlace.texto}</a>)}
+                </div>
+              </td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="divide-y divide-borde-suave rounded-lg bg-superficie md:hidden" aria-label="Listado de acciones">
+      {filas.map(({ accion, estado, plazo, periodo, enlaces }) => (
+        <li class="space-y-2 px-4 py-3">
+          <p class="font-bold text-marca-secundario [overflow-wrap:anywhere]">{accion.nombre}</p>
+          <div class="flex flex-wrap gap-2">
+            <Etiqueta {...estado} className="whitespace-nowrap normal-case tracking-normal" />
+            {plazo && <Etiqueta texto={plazo.corto ?? plazo.texto} variante={plazo.variante} className="whitespace-nowrap normal-case tracking-normal" />}
+          </div>
+          <p class="text-sm text-texto-secundario">
+            {accion.responsable.nombre}
+            {plazo && accion.fecha_termino && <span> · {accion.vencida ? 'Venció' : 'Vence'} {fechaTexto(accion.fecha_termino)}</span>}
+          </p>
+          <details>
+            <summary class="touch-target cursor-pointer py-3 text-sm font-bold text-marca-primario">Más datos</summary>
+            <dl class="space-y-2 text-sm">
+              <div><dt class="font-bold">Línea de acción</dt><dd>{accion.linea?.nombre ?? 'Sin línea'}</dd></div>
+              <div><dt class="font-bold">Período</dt><dd>{periodo}</dd></div>
+            </dl>
+          </details>
+          {mostrarAtajos ? <AtajosAccion planId={accion.plan_id} accionId={accion.id} nombre={accion.nombre} puedeEditar={puedeEditar} movil /> : puedeEditar && <div class="flex flex-wrap gap-x-3">
+            {enlaces.map(enlace => <a href={enlace.href} class="touch-target inline-flex items-center font-bold text-marca-primario hover:underline">{enlace.texto}</a>)}
+          </div>}
+        </li>
+      ))}
+    </ul>
+  </>
+)}
+
+<style>
+  .acciones-tabla thead th { white-space: nowrap; }
+  .acciones-tabla :is(th, td) { padding: .75rem 1rem; }
+  .acciones-tabla tbody th { min-width: 12rem; }
+  .acciones-tabla :focus-visible { outline-offset: -2px; }
+  .acciones-tabla-muestra { width: 100%; max-width: 100%; }
+  .acciones-tabla.acciones-tabla-muestra tbody th { white-space: normal; min-width: 11rem; max-width: 18rem; }
+  .acciones-tabla-muestra :is(thead th:last-child, tbody td:last-child) { position: sticky; right: 0; }
+  .acciones-tabla-muestra thead th:last-child { background: var(--color-paleta-morado-300); }
+  .acciones-tabla-muestra tbody td:last-child { background: var(--color-superficie); box-shadow: -4px 0 12px rgb(47 39 83 / 4%); }
+  @media (prefers-reduced-motion: reduce) {
+    .acciones-tabla tr { transition: none; }
+  }
+</style>

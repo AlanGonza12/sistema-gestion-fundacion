@@ -1,0 +1,72 @@
+---
+// HU01: inicio de sesion de profesionales de la Fundacion.
+import AuthLayout from '@/layouts/AuthLayout.astro';
+import { actions } from 'astro:actions';
+
+if (Astro.locals.user && Astro.locals.rol) return Astro.redirect('/app');
+
+const resultado = Astro.getActionResult(actions.auth.login);
+if (resultado?.data) {
+  return Astro.redirect(resultado.data.redirectTo);
+}
+
+const redirectTo = Astro.url.searchParams.get('redirect') ?? '/app';
+const error = resultado?.error?.message;
+---
+
+<AuthLayout title="Iniciar sesión">
+  <section class="acceso-tarjeta">
+    <h1 class="mt-2 text-2xl font-bold">Iniciar sesión</h1>
+    <p class="mt-2 text-sm text-slate-600">
+      Acceso exclusivo para el equipo autorizado de la Fundación.
+    </p>
+
+    <form method="POST" action={actions.auth.login} class="mt-6 space-y-4">
+      <input type="hidden" name="redirectTo" value={redirectTo} />
+
+      <label class="block">
+        <span class="text-sm font-medium text-slate-700">Correo electrónico</span>
+        <input
+          class="touch-target mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-base outline-none focus:border-marca-primario"
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+        />
+      </label>
+
+      <label class="block">
+        <span class="text-sm font-medium text-slate-700">Contraseña</span>
+        <input
+          class="touch-target mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-base outline-none focus:border-marca-primario"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+      </label>
+
+      {error && <p role="alert" class="text-sm text-urgencia-rojo">{error}</p>}
+
+      <button
+        class="touch-target w-full rounded-md bg-marca-primario px-4 py-2 font-semibold text-white transition hover:bg-marca-primario-hover"
+        type="submit"
+      >
+        Entrar
+      </button>
+    </form>
+
+    <div class="mt-5 space-y-2 text-sm text-slate-600">
+      <p>
+        <a href="/restablecer-password" class="font-medium underline">
+          Recuperar contraseña
+        </a>
+      </p>
+      <p>
+        ¿Eres externo?{' '}
+        <a href="/solicitar-acceso" class="font-medium underline">Consultar como invitado</a>
+        <span class="mt-1 block text-xs text-texto-secundario">Solicita autorización para conocer las organizaciones y sus avances.</span>
+      </p>
+    </div>
+  </section>
+</AuthLayout>

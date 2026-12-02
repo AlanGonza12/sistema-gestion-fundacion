@@ -1,0 +1,151 @@
+BEGIN
+ALTER POLICY
+ALTER POLICY
+ALTER POLICY
+                                 set_config                                 
+----------------------------------------------------------------------------
+ {"role" : "authenticated", "sub" : "866e8a5a-87e9-4d54-abfc-e7fd9f584b69"}
+(1 row)
+
+SET
+AUTORIZACION POR FILA
+                                                                                    QUERY PLAN                                                                                     
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=240.50..240.70 rows=78 width=147) (actual time=1005.097..1006.363 rows=723 loops=1)
+   Buffers: shared hit=1401 read=2
+   InitPlan 1
+     ->  Seq Scan on paises  (cost=0.00..1.04 rows=1 width=16) (actual time=1.314..1.318 rows=1 loops=1)
+           Filter: (codigo = 'CL'::text)
+           Rows Removed by Filter: 2
+           Buffers: shared hit=1
+   ->  Sort  (cost=239.47..239.66 rows=78 width=147) (actual time=1005.092..1006.223 rows=723 loops=1)
+         Sort Key: a.fecha_termino, a.nombre, a.id
+         Sort Method: quicksort  Memory: 211kB
+         Buffers: shared hit=1401 read=2
+         ->  Nested Loop Left Join  (cost=37.50..237.02 rows=78 width=147) (actual time=259.894..966.522 rows=723 loops=1)
+               Buffers: shared hit=1392 read=2
+               ->  Nested Loop Left Join  (cost=37.50..235.00 rows=78 width=141) (actual time=259.831..954.430 rows=723 loops=1)
+                     Buffers: shared hit=1391 read=2
+                     ->  Hash Left Join  (cost=37.35..232.43 rows=78 width=126) (actual time=231.199..922.877 rows=723 loops=1)
+                           Hash Cond: (p.organizacion_id = o.id)
+                           Buffers: shared hit=1387 read=2
+                           ->  Nested Loop Left Join  (cost=14.33..209.19 rows=78 width=124) (actual time=140.545..827.337 rows=723 loops=1)
+                                 Buffers: shared hit=1311 read=2
+                                 ->  Bitmap Heap Scan on acciones a  (cost=14.05..119.06 rows=78 width=76) (actual time=136.804..734.157 rows=723 loops=1)
+                                       Recheck Cond: ((pais_id = (InitPlan 1).col1) AND (eliminado_en IS NULL) AND (estado <> ALL ('{cumplida,cancelada}'::estado_accion[])))
+                                       Filter: puede_leer_pais(pais_id)
+                                       Heap Blocks: exact=18
+                                       Buffers: shared hit=827 read=2
+                                       ->  Bitmap Index Scan on acciones_seguimiento_pais_fecha  (cost=0.00..14.03 rows=234 width=0) (actual time=68.276..68.276 rows=728 loops=1)
+                                             Index Cond: (pais_id = (InitPlan 1).col1)
+                                             Buffers: shared hit=7 read=2
+                                 ->  Memoize  (cost=0.28..1.27 rows=1 width=64) (actual time=0.122..0.122 rows=1 loops=723)
+                                       Cache Key: a.plan_id
+                                       Cache Mode: logical
+                                       Hits: 602  Misses: 121  Evictions: 0  Overflows: 0  Memory Usage: 21kB
+                                       Buffers: shared hit=484
+                                       ->  Index Scan using planes_pkey on planes p  (cost=0.27..1.26 rows=1 width=64) (actual time=0.700..0.700 rows=1 loops=121)
+                                             Index Cond: (id = a.plan_id)
+                                             Filter: puede_leer_pais(pais_id)
+                                             Buffers: shared hit=484
+                           ->  Hash  (cost=22.72..22.72 rows=24 width=34) (actual time=90.283..90.287 rows=72 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                                 Buffers: shared hit=76
+                                 ->  Seq Scan on organizaciones o  (cost=0.00..22.72 rows=24 width=34) (actual time=12.663..89.935 rows=72 loops=1)
+                                       Filter: puede_leer_pais(pais_id)
+                                       Buffers: shared hit=76
+                     ->  Memoize  (cost=0.14..0.28 rows=1 width=47) (actual time=0.041..0.041 rows=1 loops=723)
+                           Cache Key: p.programa_id
+                           Cache Mode: logical
+                           Hits: 721  Misses: 2  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                           Buffers: shared hit=4
+                           ->  Index Scan using programas_pkey on programas pr  (cost=0.13..0.27 rows=1 width=47) (actual time=14.298..14.298 rows=1 loops=2)
+                                 Index Cond: (id = p.programa_id)
+                                 Buffers: shared hit=4
+               ->  Materialize  (cost=0.00..1.04 rows=1 width=38) (actual time=0.001..0.001 rows=1 loops=723)
+                     Buffers: shared hit=1
+                     ->  Seq Scan on paises pa  (cost=0.00..1.04 rows=1 width=38) (actual time=0.045..0.045 rows=1 loops=1)
+                           Filter: (id = (InitPlan 1).col1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=526
+ Planning Time: 147.695 ms
+ Execution Time: 1020.036 ms
+(60 rows)
+
+RESET
+ALTER POLICY
+ALTER POLICY
+ALTER POLICY
+SET
+AUTORIZACION POR SENTENCIA
+                                                                                   QUERY PLAN                                                                                    
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=91.29..91.58 rows=117 width=147) (actual time=32.260..32.523 rows=723 loops=1)
+   Buffers: shared hit=46
+   InitPlan 1
+     ->  Seq Scan on paises  (cost=0.00..1.04 rows=1 width=16) (actual time=0.025..0.028 rows=1 loops=1)
+           Filter: (codigo = 'CL'::text)
+           Rows Removed by Filter: 2
+           Buffers: shared hit=1
+   InitPlan 2
+     ->  Result  (cost=0.00..0.26 rows=1 width=1) (actual time=0.788..0.789 rows=1 loops=1)
+           Buffers: shared hit=1
+   InitPlan 3
+     ->  Result  (cost=0.00..0.26 rows=1 width=1) (actual time=0.411..0.412 rows=1 loops=1)
+           Buffers: shared hit=1
+   InitPlan 4
+     ->  Result  (cost=0.00..0.26 rows=1 width=1) (actual time=1.063..1.064 rows=1 loops=1)
+           Buffers: shared hit=1
+   ->  Sort  (cost=89.47..89.76 rows=117 width=147) (actual time=32.256..32.360 rows=723 loops=1)
+         Sort Key: a.fecha_termino, a.nombre, a.id
+         Sort Method: quicksort  Memory: 211kB
+         Buffers: shared hit=46
+         ->  Nested Loop Left Join  (cost=35.27..85.45 rows=117 width=147) (actual time=28.112..30.267 rows=723 loops=1)
+               Buffers: shared hit=46
+               ->  Hash Left Join  (cost=35.27..82.95 rows=117 width=141) (actual time=28.097..29.754 rows=723 loops=1)
+                     Hash Cond: (p.programa_id = pr.id)
+                     Buffers: shared hit=45
+                     ->  Hash Left Join  (cost=34.14..81.29 rows=117 width=126) (actual time=28.063..29.356 rows=723 loops=1)
+                           Hash Cond: (p.organizacion_id = o.id)
+                           Buffers: shared hit=44
+                           ->  Hash Left Join  (cost=28.97..75.79 rows=117 width=124) (actual time=26.856..27.770 rows=723 loops=1)
+                                 Hash Cond: (a.plan_id = p.id)
+                                 Buffers: shared hit=39
+                                 ->  Bitmap Heap Scan on acciones a  (cost=14.06..60.57 rows=117 width=76) (actual time=0.949..1.228 rows=723 loops=1)
+                                       Recheck Cond: ((pais_id = (InitPlan 1).col1) AND (eliminado_en IS NULL) AND (estado <> ALL ('{cumplida,cancelada}'::estado_accion[])))
+                                       Filter: (InitPlan 2).col1
+                                       Heap Blocks: exact=18
+                                       Buffers: shared hit=28
+                                       ->  Bitmap Index Scan on acciones_seguimiento_pais_fecha  (cost=0.00..14.03 rows=234 width=0) (actual time=0.140..0.141 rows=728 loops=1)
+                                             Index Cond: (pais_id = (InitPlan 1).col1)
+                                             Buffers: shared hit=9
+                                 ->  Hash  (cost=13.02..13.02 rows=151 width=64) (actual time=25.874..25.876 rows=302 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 37kB
+                                       Buffers: shared hit=11
+                                       ->  Seq Scan on planes p  (cost=0.00..13.02 rows=151 width=64) (actual time=0.429..25.663 rows=302 loops=1)
+                                             Filter: (InitPlan 3).col1
+                                             Buffers: shared hit=11
+                           ->  Hash  (cost=4.72..4.72 rows=36 width=34) (actual time=1.164..1.165 rows=72 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                                 Buffers: shared hit=5
+                                 ->  Seq Scan on organizaciones o  (cost=0.00..4.72 rows=36 width=34) (actual time=1.093..1.125 rows=72 loops=1)
+                                       Filter: (InitPlan 4).col1
+                                       Buffers: shared hit=5
+                     ->  Hash  (cost=1.06..1.06 rows=6 width=47) (actual time=0.025..0.026 rows=6 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                           Buffers: shared hit=1
+                           ->  Seq Scan on programas pr  (cost=0.00..1.06 rows=6 width=47) (actual time=0.013..0.015 rows=6 loops=1)
+                                 Buffers: shared hit=1
+               ->  Materialize  (cost=0.00..1.04 rows=1 width=38) (actual time=0.000..0.000 rows=1 loops=723)
+                     Buffers: shared hit=1
+                     ->  Seq Scan on paises pa  (cost=0.00..1.04 rows=1 width=38) (actual time=0.006..0.007 rows=1 loops=1)
+                           Filter: (id = (InitPlan 1).col1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=58
+ Planning Time: 6.958 ms
+ Execution Time: 32.830 ms
+(65 rows)
+
+ROLLBACK

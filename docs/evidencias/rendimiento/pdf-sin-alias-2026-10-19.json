@@ -1,0 +1,318 @@
+{
+  "fechaUTC": "2026-10-19T19:16:36.358Z",
+  "mode": "real",
+  "version": "e6b501938326d58518415a70c815cbd58bf13add",
+  "node": "v24.19.0",
+  "equipo": {
+    "sistema": "win32",
+    "version": "10.0.26200",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "ramBytes": 8245334016
+  },
+  "contratoVersion": 1,
+  "metodoP95": "nearest-rank",
+  "umbralMs": 3000,
+  "warmup": 1,
+  "iteraciones": 30,
+  "meta": {
+    "fixture": false,
+    "volumen": {
+      "paises": 3,
+      "organizaciones": 50,
+      "planes": 300,
+      "acciones": 2100
+    },
+    "entorno": "Windows/Node, funciones reales compiladas SSR producción, Supabase local",
+    "red": "HTTP loopback, sin caudal externo acreditado",
+    "perfil": "Coordinador Chile; JWT normal y RLS",
+    "filtros": {
+      "fechaInicio": "2000-01-01",
+      "fechaTermino": "2100-12-31"
+    },
+    "alcance": "Compilación + generación + recepción HTTP local; no acredita recursos/cold starts de Vercel"
+  },
+  "calentamientos": [
+    {
+      "totalMs": 3028.8510000000006,
+      "compilacionMs": 1023.3689000000013,
+      "generacionMs": 1722.5527000000002,
+      "exportacionMs": 282.9293999999991,
+      "bytes": 203055,
+      "sha256": "de325598327efed36a4f59b9027220466a16eeda8706c64c84b0b5bb78fc8a34"
+    }
+  ],
+  "muestras": [
+    {
+      "totalMs": 1949.3955000000005,
+      "compilacionMs": 483.4082999999955,
+      "generacionMs": 979.6474000000017,
+      "exportacionMs": 486.3398000000034,
+      "bytes": 203054,
+      "sha256": "8652762da48b74a251ebd0a11ed191c5f0fdddb0bec44eeaa9ac68f47d934f16"
+    },
+    {
+      "totalMs": 3168.554400000001,
+      "compilacionMs": 574.3979999999938,
+      "generacionMs": 2397.638300000006,
+      "exportacionMs": 196.51810000000114,
+      "bytes": 203054,
+      "sha256": "d8c8953bb663644f1e0d66ed99a8c1f6ea326116e0274ed21d6736d86db70286"
+    },
+    {
+      "totalMs": 2597.014500000001,
+      "compilacionMs": 656.2706000000035,
+      "generacionMs": 1431.5014999999985,
+      "exportacionMs": 509.2423999999992,
+      "bytes": 203054,
+      "sha256": "5c7492d0f37d0d916dda7fd51358afb04ddf8a84e89743381ce3d2261b502085"
+    },
+    {
+      "totalMs": 2152.3142000000007,
+      "compilacionMs": 393.2557000000015,
+      "generacionMs": 1533.3053,
+      "exportacionMs": 225.7531999999992,
+      "bytes": 203054,
+      "sha256": "eb4f558e8da156efdaa8fa9bcdebe94d8bafb427ed9adaa22137b7fd0c174b3c"
+    },
+    {
+      "totalMs": 1478.958300000002,
+      "compilacionMs": 270.57940000000235,
+      "generacionMs": 859.6624000000011,
+      "exportacionMs": 348.71649999999863,
+      "bytes": 203054,
+      "sha256": "b7b9ddf6c3b507a45e2451c3cb3b7b7151631568c40723a4f7a124b9e74ab143"
+    },
+    {
+      "totalMs": 1726.5698999999986,
+      "compilacionMs": 558.1969000000026,
+      "generacionMs": 1030.3329000000012,
+      "exportacionMs": 138.0400999999947,
+      "bytes": 203054,
+      "sha256": "c9447c7af3817d4a7b3722427fa82fab9c37fe1d81539dc8950f018bb518023f"
+    },
+    {
+      "totalMs": 2179.6080999999976,
+      "compilacionMs": 380.8790999999983,
+      "generacionMs": 1564.191700000003,
+      "exportacionMs": 234.53729999999632,
+      "bytes": 203054,
+      "sha256": "89346272ac22e96c510dc799a87e0d10433be162f056437b36084d858e8324bd"
+    },
+    {
+      "totalMs": 1766.9425999999985,
+      "compilacionMs": 434.362000000001,
+      "generacionMs": 1107.3565999999992,
+      "exportacionMs": 225.22399999999834,
+      "bytes": 203054,
+      "sha256": "d4a26c6ae532cc62e153a49bc5bd3080b9bb3eafe8a3963acc945794da248a11"
+    },
+    {
+      "totalMs": 5316.273100000002,
+      "compilacionMs": 453.30199999999604,
+      "generacionMs": 4660.517999999996,
+      "exportacionMs": 202.45310000000973,
+      "bytes": 203055,
+      "sha256": "ab8c4da55fa5b741d6e8aed7f2bdaf38357a0a2dbb000bfb2b44189abf570a37"
+    },
+    {
+      "totalMs": 1968.4248000000007,
+      "compilacionMs": 374.6030000000028,
+      "generacionMs": 1197.0706999999966,
+      "exportacionMs": 396.7511000000013,
+      "bytes": 203053,
+      "sha256": "9ae390d017a36dac32a2acf1c0aa561d6b900bf9d93d684c9892f56590c9add6"
+    },
+    {
+      "totalMs": 1492.421199999997,
+      "compilacionMs": 283.30620000000636,
+      "generacionMs": 1016.1912000000011,
+      "exportacionMs": 192.92379999998957,
+      "bytes": 203058,
+      "sha256": "2753e462b57f1969dd1dae2dd953bb8788cc30e91fd9d2d7969d13983b812f3a"
+    },
+    {
+      "totalMs": 1432.4516000000003,
+      "compilacionMs": 349.70679999999993,
+      "generacionMs": 939.6628000000055,
+      "exportacionMs": 143.08199999999488,
+      "bytes": 203058,
+      "sha256": "b13cf2303d3580736b278101011083c11751b33a93c2168bde239df469d2c3b2"
+    },
+    {
+      "totalMs": 1617.7440999999963,
+      "compilacionMs": 279.1847999999882,
+      "generacionMs": 1172.6283000000112,
+      "exportacionMs": 165.93099999999686,
+      "bytes": 203053,
+      "sha256": "06909d664e972695f99fbdcd019613203535373e3e6e8af0cf950ea47f288a27"
+    },
+    {
+      "totalMs": 1939.7152999999962,
+      "compilacionMs": 446.29550000000745,
+      "generacionMs": 1311.1777000000002,
+      "exportacionMs": 182.24209999998857,
+      "bytes": 203058,
+      "sha256": "97172faef0fd7eea2b75b4aaa08e97fbfdd0c9ddac9c288920182e9350a637bc"
+    },
+    {
+      "totalMs": 1742.5334000000003,
+      "compilacionMs": 364.91549999998824,
+      "generacionMs": 1204.7820000000065,
+      "exportacionMs": 172.8359000000055,
+      "bytes": 203053,
+      "sha256": "e3c974a25c7492c55ad57cbb419bec0b22526084e59b2122eca3ee4da3a0dedb"
+    },
+    {
+      "totalMs": 1691.1996,
+      "compilacionMs": 216.3408000000054,
+      "generacionMs": 1328.407199999987,
+      "exportacionMs": 146.4516000000076,
+      "bytes": 203053,
+      "sha256": "c29e65894e2eb76a2e509d16fce2276e1e3b0277cba55320b49c4538ca589d0d"
+    },
+    {
+      "totalMs": 1353.2546000000002,
+      "compilacionMs": 259.14079999999376,
+      "generacionMs": 933.1730000000098,
+      "exportacionMs": 160.94079999999667,
+      "bytes": 203053,
+      "sha256": "61b7426c2700b592e6e68ef4330ea4322454ab1f1c25e8ae75f3379efb0ea029"
+    },
+    {
+      "totalMs": 947.3427000000011,
+      "compilacionMs": 216.9490000000078,
+      "generacionMs": 553.4856999999902,
+      "exportacionMs": 176.90800000000309,
+      "bytes": 203058,
+      "sha256": "c7b91c42a5c5877dc08609daf645290e6d40c84f52dfdb51f6ab5fe76b8c3da2"
+    },
+    {
+      "totalMs": 1119.7144000000044,
+      "compilacionMs": 204.068299999999,
+      "generacionMs": 727.096000000005,
+      "exportacionMs": 188.55010000000038,
+      "bytes": 203053,
+      "sha256": "aa59b0dc8a7a32f7d918a085bdff4a6c093f29a08175096cee04500f24589c3e"
+    },
+    {
+      "totalMs": 1491.4296000000031,
+      "compilacionMs": 281.3018000000011,
+      "generacionMs": 1073.180800000002,
+      "exportacionMs": 136.94700000000012,
+      "bytes": 203058,
+      "sha256": "92bf09f82d56099c6cb5fe71a02d9b866dea2a8d5cfa9ac2d4a81e56074b54bb"
+    },
+    {
+      "totalMs": 1362.7674999999945,
+      "compilacionMs": 239.02030000000377,
+      "generacionMs": 999.8809000000037,
+      "exportacionMs": 123.86629999998695,
+      "bytes": 203053,
+      "sha256": "919b2bd7629fb4cb435c82b99eca49c954245143882b15d6eca0734635678662"
+    },
+    {
+      "totalMs": 1084.1947,
+      "compilacionMs": 219.37399999999616,
+      "generacionMs": 712.9598000000115,
+      "exportacionMs": 151.8608999999924,
+      "bytes": 203053,
+      "sha256": "78ecb1c19f7071c880e8ccc11004d26d83d31173884d2b78dcf0be2adb5b30a9"
+    },
+    {
+      "totalMs": 1101.4558000000034,
+      "compilacionMs": 249.3862999999983,
+      "generacionMs": 722.2304000000004,
+      "exportacionMs": 129.8391000000047,
+      "bytes": 203053,
+      "sha256": "088abf282568df8c0234b16e95e9ddd19597706cad4ee54f4d35e2b9c52566a9"
+    },
+    {
+      "totalMs": 1522.4732000000004,
+      "compilacionMs": 368.18520000000717,
+      "generacionMs": 925.7718000000023,
+      "exportacionMs": 228.51619999999093,
+      "bytes": 203053,
+      "sha256": "4fc91b7d11aecea6126a14cdfc1f052ada50c9a0bf77c13d8c7d9f15d6a0dd4c"
+    },
+    {
+      "totalMs": 1211.8752000000022,
+      "compilacionMs": 203.41779999999562,
+      "generacionMs": 885.5439000000042,
+      "exportacionMs": 122.91350000000239,
+      "bytes": 203058,
+      "sha256": "f2ba9d8dd045002235358fc66d59eec4d6aab0d02f4369e722e5823f1a2ffc1c"
+    },
+    {
+      "totalMs": 2140.373599999999,
+      "compilacionMs": 273.89620000000286,
+      "generacionMs": 1725.8251000000018,
+      "exportacionMs": 140.65229999999428,
+      "bytes": 203053,
+      "sha256": "bad612fde957354ca1179c46d1c04019c4499927562ea74de5aa891d8ce6583e"
+    },
+    {
+      "totalMs": 1687.9695999999967,
+      "compilacionMs": 368.3220000000001,
+      "generacionMs": 1099.386799999993,
+      "exportacionMs": 220.26080000000366,
+      "bytes": 203058,
+      "sha256": "78e7a18430e0757e14222927d2ed9339a64656c92208d16ed68e3d82cbbb517a"
+    },
+    {
+      "totalMs": 1219.2276000000056,
+      "compilacionMs": 256.5835000000079,
+      "generacionMs": 781.0440999999992,
+      "exportacionMs": 181.59999999999854,
+      "bytes": 203058,
+      "sha256": "c1f8ebb3ffefe1fc17affe9f8eafd4100487ebae92e48bf7ec4637f9f6bcd234"
+    },
+    {
+      "totalMs": 1495.323000000004,
+      "compilacionMs": 275.39890000000014,
+      "generacionMs": 1064.8387999999977,
+      "exportacionMs": 155.0853000000061,
+      "bytes": 203053,
+      "sha256": "4c4ca28bf03411681fed924c8927a5ba06501edc011fbb43b15770179990a8e0"
+    },
+    {
+      "totalMs": 1658.8076,
+      "compilacionMs": 372.2030999999988,
+      "generacionMs": 1117.655099999989,
+      "exportacionMs": 168.94940000001225,
+      "bytes": 203053,
+      "sha256": "6cebaaf79658413e923be43e6922a5c5ed7a0f428cd57bcbab77d606cfcbf477"
+    }
+  ],
+  "errores": [],
+  "resumen": {
+    "n": 30,
+    "minimoMs": 947.3427000000011,
+    "promedioMs": 1787.2109900000003,
+    "p95Ms": 3168.554400000001,
+    "maximoMs": 5316.273100000002
+  },
+  "fases": {
+    "compilacionMs": {
+      "n": 30,
+      "minimoMs": 203.41779999999562,
+      "promedioMs": 343.5417266666669,
+      "p95Ms": 574.3979999999938,
+      "maximoMs": 656.2706000000035
+    },
+    "generacionMs": {
+      "n": 30,
+      "minimoMs": 553.4856999999902,
+      "promedioMs": 1235.2048733333343,
+      "p95Ms": 2397.638300000006,
+      "maximoMs": 4660.517999999996
+    },
+    "exportacionMs": {
+      "n": 30,
+      "minimoMs": 122.91350000000239,
+      "promedioMs": 208.46438999999924,
+      "p95Ms": 486.3398000000034,
+      "maximoMs": 509.2423999999992
+    }
+  },
+  "estado": "Requiere optimización"
+}

@@ -1,0 +1,43 @@
+---
+import LogoInstitucional from '@/components/layout/LogoInstitucional.astro';
+import './publico.css';
+import IconoPublico, { type Icono } from './IconoPublico.astro';
+
+interface Props { actual?: string; carrito?: boolean }
+const { actual = '', carrito = false } = Astro.props;
+const paginas: { href: string; texto: string; icono: Icono }[] = [
+  { href: '/', texto: 'Inicio', icono: 'inicio' },
+  { href: '/nosotros', texto: 'Nosotros', icono: 'personas' },
+  { href: '/programas', texto: 'Programas', icono: 'programas' },
+  { href: '/cotizacion', texto: 'Catálogo y cotizaciones', icono: 'catalogo' },
+];
+---
+<header class="fge-cabecera">
+  <div class="fge-contenedor fge-cabecera-interior">
+    <a class="fge-identidad" href="/" aria-label="Fundación Gestionar Esperanzas, inicio"><LogoInstitucional /></a>
+    <nav class="fge-nav-escritorio" aria-label="Navegación principal">
+      {paginas.map(({ href, texto, icono }) => <a href={href} aria-current={actual === href ? 'page' : undefined}><IconoPublico nombre={icono} />{texto}</a>)}
+    </nav>
+    <div class="fge-utilidades">
+      {carrito ? <a class="fge-boton fge-boton-primario fge-carrito" href="/cotizacion/carrito" aria-label="Mi cotización"><svg class="fge-carrito-icono" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4h2l2.5 12h10.8l2-8H6M9 20h.01M17 20h.01"/></svg><span class="fge-carrito-etiqueta">Cotización</span><span aria-label="productos seleccionados" data-cart-count>0</span></a>
+        : <a class="fge-boton fge-boton-primario fge-acceso" href="/login" aria-current={actual === '/login' ? 'page' : undefined}><IconoPublico nombre="acceso" />Plataforma interna</a>}
+      <details class="fge-menu-movil">
+        <summary aria-label="Abrir menú de navegación">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </summary>
+        <nav aria-label="Navegación principal">
+          {paginas.map(({ href, texto, icono }) => <a href={href} aria-current={actual === href ? 'page' : undefined}><IconoPublico nombre={icono} />{texto}</a>)}
+          <a href="/login"><IconoPublico nombre="acceso" />Plataforma interna</a>
+          <a href="/solicitar-acceso"><IconoPublico nombre="personas" />Solicitar acceso como Invitado</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+<script>
+  document.querySelectorAll<HTMLDetailsElement>('.fge-menu-movil').forEach((menu) => {
+    menu.addEventListener('keydown', (evento) => {
+      if (evento.key === 'Escape') { menu.open = false; menu.querySelector('summary')?.focus(); }
+    });
+  });
+</script>

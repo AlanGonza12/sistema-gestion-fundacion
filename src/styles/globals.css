@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+/* Lato 400/700 se carga localmente desde @fontsource en Layout.astro.
+   No duplicar con /fonts/*.woff2 inexistentes: generan 404 y retrasan
+   document.fonts.ready. Envolventa conserva su fallback Lato hasta contar
+   con el archivo institucional autorizado. */
+
+/*
+  Cumple con los requerimientos: RNF11 (48 px táctiles), RNF12 (Manual de Marca), 
+  RNF34 (contraste WCAG 2.1 AA, verificado en contraste.test.ts), RNF9 y RNF13.
+*/
+@theme {
+  /* ---- Marca (Manual FGE 2025) --------------------------------------- */
+  --color-marca-primario:        #4c4688;   /* Color Primario / Color Marca */
+  --color-marca-primario-hover:  #383165;   /* Gradación oscura para interacción */
+  --color-marca-primario-suave:  #f3f2f8;   /* Fondo derivado muy tenue para chips */
+  --color-marca-secundario:      #251c42;   /* Gradación muy oscura (pasa test 4.5:1 c/blanco) */
+  --color-marca-acento:          #ff2471;   /* Rosa de la paleta complementaria */
+
+  /* Paleta extendida oficial (uso en ilustraciones, tarjetas y e-commerce) */
+  --color-paleta-verde:          #199d6b;
+  /* Derivados para texto y controles: blanco sobre el verde oficial no
+     alcanza 4,5:1. La paleta decorativa conserva el color institucional. */
+  --color-verde-accesible:       #13794f;
+  --color-verde-accesible-hover: #0f6240;
+  --color-paleta-verde-claro:    #5da430;
+  --color-paleta-cian:           #1baac1;
+  --color-paleta-amarillo:       #ffc04c;
+  --color-paleta-morado-100:     #423c76;
+  --color-paleta-morado-200:     #383165;
+  --color-paleta-morado-300:     #2f2753;
+  --color-paleta-morado-400:     #251c42;
+  --color-paleta-morado-500:     #1b1230;
+
+  /* ---- Neutros (Manual FGE 2025) ------------------------------------- */
+  --color-fondo:                 #fafafa;
+  --color-superficie:            #ffffff;
+  --color-borde-suave:           #e9e6f0;
+  --color-borde-campo:           #bdc8da;
+  --color-accion-principal:      #12734f;
+  --color-accion-principal-hover:#0e6041;
+  --shadow-campo:                0 6px 18px rgb(15 23 42 / 5%);
+  --shadow-accion-principal:      0 5px 14px rgb(25 157 107 / 18%);
+  --color-borde:                 #8a8890;   /* gris del Manual oscurecido */
+  --color-texto:                 #1a1a1a;
+  --color-texto-secundario:      #706e78;
+  --color-texto-invertido:       #ffffff;
+
+  /* ---- Nivel de urgencia (RF57-RF59, RNF13) -------------------------- */
+  --color-urgencia-verde:        #15803d;
+  --color-urgencia-verde-fondo:  #dcfce7;
+  --color-urgencia-amarillo:     #a16207;
+  --color-urgencia-amarillo-fondo: #fef9c3;
+  --color-urgencia-rojo:         #b91c1c;
+  --color-urgencia-rojo-fondo:   #fee2e2;
+
+  /* ---- Estados de acción (RF38) ------------------------------------- */
+  --color-estado-no-iniciada:    #64748b;
+  --color-estado-en-desarrollo:  #1d4ed8;
+  --color-estado-cumplida:       #15803d;
+  --color-estado-cancelada:      #7f1d1d;
+
+  /* ---- Tipografía (Manual FGE 2025) --------------------------------- */
+  --font-sans: "Lato", ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Envolventa", "Lato", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --text-xs:   0.75rem;
+  --text-sm:   0.875rem;
+  --text-base: 1rem;
+  --text-lg:   1.125rem;
+  --text-xl:   1.25rem;
+  --text-2xl:  1.5rem;
+  --text-3xl:  1.875rem;
+
+  /* ---- Espaciado y forma -------------------------------------------- */
+  --spacing:          0.25rem;
+  --radius-sm:        0.25rem;
+  --radius-md:        0.5rem;
+  --radius-lg:        0.75rem;
+
+  /* ---- Ergonomía en terreno ----------------------------------------- */
+  --size-toque:       3rem;
+  --breakpoint-columna: 48rem;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+    font-family: var(--font-sans);
+    font-size: 100%;
+  }
+
+  /* Aplicación tipográfica global para jerarquía de encabezados */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-marca-primario);
+    outline-offset: 2px;
+  }
+}
+
+table > thead.tabla-cabecera-morada {
+  background: var(--color-paleta-morado-300);
+}
+
+table > thead.tabla-cabecera-morada th {
+  color: var(--color-texto-invertido);
+  font-weight: 700;
+}
+
+@layer components {
+  .touch-target {
+    min-width: var(--size-toque);
+    min-height: var(--size-toque);
+  }
+
+  .urgencia-verde    { background-color: var(--color-urgencia-verde-fondo);    color: var(--color-urgencia-verde); }
+  .urgencia-amarillo { background-color: var(--color-urgencia-amarillo-fondo); color: var(--color-urgencia-amarillo); }
+  .urgencia-rojo     { background-color: var(--color-urgencia-rojo-fondo);     color: var(--color-urgencia-rojo); }
+  
+  /* Clase reutilizable para PDFs y sitio público */
+  .font-institucional {
+    font-family: var(--font-sans);
+  }
+}

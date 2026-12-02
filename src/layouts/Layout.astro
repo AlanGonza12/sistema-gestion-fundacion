@@ -1,0 +1,49 @@
+---
+// Tipografia del Manual de Marca (RNF12). Lato se sirve desde el propio
+// sitio y no desde un CDN: la PWA debe funcionar sin conexion en terreno y
+// no conviene avisar a terceros de cada visita. Solo los pesos que se usan.
+import '@fontsource/lato/400.css';
+import '@fontsource/lato/700.css';
+import '@/styles/globals.css';
+import { ClientRouter } from 'astro:transitions';
+import SesionPrivada from '@/components/SesionPrivada.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  navegacionInterna?: boolean;
+}
+
+const { title, description = 'Sistema de Gestión Interna - Fundación Gestionar Esperanzas', navegacionInterna = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es" transition:animate="none">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#4c4688" />
+    <link rel="apple-touch-icon" href="/icons/fge-192.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>{title}</title>
+    {navegacionInterna && <ClientRouter fallback="swap" />}
+  </head>
+  <body class="min-h-screen bg-white text-slate-900 antialiased">
+    <slot />
+    <SesionPrivada />
+    <script>
+      // También al entrar directamente por /login o /app. Solo recursos
+      // estáticos: el worker nunca guarda sesiones ni datos de gestión.
+      if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+        const registrar = () => {
+          navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+            .catch(() => { /* La web sigue disponible si el navegador no admite instalarla. */ });
+        };
+        if (document.readyState === 'complete') registrar();
+        else window.addEventListener('load', registrar, { once: true });
+      }
+    </script>
+  </body>
+</html>

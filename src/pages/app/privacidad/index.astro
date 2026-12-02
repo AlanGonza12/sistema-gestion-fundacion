@@ -1,0 +1,125 @@
+---
+import "@/styles/administracion.css";
+import AppLayout from '@/layouts/AppLayout.astro';
+import { actions } from 'astro:actions';
+import { ROLES_INTERNOS } from '@/lib/constants';
+import { paisesConEscritura } from '@/modules/auth/permisos';
+import { listarSolicitudesPrivacidad } from '@/modules/privacidad/queries';
+import type { Database } from '@/types/database.types';
+
+export const prerender = false;
+for (const nombre of ['Cache-Control', 'CDN-Cache-Control', 'Vercel-CDN-Cache-Control']) Astro.response.headers.set(nombre, 'no-store');
+Astro.response.headers.set('Referrer-Policy', 'same-origin');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+const { user, rol, supabase } = Astro.locals;
+if (!user) return Astro.redirect('/login?redirect=%2Fapp%2Fprivacidad');
+if (!rol || !ROLES_INTERNOS.includes(rol)) return Astro.redirect('/app');
+
+const resultadoCrear = Astro.getActionResult(actions.privacidad.crear);
+const resultadoResolver = Astro.getActionResult(actions.privacidad.resolver);
+if (resultadoCrear?.data) return Astro.redirect('/app/privacidad?resultado=registrada#solicitudes', 303);
+if (resultadoResolver?.data) return Astro.redirect('/app/privacidad?resultado=actualizada#solicitudes', 303);
+const fallo = resultadoCrear?.error ?? resultadoResolver?.error;
+const conflicto = fallo?.code === 'CONFLICT';
+if (fallo) Astro.response.status = conflicto ? 409 : fallo.code === 'FORBIDDEN' ? 403 : fallo.code === 'UNAUTHORIZED' ? 401 : 400;
+const errorAccion = fallo ? conflicto
+  ? 'Otra persona modificó esta solicitud. Revisa la versión y la resolución actuales antes de volver a guardar.'
+  : 'No se guardaron los cambios. Revisa los campos obligatorios, la persona responsable y tus permisos antes de intentar nuevamente.' : '';
+
+type Solicitud = Database['public']['Tables']['solicitudes_datos_personales']['Row'];
+type Responsable = Pick<Database['public']['Tables']['perfiles']['Row'], 'id' | 'nombre'>;
+type Pais = Pick<Database['public']['Tables']['paises']['Row'], 'id' | 'nombre' | 'activo'>;
+let solicitudes: Solicitud[] = [];
+let responsables: Responsable[] = [];
+let paises: Pais[] = [];
+let escribibles = new Set<string>();
+let errorCarga = '';
+try {
+  // El cliente de la sesión mantiene RLS en las solicitudes y sus opciones.
+  const [filas, personas, territorios] = await Promise.all([
+    listarSolicitudesPrivacidad(supabase),
+    supabase.from('perfiles').select('id,nombre').in('rol', ['administrador', 'coordinador']).eq('activo', true).order('nombre'),
+    supabase.from('paises').select('id,nombre,activo').order('nombre'),
+  ]);
+  if (personas.error || territorios.error) throw new Error('Consulta no disponible');
+  solicitudes = filas as Solicitud[];
+  responsables = personas.data ?? [];
+  paises = territorios.data ?? [];
+  escribibles = await paisesConEscritura(supabase, paises.map((pais) => pais.id));
+} catch {
+  errorCarga = 'No se pudieron cargar las solicitudes y sus opciones. Recarga la página para intentar nuevamente.';
+  Astro.response.status = 503;
+}
+const esAdministrador = rol === 'administrador';
+const paisesAlta = paises.filter((pais) => pais.activo && escribibles.has(pais.id));
+const puedeCrear = !errorCarga && (esAdministrador || paisesAlta.length > 0) && responsables.length > 0;
+const nombreResponsable = (id: string | null) => id ? responsables.find((persona) => persona.id === id)?.nombre ?? `ID ${id}` : 'Sin asignar';
+const nombrePais = (id: string | null) => id ? paises.find((pais) => pais.id === id)?.nombre ?? `ID ${id}` : 'Sin país';
+const puedeEditar = (solicitud: Solicitud) => !errorCarga && responsables.length > 0 && (solicitud.pais_id ? escribibles.has(solicitud.pais_id) : esAdministrador);
+const fecha = (valor: string) => new Date(valor).toLocaleString('es-CL', { timeZone: 'America/Santiago' });
+const tipos = { acceso: 'Acceso', rectificacion: 'Rectificación', eliminacion: 'Eliminación' };
+const estados = { pendiente: 'Pendiente', en_revision: 'En revisión', resuelta: 'Resuelta', rechazada: 'Rechazada' };
+const resultado = Astro.url.searchParams.get('resultado');
+---
+<AppLayout title="Solicitudes de datos personales" migas={[{ etiqueta: 'Datos personales' }]}>
+  <div class="admin-vista space-y-6">
+    <header>
+      <h1 class="text-2xl font-bold text-texto">Solicitudes de datos personales</h1>
+      <p class="mt-2 max-w-prose text-texto-secundario">Registra y da seguimiento a solicitudes de acceso, rectificación o eliminación, con su persona responsable y resolución.</p>
+      {esAdministrador && <a href="/admin/auditoria" class="admin-secundario mt-3">Consultar auditoría</a>}
+    </header>
+    <p class="max-w-prose rounded-lg bg-marca-primario-suave p-4 text-sm leading-relaxed text-marca-primario">Guardar una resolución documenta la atención de la solicitud. No borra ni modifica por sí solo datos o archivos. Describe las medidas realizadas y su evidencia; la auditoría se conserva.</p>
+    {resultado === 'registrada' && <p role="status" class="rounded-md bg-emerald-50 p-4 text-emerald-900">Solicitud registrada.</p>}
+    {resultado === 'actualizada' && <p role="status" class="rounded-md bg-emerald-50 p-4 text-emerald-900">Seguimiento y resolución registrados.</p>}
+    {errorAccion && <div role="alert" class="rounded-md bg-red-50 p-4 text-red-900"><p>{errorAccion}</p><a href="/app/privacidad" class="mt-2 inline-block underline">Recargar solicitudes</a></div>}
+    {errorCarga && <p role="alert" class="rounded-md bg-red-50 p-4 text-red-900">{errorCarga}</p>}
+
+    <section aria-labelledby="nueva-solicitud" class="admin-superficie p-5 md:p-6">
+      <h2 id="nueva-solicitud" class="text-lg font-semibold">Registrar solicitud</h2>
+      <p id="opciones-responsable" class="mt-2 text-sm text-texto-secundario">Elige una persona responsable interna activa visible para tu cuenta. La edición depende de tus permisos territoriales.</p>
+      {!puedeCrear && !errorCarga && <p class="mt-3 text-sm">Para registrar una solicitud necesitas un país con permiso de escritura y una persona responsable disponible. El Administrador también puede registrar solicitudes sin país.</p>}
+      <form method="POST" action={actions.privacidad.crear} class="admin-formulario mt-5">
+        <fieldset disabled={!puedeCrear} class="grid gap-4 md:grid-cols-2 disabled:opacity-60">
+          <legend class="sr-only">Nueva solicitud de datos personales</legend>
+          <label><span class="block text-sm font-medium">Tipo de solicitud *</span><select name="tipo" required class="touch-target mt-1 w-full rounded-md border border-borde px-3">{Object.entries(tipos).map(([valor, etiqueta]) => <option value={valor}>{etiqueta}</option>)}</select></label>
+          <label><span class="block text-sm font-medium">País{!esAdministrador && ' *'}</span><select name="paisId" required={!esAdministrador} class="touch-target mt-1 w-full rounded-md border border-borde px-3">{esAdministrador && <option value="">Sin país</option>}{paisesAlta.map((pais) => <option value={pais.id} selected={pais.id === Astro.locals.paisId}>{pais.nombre}</option>)}</select></label>
+          <label><span class="block text-sm font-medium">Persona solicitante *</span><input name="solicitante" required maxlength="180" class="touch-target mt-1 w-full rounded-md border border-borde px-3" /></label>
+          <div><label for="responsable-nueva-solicitud" class="block text-sm font-medium">Persona responsable *</label><select id="responsable-nueva-solicitud" name="responsableId" required aria-describedby="opciones-responsable" class="touch-target mt-1 w-full rounded-md border border-borde px-3"><option value="">Selecciona responsable</option>{responsables.map((persona) => <option value={persona.id}>{persona.nombre}</option>)}</select></div>
+          <label class="md:col-span-2"><span class="block text-sm font-medium">Datos afectados *</span><textarea name="datosAfectados" required maxlength="2000" rows="2" class="mt-1 w-full rounded-md border border-borde p-3" /></label>
+          <label class="md:col-span-2"><span class="block text-sm font-medium">Detalle de la solicitud *</span><textarea name="detalle" required maxlength="4000" rows="3" class="mt-1 w-full rounded-md border border-borde p-3" /></label>
+          <button type="submit" class="admin-primario justify-self-start">Registrar solicitud</button>
+        </fieldset>
+      </form>
+    </section>
+
+    <section id="solicitudes" aria-labelledby="solicitudes-titulo" class="space-y-4">
+      <h2 id="solicitudes-titulo" class="text-lg font-semibold">Solicitudes registradas</h2>
+      {!errorCarga && solicitudes.length === 0 && <p class="text-texto-secundario">No hay solicitudes visibles para tu cuenta.</p>}
+      {solicitudes.map((solicitud) => <article data-solicitud-id={solicitud.id} class="admin-superficie p-5 md:p-6">
+        <header class="flex flex-wrap items-start justify-between gap-3"><h3 class="text-lg font-semibold">{tipos[solicitud.tipo]} · {solicitud.solicitante}</h3><span class="rounded-full bg-marca-primario-suave px-3 py-1 text-xs font-bold text-marca-primario">{estados[solicitud.estado]}</span></header>
+        <dl class="mt-4 grid gap-4 text-sm md:grid-cols-2">
+          <div><dt class="font-semibold">Solicitud y versión actual</dt><dd class="break-all">{solicitud.id} · Versión {solicitud.version}</dd></div>
+          <div><dt class="font-semibold">País</dt><dd>{nombrePais(solicitud.pais_id)}</dd></div>
+          <div><dt class="font-semibold">Responsable registrado</dt><dd class="break-words">{nombreResponsable(solicitud.responsable_id)}</dd></div>
+          <div><dt class="font-semibold">Registrada / actualizada</dt><dd>{fecha(solicitud.creado_en)} / {fecha(solicitud.actualizado_en)} (Chile)</dd></div>
+          <div class="md:col-span-2"><dt class="font-semibold">Datos afectados</dt><dd class="whitespace-pre-wrap break-words">{solicitud.datos_afectados}</dd></div>
+          <div class="md:col-span-2"><dt class="font-semibold">Detalle</dt><dd class="whitespace-pre-wrap break-words">{solicitud.detalle}</dd></div>
+          <div class="md:col-span-2"><dt class="font-semibold">Resolución registrada</dt><dd class="whitespace-pre-wrap break-words">{solicitud.resolucion ?? 'Sin resolución registrada'}</dd></div>
+          {solicitud.resuelto_en && <div><dt class="font-semibold">Fecha de resolución registrada</dt><dd>{fecha(solicitud.resuelto_en)} (Chile)</dd></div>}
+        </dl>
+        {puedeEditar(solicitud) ? <details class="mt-5 border-t border-borde pt-4">
+          <summary class="touch-target cursor-pointer font-semibold text-marca-primario">Registrar seguimiento o resolución</summary>
+          <p id={`version-${solicitud.id}`} class="mt-3 text-sm text-texto-secundario">Guardarás sobre la versión {solicitud.version}. Si otra persona la modifica, deberás revisar sus cambios antes de guardar nuevamente.</p>
+          <form method="POST" action={actions.privacidad.resolver} aria-describedby={`version-${solicitud.id}`} class="admin-formulario mt-4 grid gap-4 md:grid-cols-2">
+            <input type="hidden" name="id" value={solicitud.id} />
+            <input type="hidden" name="version" value={solicitud.version} />
+            <label><span class="block text-sm font-medium">Estado a registrar *</span><select name="estado" required class="touch-target mt-1 w-full rounded-md border border-borde px-3">{(['en_revision', 'resuelta', 'rechazada'] as const).map((estado) => <option value={estado} selected={solicitud.estado === estado}>{estados[estado]}</option>)}</select></label>
+            <label><span class="block text-sm font-medium">Responsable de la resolución *</span><select name="responsableId" required class="touch-target mt-1 w-full rounded-md border border-borde px-3"><option value="">Selecciona responsable activo</option>{responsables.map((persona) => <option value={persona.id} selected={solicitud.responsable_id === persona.id}>{persona.nombre}</option>)}</select></label>
+            <label class="md:col-span-2"><span class="block text-sm font-medium">Resolución o avance y evidencia *</span><textarea name="resolucion" required maxlength="4000" rows="4" class="mt-1 w-full rounded-md border border-borde p-3">{solicitud.resolucion ?? ''}</textarea></label>
+            <button type="submit" class="admin-secundario justify-self-start">Guardar seguimiento</button>
+          </form>
+        </details> : <p class="mt-4 border-t border-borde pt-4 text-sm text-texto-secundario">Solo consulta: no tienes permiso de escritura en este ámbito o no hay responsables disponibles.</p>}
+      </article>)}
+    </section>
+  </div>
+</AppLayout>

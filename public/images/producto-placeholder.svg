@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#f1eff7"/>
+  <g fill="none" stroke="#9992b0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="460" y="290" width="280" height="220" rx="20"/>
+    <circle cx="540" cy="360" r="25"/>
+    <path d="m470 490 85-85 58 58 60-74 57 71"/>
+  </g>
+  <text x="600" y="590" text-anchor="middle" fill="#706987" font-family="Arial, sans-serif" font-size="36">Imagen de producto</text>
+</svg>

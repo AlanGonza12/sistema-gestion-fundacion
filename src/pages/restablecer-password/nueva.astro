@@ -1,0 +1,60 @@
+---
+// RF02: pantalla final para definir una nueva contrasena desde el enlace.
+import AuthLayout from '@/layouts/AuthLayout.astro';
+import { actions } from 'astro:actions';
+import { confirmarRecuperacionPassword, MENSAJE_RECUPERACION_INVALIDA } from '@/modules/auth/session';
+
+for (const cabecera of ['Cache-Control', 'CDN-Cache-Control', 'Vercel-CDN-Cache-Control']) Astro.response.headers.set(cabecera, 'no-store');
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+const code = Astro.url.searchParams.get('code');
+if (code && Astro.request.method === 'GET') {
+  let valido = false;
+  try {
+    valido = await confirmarRecuperacionPassword(Astro.locals.supabase, code, Astro.url.searchParams.get('sb_flow_id') ?? undefined);
+  } catch { /* RF02: códigos inválidos o sin el verificador reciben el mismo mensaje. */ }
+  // RF02/RNF7: retirar el código consumido antes de mostrar el formulario.
+  return Astro.redirect(`/restablecer-password/nueva${valido ? '' : '?enlace=invalido'}`, 303);
+}
+const resultado = Astro.getActionResult(actions.auth.actualizarPassword);
+const completado = resultado?.data;
+const enlaceInvalido = Astro.url.searchParams.has('error') || Astro.url.searchParams.has('enlace');
+const autorizado = Boolean(Astro.locals.user) && !enlaceInvalido;
+const error = resultado?.error;
+if (error) Astro.response.status = error.code === 'UNAUTHORIZED' ? 401 : 400;
+---
+
+<AuthLayout title="Nueva contraseña">
+  <section class="acceso-tarjeta">
+    <h1 class="mt-2 text-2xl font-bold">Nueva contraseña</h1>
+    {completado?.ok ? (
+      <>
+        <p class="mt-4 text-sm text-urgencia-verde" role="status">Contraseña actualizada. Ya puedes iniciar sesión.</p>
+        {!completado.sesionCerrada && <p class="mt-2"><a href="/logout" class="underline">Cerrar la sesión antes de volver a entrar</a></p>}
+      </>
+    ) : autorizado ? (
+      <>
+        <p class="mt-2 text-sm text-slate-600">Define una contraseña nueva para volver a entrar a la plataforma.</p>
+        <form method="post" action={actions.auth.actualizarPassword} class="mt-6 space-y-4">
+          <label class="block">
+            <span class="text-sm font-medium text-slate-700">Nueva contraseña</span>
+            <input name="password" type="password" autocomplete="new-password" minlength="8" required class="touch-target mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-base" />
+          </label>
+          <label class="block">
+            <span class="text-sm font-medium text-slate-700">Confirmar contraseña</span>
+            <input name="confirmacion" type="password" autocomplete="new-password" minlength="8" required class="touch-target mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-base" />
+          </label>
+          <button type="submit" class="touch-target w-full rounded-md bg-marca-primario px-4 py-2 font-semibold text-white">Actualizar contraseña</button>
+        </form>
+        {error && <p role="alert" class="mt-4 text-sm text-urgencia-rojo">{error.message}</p>}
+      </>
+    ) : (
+      <p role="alert" class="mt-4 text-sm text-urgencia-rojo">{MENSAJE_RECUPERACION_INVALIDA}</p>
+    )}
+    {!autorizado && !completado?.ok && <p class="mt-4"><a href="/restablecer-password" class="underline">Solicitar un nuevo enlace</a></p>}
+
+    <p class="mt-5 text-sm text-slate-600">
+      <a href="/login" class="font-medium underline">Volver al inicio de sesión</a>
+    </p>
+  </section>
+</AuthLayout>

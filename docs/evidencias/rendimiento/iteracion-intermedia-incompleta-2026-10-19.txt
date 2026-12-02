@@ -1,0 +1,4 @@
+dashboard-chile: Requiere optimización; n=30; p95=9643.4 ms
+organizaciones: Cumple (local); n=30; p95=1433.2 ms
+donaciones: Requiere optimización; n=30; p95=1512.4 ms
+indicadores: Requiere optimización; n=30; p95=1872.5 ms

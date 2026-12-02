@@ -1,0 +1,184 @@
+{
+  "base": "0490a869fa145f007fa2d2080d7dc97c0a025747",
+  "branch": "feat/fase-6-pareja-2",
+  "preparedAtUTC": "2026-11-03T22:22:49.8945856-03:00",
+  "published": false,
+  "excluded": [
+    "supabase/config.toml",
+    ".claude/",
+    "test-results/"
+  ],
+  "checks": {
+    "missingVersionsSafariOmittedByUser": true,
+    "browserViews": 54,
+    "focalViews": 4,
+    "cloudLoginLimitMs": 500,
+    "cloudLoginSamples": 100,
+    "cloudLoginP95Ms": 909.0195,
+    "build": "passed",
+    "cloudLoginDeviationAcceptedByUser": true,
+    "postReviewFocusedTests": 37,
+    "postReviewCssCases": 4,
+    "independentTechnicalReview": "completed",
+    "astroErrors": 0,
+    "astroWarnings": 0,
+    "unitFiles": 108,
+    "restoredPgTap": 78,
+    "unitTests": 1049
+  },
+  "files": [
+    {
+      "path": "docs/dossier-tecnico.md",
+      "sha256": "e9e88a416a14e92c31c0f09853991ee18996ae480d1587bd3c7edb37488366e5"
+    },
+    {
+      "path": "docs/evidencias/android-fase-6-2026-11-03.md",
+      "sha256": "77a56bbb4ece3ef1e5551eb0948d301f880db23fe93e2d55eff654789031b004"
+    },
+    {
+      "path": "docs/evidencias/borrador-pr-cierre-gate-6.md",
+      "sha256": "dbca8ec9e4163b5340ed2264acdaff767a8f7cb26664719f434a845b30032db5"
+    },
+    {
+      "path": "docs/evidencias/cierre-fase-6-avance-2026-11-03.md",
+      "sha256": "5905a49712329fae809e4d514cb6f3bf94862ab5a5610819b1ffc8232a0e7574"
+    },
+    {
+      "path": "docs/evidencias/gate-6-auditoria-2026-11-02.md",
+      "sha256": "b1163b928e87290ae8a6eda4f852b0f57b41819fde75d0264507095d59483edd"
+    },
+    {
+      "path": "docs/evidencias/gate-6.md",
+      "sha256": "86515f5f728b928f3f07b4df9213891909011ff05f86f488b9123d90202c17cf"
+    },
+    {
+      "path": "docs/evidencias/guia-pruebas-android-fase-6.md",
+      "sha256": "d2f8a394b23b280d088818653ef41960a6957e7fd7575ac527ab2e89443b636e"
+    },
+    {
+      "path": "docs/evidencias/publicacion-fase-6-2026-11-02.md",
+      "sha256": "cd3403eec1c57acfe20949af231cf9cb9cdd6ec1063c26c5700a3d727ed6aa4f"
+    },
+    {
+      "path": "docs/evidencias/rendimiento/login-cloud-fase6-final.json",
+      "sha256": "426a8bcb7b0a1c8565e9e65db2a3b89f07ee9a36d5bf9cefe4a874837c4fcb9f"
+    },
+    {
+      "path": "docs/evidencias/rendimiento/login-cloud-fase6-servidor.json",
+      "sha256": "494964d73778d4559ba6df474207a99352acbaed18065746f035f25c4aa1fa13"
+    },
+    {
+      "path": "docs/evidencias/respaldo-cloud-fase-6-2026-11-03.md",
+      "sha256": "e8f1b9c1d14f8a0e3f4dcd2198124391ee040502d45b9494ba4d7e7f88518d8c"
+    },
+    {
+      "path": "docs/evidencias/revision-independiente-cierre-gate-6.md",
+      "sha256": "168fe4993fb442de0a78a46325ae8edbf08a54556df71f297e5b1e639fa02ae2"
+    },
+    {
+      "path": "docs/evidencias/rnf15-cloud-fase6-final.md",
+      "sha256": "a4978658d8a6f03eed1ca59bedf0c8dcdec4dd38e07b6cd2b202c614fce5ccf0"
+    },
+    {
+      "path": "docs/evidencias/s6-accesibilidad-cierre-2026-11-03.md",
+      "sha256": "e6e2abe376cf597f827a530f4ea1f9ca523349a5f7106d6395625ca485ef8e7a"
+    },
+    {
+      "path": "docs/fases.md",
+      "sha256": "7083eecad40b17504816e9a9fc53161ecc200bd063722311fa88b52110695d4f"
+    },
+    {
+      "path": "docs/instalacion-traspaso.md",
+      "sha256": "2b22bedb8e2c3761b9826d1b07698f3c23263fdd3c6ce27e4d5c66e468857151"
+    },
+    {
+      "path": "docs/manual-usuario.md",
+      "sha256": "97f380986dcf7146fb1ba913b4114098e50d48aca4a9fef89d158ed6413be59c"
+    },
+    {
+      "path": "docs/mediciones-rendimiento.md",
+      "sha256": "6f523817774231d3b8aafeecf07c3dfb8738f8ca9d3ba4cb603bc2de8a924f2b"
+    },
+    {
+      "path": "docs/respaldos-recuperacion.md",
+      "sha256": "6bc87fe8b90d3c074889051efeef42634bd24f7aa8a20c103e5ad8219ecde923"
+    },
+    {
+      "path": "scripts/restaurar-supabase.mjs",
+      "sha256": "206b6960a4f444ba3382ff7837ab8975f96b921c3bba05bc334884ff54d78441"
+    },
+    {
+      "path": "src/components/compromisos/ListadoCompromisos.astro",
+      "sha256": "21d0b6cad4e86892f9a300b510f8f61dd788e05699b8c45e3c6367382b7a894c"
+    },
+    {
+      "path": "src/components/dashboard/GraficosDashboard.astro",
+      "sha256": "e75729e36afdbe7719e425cb4733fedec88a1fb6c16b591dbdf1674e621b3fce"
+    },
+    {
+      "path": "src/components/donaciones/ListadoDonaciones.astro",
+      "sha256": "d38f73cb38ab880838b473b1870757e8d1772b226fc8205f5a4b068821bbd01c"
+    },
+    {
+      "path": "src/components/layout/NavegacionOrganizacion.astro",
+      "sha256": "36f22432f91a695a662efed705b5d776e8edf007fe993dfd3c9b5440818b1203"
+    },
+    {
+      "path": "src/components/planes/ListadoPlanes.astro",
+      "sha256": "b2fb2279d5b4e91cd428824c235b72844075d6bbcf40b63248287369b8d1a1ae"
+    },
+    {
+      "path": "src/components/ui/PaginacionVisual.astro",
+      "sha256": "5cd80cc59a6852f0f67445ef8de8437657029001cb2482fbbc01251c9c45e9f4"
+    },
+    {
+      "path": "src/pages/admin/index.astro",
+      "sha256": "d3685ad43414ca767325e00e8864bbdb82051e117b4f9fe88fe11d14e4c018c9"
+    },
+    {
+      "path": "src/pages/app/actas/index.astro",
+      "sha256": "a3e158be21c6f8c8e80d0882484b3713748b32347b6f7448f075b37e4bd08c45"
+    },
+    {
+      "path": "src/pages/app/donaciones/[id]/index.astro",
+      "sha256": "e1da913f9f9a347d394dbbfb3d0b780e45d520ed1cca32ceaf95dc5d70f9ae9b"
+    },
+    {
+      "path": "src/pages/app/donaciones/index.astro",
+      "sha256": "d00560d568b90340e7743f57054f53eb669c8619a81767cb96cbe4a4d3537c5d"
+    },
+    {
+      "path": "src/pages/app/organizaciones/[id]/donaciones.astro",
+      "sha256": "fadbdc79d649577883e381b1008bbbfd2e1a83e2c5de50893f37d958f3b62e92"
+    },
+    {
+      "path": "src/pages/app/organizaciones/index.astro",
+      "sha256": "b74fe934ef5be9fb250e437e5b89ed3c9efcf30671ff5d0d8e0a7da7fc4759c4"
+    },
+    {
+      "path": "src/pages/app/planes/index.astro",
+      "sha256": "1467e2f05ebf2e189ca903d2bc1dcf070db2892ff3a5c908aadada7aac75bc22"
+    },
+    {
+      "path": "src/pages/app/reportes/_FiltrosReporte.tsx",
+      "sha256": "fceb7c4ccd0db716c12ff2852b69eced3f97af5d1696ee963b88f70897185e95"
+    },
+    {
+      "path": "src/pages/app/reportes/index.astro",
+      "sha256": "e9effd67d8ef6bbc06145fd34d21db4227ae6ee827f3e963716a0794fee39636"
+    },
+    {
+      "path": "src/styles/contraste.test.ts",
+      "sha256": "0f8265fc29d0e32f3f7edb8efbc46f0b34397e45229d61ba1eb588f3991fb3f4"
+    },
+    {
+      "path": "src/styles/detalle-organizacion.css",
+      "sha256": "05974d40cae6d37b1c662c9e32ae724c176e121fa8b19a2a57c62eccf5dc911b"
+    },
+    {
+      "path": "src/styles/globals.css",
+      "sha256": "c00fd15941f1cd0e289ac80495af7aea779efae5e0eaf62d642ebc38414bc096"
+    }
+  ],
+  "hashEncoding": "sha256-utf8-lf"
+}

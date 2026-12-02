@@ -1,0 +1,261 @@
+---
+import { z } from 'zod';
+
+import AppLayout from '@/layouts/AppLayout.astro';
+import Etiqueta from '@/components/ui/Etiqueta';
+import { estados, seguimiento, fechaTexto } from '@/components/acciones/presentacion';
+import '@/styles/acciones.css';
+
+import CompromisoLista from '@/components/ui/CompromisoLista';
+import GestionIndicadores from '@/components/acciones/GestionIndicadores';
+import { hoyEnPais } from '@/lib/fechas';
+import { CATEGORIAS, puedeVer } from '@/modules/visibilidad/matriz';
+
+import {
+  ROLES_INTERNOS,
+} from '@/lib/constants';
+
+import {
+  obtenerPlan,
+} from '@/modules/planes/queries';
+
+import {
+  obtenerAccion,
+} from '@/modules/acciones/queries';
+
+import {
+  listarCompromisosPorAccion,
+} from '@/modules/compromisos/queries';
+import { listarCatalogo, listarIndicadoresDeAccion } from '@/modules/indicadores/queries';
+
+import {
+  puedeEscribirPais,
+} from '@/modules/auth/permisos';
+
+const planId =
+  z.uuid().safeParse(
+    Astro.params.id
+  );
+
+const accionId =
+  z.uuid().safeParse(
+    Astro.params.accionId
+  );
+
+if (
+  !planId.success ||
+  !accionId.success
+) {
+  return Astro.redirect(
+    '/app/planes'
+  );
+}
+
+const {
+  supabase,
+  rol,
+} = Astro.locals;
+
+const [
+  plan,
+  accion,
+  compromisos,
+  catalogoIndicadores,
+  indicadores,
+] = await Promise.all([
+  obtenerPlan(
+    supabase,
+    planId.data
+  ),
+
+  obtenerAccion(
+    supabase,
+    accionId.data
+  ),
+
+  listarCompromisosPorAccion(
+    supabase,
+    accionId.data
+  ),
+
+  listarCatalogo(supabase),
+
+  listarIndicadoresDeAccion(supabase, accionId.data),
+]);
+
+if (
+  !plan ||
+  !accion ||
+  accion.plan_id !==
+    plan.id
+) {
+  return Astro.redirect(
+    '/app/planes'
+  );
+}
+
+const puedeEditar =
+  rol !== null &&
+  ROLES_INTERNOS.includes(
+    rol
+  ) &&
+  plan.programa.estado !==
+    'cerrado' &&
+  await puedeEscribirPais(
+    supabase,
+    plan.pais_id
+  );
+
+const estado = estados[accion.estado];
+const plazo = seguimiento(accion);
+const migas = [
+  {
+    etiqueta: 'Planes',
+    href: '/app/planes',
+  },
+  {
+    etiqueta:
+      plan.nombre,
+    href:
+      `/app/planes/${plan.id}`,
+  },
+  {
+    etiqueta:
+      accion.nombre,
+  },
+];
+---
+
+<AppLayout
+  title={accion.nombre}
+  migas={migas}
+  paisId={plan.pais_id}
+>
+  <div class="accion-vista w-full space-y-6">
+    <header>
+      <h1 class="text-2xl font-bold text-marca-secundario">{accion.nombre}</h1>
+      <p class="mt-1 text-texto-secundario">Plan de intervención · {plan.nombre}</p>
+    </header>
+
+    <section aria-labelledby="titulo-resumen-accion" class="accion-superficie p-4 md:p-6">
+      <h2 id="titulo-resumen-accion" class="text-lg font-bold text-marca-secundario">Resumen de la acción</h2>
+      <dl class="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div>
+          <dt class="text-sm font-semibold text-texto">Estado y seguimiento</dt>
+          <dd class="mt-1 flex flex-wrap gap-2">
+            <Etiqueta {...estado} className="normal-case tracking-normal" />
+            {plazo && <Etiqueta texto={plazo.texto} variante={plazo.variante} className="normal-case tracking-normal" />}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm font-semibold text-texto">Responsable</dt>
+          <dd class="mt-1 text-texto-secundario">{accion.responsable.nombre}</dd>
+        </div>
+        <div>
+          <dt class="text-sm font-semibold text-texto">Fecha de inicio</dt>
+          <dd class="mt-1 text-texto-secundario">
+            <time datetime={accion.fecha_inicio ?? undefined}>{fechaTexto(accion.fecha_inicio)}</time>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm font-semibold text-texto">Fecha de término</dt>
+          <dd class="mt-1 text-texto-secundario">
+            <time datetime={accion.fecha_termino ?? undefined}>{fechaTexto(accion.fecha_termino)}</time>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm font-semibold text-texto">Línea de acción</dt>
+          <dd class="mt-1 text-texto-secundario">{accion.linea?.nombre ?? 'Sin línea de acción'}</dd>
+        </div>
+        {accion.motivo_cancelacion && (
+          <div class="md:col-span-2">
+            <dt class="text-sm font-semibold text-texto">Motivo de cancelación</dt>
+            <dd class="mt-1 whitespace-pre-wrap text-texto-secundario">{accion.motivo_cancelacion}</dd>
+          </div>
+        )}
+      </dl>
+
+      {puedeEditar && (
+        <div class="mt-6 flex flex-col gap-3 border-t border-borde-suave pt-5 sm:flex-row">
+          <a href={`/app/planes/${plan.id}/acciones/${accion.id}/editar`} class="accion-primario">Editar Acción</a>
+          <a href={`/app/actas?plan=${plan.id}&accion=${accion.id}`} class="accion-secundario">Nueva Acta</a>
+        </div>
+      )}
+    </section>
+
+    <section aria-labelledby="titulo-indicadores-accion" class="accion-superficie p-4 md:p-6">
+      <h2 id="titulo-indicadores-accion" class="text-lg font-bold text-marca-secundario">Indicadores y resultados</h2>
+      <div class="mt-4">
+        <GestionIndicadores client:load accionId={accion.id} catalogo={catalogoIndicadores} asignados={indicadores} puedeEditar={puedeEditar} />
+      </div>
+    </section>
+
+    <section aria-labelledby="titulo-evidencias" class="accion-superficie flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between md:p-6">
+      <div>
+        <h2 id="titulo-evidencias" class="text-lg font-bold text-marca-secundario">Evidencias</h2>
+        <p class="text-sm text-texto-secundario">Fotos, videos y documentos de respaldo.</p>
+      </div>
+      <a href={`/app/evidencias?origen=accion&id=${accion.id}`} class="accion-secundario">Ver evidencias</a>
+    </section>
+
+    {/* RF70: los compromisos llevan datos de contacto; el Invitado no los ve. */}
+    {puedeVer(rol, CATEGORIAS.COMPROMISOS) && (
+    <section
+      aria-labelledby="titulo-compromisos-accion"
+      class="accion-superficie p-4 md:p-6"
+    >
+      <h2
+        id="titulo-compromisos-accion"
+        class="text-lg font-bold text-marca-secundario"
+      >
+        Compromisos
+      </h2>
+
+      <div
+        class="mt-4"
+      >
+        <CompromisoLista
+          client:load
+          compromisos={
+            compromisos.map(
+              (compromiso) => ({
+                id:
+                  compromiso.id,
+
+                descripcion:
+                  compromiso.descripcion,
+
+                responsable:
+                  compromiso.responsable,
+
+                contacto:
+                  compromiso.contacto,
+
+                fecha_limite:
+                  compromiso.fecha_limite,
+
+                estado:
+                  compromiso.estado,
+
+                version:
+                  compromiso.version,
+              })
+            )
+          }
+          puedeEditar={
+            puedeEditar
+          }
+          hoy={hoyEnPais(Astro.locals.paises, plan.pais_id)}
+        />
+      </div>
+    </section>
+    )}
+
+    <a
+      href={`/app/planes/${plan.id}#acciones`}
+      class="touch-target inline-flex items-center font-semibold text-marca-primario hover:underline"
+    >
+      Volver al Plan
+    </a>
+  </div>
+</AppLayout>

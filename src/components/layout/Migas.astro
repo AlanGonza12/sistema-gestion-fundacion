@@ -1,0 +1,62 @@
+---
+import type { Contexto } from '@/lib/contexto';
+import { presentarMigas, type Miga } from './migas';
+
+/**
+ * Ruta de navegacion (RF19): Pais > Organizacion > Programa > Plan > Accion.
+ *
+ * En pantalla angosta los niveles lejanos se reemplazan por "…" con CSS, sin
+ * JavaScript (RNF10). `hidden` los saca tambien del arbol de accesibilidad,
+ * asi que el lector de pantalla recorre la misma ruta que se ve; el nivel
+ * anterior sigue a mano para subir.
+ *
+ * Los listados de primer nivel no muestran una barra de migas redundante: en
+ * esas vistas el título ya deja claro dónde está la persona. La ruta aparece
+ * desde el segundo nivel, como en el prototipo visual.
+ */
+interface Props {
+  migas: readonly Miga[];
+  contexto: Contexto;
+  pais?: { nombre: string } | null;
+}
+
+const { migas, contexto, pais = null } = Astro.props;
+const niveles = presentarMigas(migas, contexto, pais);
+const hayColapsadas = niveles.some((n) => n.colapsada);
+const mostrarMigas = migas.length > 1 && niveles.length > 0;
+---
+
+{mostrarMigas && (
+  <nav aria-label="Ruta de navegación" class="border-b border-slate-200/80 bg-white px-5 md:px-8">
+    <ol class="mx-auto flex w-full max-w-[1600px] flex-wrap items-center gap-x-1 text-xs text-texto-secundario">
+      {hayColapsadas && (
+        <li class="flex items-center md:hidden" aria-hidden="true">
+          <span class="inline-flex min-h-11 items-center px-1">…</span>
+        </li>
+      )}
+      {niveles.map((nivel, i) => (
+        <li class:list={['items-center gap-x-1', nivel.colapsada ? 'hidden md:flex' : 'flex']}>
+          {i > 0 && <span aria-hidden="true" class="px-0.5 text-slate-300">/</span>}
+          {nivel.href ? (
+            <a
+              href={nivel.href}
+              class="inline-flex min-h-11 items-center px-1 font-medium text-texto-secundario transition hover:text-marca-primario"
+            >
+              {nivel.etiqueta}
+            </a>
+          ) : (
+            <span
+              aria-current={nivel.actual ? 'page' : undefined}
+              class:list={[
+                'inline-flex min-h-11 items-center px-1',
+                nivel.actual && 'font-semibold text-texto',
+              ]}
+            >
+              {nivel.etiqueta}
+            </span>
+          )}
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}

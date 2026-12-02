@@ -1,0 +1,51 @@
+{
+  "fechaUTC": "2026-10-19T18:37:13.5864248Z",
+  "rama": "feat/fase-4-pareja-3",
+  "head": "e6b501938326d58518415a70c815cbd58bf13add",
+  "pareja1": "6890a6947f7c8963e8402e56a7424bd805fd8e9e",
+  "pareja2": "9782d47cf66ea6f491c65d592a42cc1939571d95",
+  "integracion": "merge local sin commit; sin push",
+  "check": {
+    "errores": 0,
+    "advertencias": 0,
+    "hints": 8
+  },
+  "vitest": {
+    "comando": "npm test -- --maxWorkers=2",
+    "archivos": 69,
+    "aprobadas": 545
+  },
+  "build": "npm run build: exit 0",
+  "contenedores": [
+    "supabase_edge_runtime_Proyecto_Fundacion_01 Up 8 minutes",
+    "supabase_studio_Proyecto_Fundacion_01 Up 2 minutes (healthy)",
+    "supabase_pg_meta_Proyecto_Fundacion_01 Up 2 minutes (healthy)",
+    "supabase_storage_Proyecto_Fundacion_01 Up 2 minutes (healthy)",
+    "supabase_rest_Proyecto_Fundacion_01 Up 59 minutes",
+    "supabase_realtime_Proyecto_Fundacion_01 Up 2 minutes (healthy)",
+    "supabase_inbucket_Proyecto_Fundacion_01 Up 2 minutes (healthy)",
+    "supabase_auth_Proyecto_Fundacion_01 Up 58 minutes (healthy)",
+    "supabase_kong_Proyecto_Fundacion_01 Up 59 minutes (healthy)",
+    "supabase_db_Proyecto_Fundacion_01 Up 59 minutes (healthy)"
+  ],
+  "fuentesSHA256": {
+    "package-lock.json": "6d7859e69739633e28c317210906a4243f2a46c99abffc4355bc949c4f010143",
+    "src/pages/app/index.astro": "eaf429544c2d2e49b18b2da0f016beea30a420361bf07a43f39c3771bb02e312",
+    "src/modules/seguimiento/dashboard.ts": "5a3968d0383367dfcea403e0f2548905a190c28c431985d3d15296a020abc7a8",
+    "src/modules/seguimiento/urgencia-vistas.ts": "1e51e888df8198d8987c7eefb5512a9fa4880015d75bea0f53a9caac047f5251",
+    "src/modules/seguimiento/queries.ts": "f799e7a968a33d9e2083b7a56d6098706f24c5b539cb6d8c543e921b135fd8b8",
+    "src/modules/planes/queries.ts": "36621d8f6ce0abf249c21213e57b46309e235ecfc13b9f7d3cc6dbbae4ec75ea",
+    "src/modules/reportes/compilacion.ts": "08c5e9bba3cb2d4ec4f8a52d5bbb5210852bcc74652bfe9b1e123359a28c3396",
+    "src/modules/reportes/queries.ts": "116f50c163699f121a12d8bb6cd4d68d0560a127604ea3de656f4e3d3c15e993",
+    "src/lib/pdf.ts": "95334f3e13f15ab190d9d8799ff37d7df376c273850ec9ac2ffd3670516e77ac",
+    "scripts/medir-rendimiento.mjs": "7b5125b9ff62a075dd1cc177e627562f79daebb79f5d0c119a7c4c5b573be2c5",
+    "scripts/medir-pdf.mjs": "5464c5ca6257cc08a04a735ee737eaa0390aa695ca991dcfd1b35a2982305ea8",
+    "scripts/adaptador-pdf-real.mjs": "7aa52538f65e2ff39358968c11b036d2a9113869a79baa9c16a70311207cb9f2",
+    "scripts/pdf-benchmark-entry.ts": "5879186ebedfc81138066d617ea6ae5bd9ac012ecc4e551b2fb163ec70d51b81",
+    "scripts/escenarios-fase4.json": "d68a4ab93e8914852b7ee958db7aee3fe4d0633af26a35b6ad595be93f32e98d"
+  },
+  "observacionesEstiloHeredadas": [
+    "src/modules/planes/queries.ts: línea en blanco al final",
+    "src/styles/globals.css: espacio al final de línea 117"
+  ]
+}

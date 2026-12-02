@@ -1,0 +1,88 @@
+---
+import type { PlanMetrica } from '@/modules/planes/queries';
+import type { MetricasDashboard } from './TarjetasDashboard';
+
+interface Props { planes: PlanMetrica[]; metricas: MetricasDashboard; }
+const { planes, metricas } = Astro.props;
+// Presentación de las métricas ya consultadas. No aplica los filtros del listado.
+const activos = planes.filter(plan => plan.esActivo && plan.pais_id === metricas.paisId);
+const cumplidas = activos.reduce((total, plan) => total + plan.accionesCumplidas, 0);
+const computables = activos.reduce((total, plan) => total + plan.totalAcciones - plan.accionesCanceladas, 0);
+const pendientes = computables - cumplidas;
+const proporcion = computables ? cumplidas / computables * 100 : 0;
+const porPrograma = new Map<string, { nombre: string; total: number }>();
+for (const plan of activos) {
+  const programa = porPrograma.get(plan.programa.id) ?? { nombre: plan.programa.nombre, total: 0 };
+  programa.total += plan.totalAcciones;
+  porPrograma.set(plan.programa.id, programa);
+}
+const programas = [...porPrograma.entries()].map(([id, programa]) => ({ id, ...programa }))
+  .sort((a, b) => b.total - a.total || a.nombre.localeCompare(b.nombre, 'es'));
+const maximoPrograma = Math.max(1, ...programas.map(programa => programa.total));
+const colores = ['#199d6b', '#1baac1', '#4c4688', '#1590a5', '#7f73b0'];
+const numero = new Intl.NumberFormat('es-CL');
+---
+
+<div class="graficos-territorio" role="group" aria-label={`Distribución de acciones de ${metricas.nombrePais}`}>
+  <section class="grafico-card" aria-labelledby="avance-grafico-titulo">
+    <header><h2 id="avance-grafico-titulo">Avance general de acciones</h2><p>Planes activos de {metricas.nombrePais}</p></header>
+    {computables ? <div class="avance-contenido">
+      <div class="dona" style={`--avance: ${proporcion}%`} role="img" aria-label={`${metricas.porcentajeAvance}% de avance: ${cumplidas} acciones cumplidas de ${computables} no canceladas`}>
+        <div class="dona-centro"><strong data-testid="metric-avance">{metricas.porcentajeAvance}%</strong><span>de avance</span></div>
+      </div>
+      <dl class="leyenda">
+        <div><dt><span class="punto cumplidas" aria-hidden="true"></span>Cumplidas</dt><dd>{numero.format(cumplidas)}</dd></div>
+        <div><dt><span class="punto pendientes" aria-hidden="true"></span>Pendientes</dt><dd>{numero.format(pendientes)}</dd></div>
+      </dl>
+    </div> : <p class="vacio">No hay acciones computables en los planes activos. <strong data-testid="metric-avance">0%</strong> de avance.</p>}
+      <p class="nota">Se consideran todas las Acciones de estos Planes, sin las canceladas, aunque venzan fuera del período elegido.</p>
+    <footer class="avance-enlace"><a class="enlace-grafico touch-target" href="/app/planes" aria-label="Ver planes y su avance de acciones">Ver planes y su avance</a></footer>
+  </section>
+
+  <section class="grafico-card" aria-labelledby="programas-grafico-titulo">
+    <header><h2 id="programas-grafico-titulo">Acciones por programa</h2><p>Total de acciones en planes activos</p></header>
+    {programas.length ? <ul class="barras" aria-label="Cantidad de acciones por programa">
+      {programas.map((programa, indice) => <li>
+        <div class="barra-etiqueta"><span>{programa.nombre}</span><strong>{numero.format(programa.total)}</strong></div>
+        <div class="barra-fondo" aria-hidden="true"><span style={`width: ${(programa.total / maximoPrograma) * 100}%; background: ${colores[indice % colores.length]}`}></span></div>
+      </li>)}
+    </ul> : <p class="vacio">No hay programas con planes activos para este país.</p>}
+    <footer><span class="nota">Incluye todos los estados de las acciones.</span><a class="enlace-grafico touch-target" href="/app/planes" aria-label="Ver planes de los programas">Ver planes</a></footer>
+  </section>
+
+</div>
+
+<style>
+  .graficos-territorio { display: grid; gap: 1.25rem; }
+  .grafico-card { position: relative; min-width: 0; display: flex; flex-direction: column; padding: 1.25rem; background: #fff; border: 0; border-radius: 1rem; box-shadow: 0 4px 24px rgb(47 39 83 / 5%); cursor: pointer; }
+  .grafico-card:hover { box-shadow: 0 6px 24px rgb(47 39 83 / 10%); }
+  .grafico-card:focus-within { outline: 2px solid var(--color-marca-primario); outline-offset: 3px; }
+  .avance-enlace { padding-top: .75rem; }
+  .enlace-grafico::after { content: ''; position: absolute; inset: 0; border-radius: 1rem; }
+  h2 { color: var(--color-marca-primario); font-size: .875rem; font-weight: 700; }
+  header p { margin-top: .375rem; color: var(--color-texto-secundario); font-size: .75rem; }
+  .avance-contenido { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem 0; }
+  .dona { display: grid; place-items: center; width: 120px; aspect-ratio: 1; flex-shrink: 0; border-radius: 50%; background: conic-gradient(#199d6b var(--avance), #e7e4f0 0); }
+  .dona-centro { display: flex; flex-direction: column; align-items: center; justify-content: center; width: calc(100% - 28px); height: calc(100% - 28px); border-radius: 50%; background: white; }
+  .dona strong { font-size: 1.875rem; color: #12734f; font-variant-numeric: tabular-nums; }
+  .dona-centro span { font-size: .75rem; color: var(--color-texto-secundario); }
+  .leyenda { flex: 1; min-width: 100px; font-size: .75rem; }
+  .leyenda > div { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem 0; }
+  .leyenda dt { display: flex; align-items: center; gap: .5rem; color: var(--color-texto-secundario); }
+  .leyenda dd { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-marca-secundario); }
+  .punto { width: .5rem; height: .5rem; border-radius: 50%; flex-shrink: 0; }
+  .cumplidas { background: #199d6b; }
+  .pendientes { background: #e7e4f0; }
+  .barras { display: flex; flex: 1; flex-direction: column; gap: .875rem; margin: 1.5rem 0; padding-right: .25rem; }
+  .barra-etiqueta { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; margin-bottom: .375rem; font-size: .75rem; color: var(--color-texto-secundario); }
+  .barra-etiqueta span { overflow-wrap: anywhere; }
+  .barra-etiqueta strong { color: var(--color-marca-secundario); font-size: .75rem; font-variant-numeric: tabular-nums; }
+  .barra-fondo { height: .625rem; overflow: hidden; border-radius: 999px; background: #f3f2f8; }
+  .barra-fondo span { display: block; height: 100%; border-radius: inherit; }
+  footer { display: flex; flex-direction: column; align-items: flex-start; gap: .625rem; margin-top: auto; }
+  .nota { font-size: .6875rem; color: var(--color-texto-secundario); line-height: 1.5; }
+  .enlace-grafico { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; border: 0; background: #eaf7f0; border-radius: .625rem; padding: 0 .875rem; color: #12734f; font-size: .75rem; font-weight: 700; transition: background-color 150ms; }
+  .enlace-grafico:hover { background: #eaf7f0; }
+  .vacio { padding: 2rem 0; font-size: .875rem; line-height: 1.6; color: var(--color-texto-secundario); }
+  @media (min-width: 1100px) { .graficos-territorio { grid-template-columns: minmax(0, 1fr); } }
+</style>

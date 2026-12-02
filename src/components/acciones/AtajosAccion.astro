@@ -1,0 +1,28 @@
+---
+interface Props { planId: string; accionId: string; nombre: string; puedeEditar: boolean; movil?: boolean; }
+const { planId, accionId, nombre, puedeEditar, movil = false } = Astro.props;
+const detalle = `/app/planes/${planId}/acciones/${accionId}`;
+const atajos = [
+  { texto: 'Ver detalle', href: detalle, icono: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z' },
+  ...(puedeEditar ? [
+    { texto: 'Editar', href: detalle + '/editar', icono: 'm15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15l-1 5Z' },
+    { texto: 'Nueva acta', href: `/app/actas?plan=${planId}&accion=${accionId}`, icono: 'M9 4H5v17h14V4h-4M9 2h6v5H9zM8 13h8M12 9v8' },
+  ] : []),
+  { texto: 'Evidencias', href: `/app/evidencias?origen=accion&id=${accionId}`, icono: 'm8 13 6-6a3 3 0 0 1 4 4l-8 8a5 5 0 0 1-7-7l9-9M6 15l8-8' },
+];
+---
+<div class:list={['atajos-accion', { 'atajos-accion-movil': movil }]} role="group" aria-label={`Atajos de ${nombre}`}>
+  {atajos.map((atajo) => <a href={atajo.href} class="atajo" aria-label={`${atajo.texto}: ${nombre}`} title={atajo.texto}>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={atajo.icono} /></svg>
+    <span class="sr-only">{atajo.texto}</span>
+  </a>)}
+</div>
+<style>
+  .atajos-accion { display: flex; align-items: center; gap: .375rem; width: max-content; }
+  .atajo { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: .5rem; flex-shrink: 0; border: 1px solid var(--color-borde-suave); border-radius: var(--radius-md); background: var(--color-superficie); color: var(--color-marca-primario); font-size: .8125rem; font-weight: 700; white-space: nowrap; }
+  .atajo svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .atajo:hover { border-color: var(--color-marca-primario); background: var(--color-marca-primario-suave); }
+  .atajo:focus-visible { outline: 2px solid var(--color-marca-primario); outline-offset: 2px; }
+  .atajos-accion-movil { flex-wrap: wrap; width: 100%; padding-top: .5rem; }
+  @media (prefers-reduced-motion: no-preference) { .atajo { transition: background-color 160ms ease, border-color 160ms ease; } }
+</style>

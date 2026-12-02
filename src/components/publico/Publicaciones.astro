@@ -1,0 +1,15 @@
+---
+interface Props { tipo: 'institucional' | 'cifras' | 'multimedia'; titulo: string; descripcion: string }
+const { tipo, titulo, descripcion } = Astro.props;
+---
+<section class="contenedor seccion" data-publicacion={tipo} aria-labelledby={`titulo-${tipo}`}>
+  <h2 id={`titulo-${tipo}`}>{titulo}</h2>
+  <p>{descripcion}</p>
+  <p class="estado-publicacion" role="status" aria-live="polite" aria-atomic="true" data-estado>Cargando publicaciones…</p>
+  <button class="boton" type="button" data-reintentar hidden>Volver a consultar</button>
+  <div class="contenido-publicacion" data-contenido aria-busy="true"></div>
+  <noscript><p>Activa JavaScript para consultar las publicaciones vigentes. La información institucional y los accesos siguen disponibles.</p></noscript>
+</section>
+<script>
+  import './publicaciones';
+</script>

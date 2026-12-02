@@ -1,0 +1,21 @@
+---
+export const prerender = true;
+import Publico from '@/components/publico/Publico.astro';
+import IconoPublico from '@/components/publico/IconoPublico.astro';
+import { PROGRAMAS_PUBLICOS, DETALLES_PROGRAMAS } from '@/components/publico/programas-publicos';
+import DialogoPrograma from '@/components/publico/DialogoPrograma.astro';
+---
+<Publico title="Programas | Fundación Gestionar Esperanzas" description="Conoce los seis Programas Institucionales de Fundación Gestionar Esperanzas y su propósito." actual="/programas">
+  <section class="contenedor institucional-hero programas-hero">
+    <h1>Programas Institucionales</h1>
+    <p class="institucional-intro">Seis caminos para acompañar a las organizaciones comunitarias, fortalecer sus capacidades y conectar su trabajo con nuevas oportunidades.</p>
+  </section>
+  <section class="contenedor programas-catalogo" aria-label="Programas oficiales de FGE">
+    {PROGRAMAS_PUBLICOS.map((programa) => <article class="programa-publico" id={programa.id} data-tono={programa.id}>
+      <IconoPublico nombre={programa.icono} />
+      <h2>{programa.nombre}</h2><p>{programa.descripcion}</p>
+      <DialogoPrograma programa={programa} detalle={DETALLES_PROGRAMAS[programa.id]} />
+    </article>)}
+  </section>
+  <section class="contenedor programas-cierre"><p>Los programas conectan capacidades y oportunidades. También puedes conocer los productos y servicios de las Organizaciones y solicitar una cotización sin crear una cuenta.</p><a class="boton" href="/cotizacion">Explorar el catálogo <IconoPublico nombre="derecha" /></a></section>
+</Publico>

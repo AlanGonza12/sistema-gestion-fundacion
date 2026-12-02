@@ -1,0 +1,118 @@
+---
+interface Props {
+  /** ID del contenedor de los items (el `<table>` o el `<ul>`) */
+  idContenedor: string;
+  itemsPorPagina?: number;
+  /** Sustantivo visible en el resumen, por ejemplo "organizaciones". */
+  etiquetaItems?: string;
+  /** Devuelve el foco a la página actual cuando se reconstruyen los botones. */
+  mantenerFoco?: boolean;
+}
+
+const {
+  idContenedor,
+  itemsPorPagina = 5,
+  etiquetaItems = '',
+  mantenerFoco = false,
+} = Astro.props;
+---
+
+<nav
+  id={`paginador-${idContenedor}`}
+  class="flex flex-col gap-3 border-t border-slate-200 bg-white px-5 py-3 sm:flex-row sm:items-center sm:justify-between"
+  aria-label="Paginación"
+>
+  <p class="text-xs text-texto-secundario" id={`info-${idContenedor}`} aria-live={mantenerFoco ? 'polite' : undefined}></p>
+  <div class="flex items-center gap-1" id={`botones-${idContenedor}`}></div>
+</nav>
+
+<script data-astro-rerun define:vars={{ idContenedor, itemsPorPagina, etiquetaItems, mantenerFoco }}>
+  (function() {
+    const contenedor = document.getElementById(idContenedor);
+    if (!contenedor) return;
+
+    const tbody = contenedor.tagName === 'TABLE' ? contenedor.querySelector('tbody') : contenedor;
+    if (!tbody) return;
+
+    const items = Array.from(tbody.children);
+    const totalPages = Math.max(1, Math.ceil(items.length / itemsPorPagina));
+    let currentPage = 1;
+
+    const infoEl = document.getElementById(`info-${idContenedor}`);
+    const btnsEl = document.getElementById(`botones-${idContenedor}`);
+    if (!infoEl || !btnsEl) return;
+
+    function resumen(start, end) {
+      const sufijo = etiquetaItems ? ` ${etiquetaItems}` : '';
+      return `Mostrando ${start} a ${end} de ${items.length}${sufijo}`;
+    }
+
+    function botonNavegacion(texto, etiqueta, disabled, onClick) {
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.textContent = texto;
+      boton.setAttribute('aria-label', etiqueta);
+      boton.className = `touch-target inline-flex items-center justify-center rounded-lg border text-base font-semibold transition ${disabled
+        ? 'cursor-not-allowed border-transparent text-slate-300'
+        : 'border-slate-300 bg-white text-slate-500 shadow-sm hover:border-slate-400 hover:bg-slate-50 hover:text-marca-primario'}`;
+      boton.disabled = disabled;
+      boton.onclick = onClick;
+      return boton;
+    }
+
+    function renderPage(page) {
+      const recuperarFoco = mantenerFoco && btnsEl.contains(document.activeElement);
+      currentPage = page;
+
+      items.forEach((item, index) => {
+        if (index >= (page - 1) * itemsPorPagina && index < page * itemsPorPagina) {
+          item.style.display = '';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+
+      const start = items.length === 0 ? 0 : (page - 1) * itemsPorPagina + 1;
+      const end = Math.min(page * itemsPorPagina, items.length);
+      infoEl.textContent = resumen(start, end);
+      btnsEl.innerHTML = '';
+
+      if (totalPages <= 1) return;
+
+      btnsEl.appendChild(
+        botonNavegacion('‹', 'Página anterior', page === 1, () => renderPage(page - 1))
+      );
+
+      for (let i = 1; i <= totalPages; i++) {
+        if (totalPages > 5 && i !== 1 && i !== totalPages && Math.abs(i - page) > 1) {
+          if (Math.abs(i - page) === 2) {
+            const dots = document.createElement('span');
+            dots.textContent = '…';
+            dots.className = 'px-1 text-xs text-texto-secundario';
+            btnsEl.appendChild(dots);
+          }
+          continue;
+        }
+
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.textContent = i.toString();
+        boton.setAttribute('aria-label', `Ir a la página ${i}`);
+        if (i === page) boton.setAttribute('aria-current', 'page');
+        boton.className = `touch-target inline-flex items-center justify-center rounded-lg text-sm font-semibold transition ${i === page
+          ? 'bg-verde-accesible text-white shadow-[0_6px_14px_rgba(25,157,107,0.18)]'
+          : 'text-texto-secundario hover:bg-slate-100 hover:text-marca-primario'}`;
+        boton.onclick = () => renderPage(i);
+        btnsEl.appendChild(boton);
+      }
+
+      btnsEl.appendChild(
+        botonNavegacion('›', 'Página siguiente', page === totalPages, () => renderPage(page + 1))
+      );
+
+      if (recuperarFoco) btnsEl.querySelector('[aria-current="page"]')?.focus();
+    }
+
+    renderPage(currentPage);
+  })();
+</script>

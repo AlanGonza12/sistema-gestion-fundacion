@@ -1,0 +1,139 @@
+---
+import type { PlanResumen } from '@/modules/planes/queries';
+import EstadoVacio from '@/components/ui/EstadoVacio';
+import Etiqueta from '@/components/ui/Etiqueta';
+import { periodo } from '@/components/acciones/presentacion';
+
+interface Props {
+  planes: PlanResumen[];
+}
+
+const { planes } = Astro.props;
+
+type ProgramaAgrupado = {
+  id: string;
+  nombre: string;
+  estado: 'activo' | 'cerrado';
+  planes: PlanResumen[];
+};
+
+const programasMap = new Map<string, ProgramaAgrupado>();
+
+for (const plan of planes) {
+  const existente = programasMap.get(plan.programa.id);
+
+  if (existente) {
+    existente.planes.push(plan);
+    continue;
+  }
+
+  programasMap.set(plan.programa.id, {
+    id: plan.programa.id,
+    nombre: plan.programa.nombre,
+    estado: plan.programa.estado,
+    planes: [plan],
+  });
+}
+
+const programas = [...programasMap.values()].sort((a, b) =>
+  a.nombre.localeCompare(b.nombre, 'es')
+);
+---
+
+{
+  programas.length === 0 ? (
+    <EstadoVacio mensaje="Esta Organización todavía no tiene Programas relacionados mediante Planes de Intervención." />
+  ) : (
+    <div class="space-y-4">
+      {
+        programas.map((programa) => (
+          <article
+            class="programa-relacionado min-w-0 p-4 md:p-5"
+            data-programa-id={programa.id}
+          >
+            <header class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+              <div class="min-w-0">
+                <h3 class="text-lg font-bold text-marca-secundario [overflow-wrap:anywhere]">
+                  {programa.nombre}
+                </h3>
+
+                <p class="mt-1 text-sm text-texto-secundario">
+                  {programa.planes.length === 1
+                    ? '1 plan de intervención'
+                    : `${programa.planes.length} planes de intervención`}
+                </p>
+              </div>
+
+              <Etiqueta
+                texto={programa.estado === 'cerrado' ? 'Cerrado' : 'Activo'}
+                variante={programa.estado === 'cerrado' ? 'neutro' : 'verde'}
+              />
+            </header>
+
+            {
+              programa.estado === 'cerrado' && (
+                <p class="mt-3 rounded-md bg-urgencia-amarillo-fondo px-4 py-3 text-sm text-urgencia-amarillo">
+                  Programa histórico. Sus Planes permanecen disponibles para consulta.
+                </p>
+              )
+            }
+
+            <ul
+              aria-label={`Planes de ${programa.nombre}`}
+              class="mt-4 divide-y divide-borde-suave border-t border-borde-suave"
+            >
+              {
+                programa.planes.map((plan) => (
+                  <li>
+                    <a
+                      href={`/app/planes/${plan.id}`}
+                      class="touch-target flex min-h-12 items-center justify-between gap-3 rounded-md px-2 py-3 transition-colors hover:bg-marca-primario-suave"
+                    >
+                      <div class="min-w-0">
+                        <p class="font-bold text-marca-primario [overflow-wrap:anywhere]">
+                          {plan.nombre}
+                        </p>
+
+                        <p class="mt-0.5 text-sm text-texto-secundario">
+                          {periodo(plan.fecha_inicio, plan.fecha_termino)}
+                        </p>
+                      </div>
+
+                      <div class="flex shrink-0 items-center gap-2">
+                        <span class="text-sm font-bold text-texto tabular-nums">
+                          <span class="sr-only">Avance </span>
+                          {plan.avance}%
+                        </span>
+
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          class="size-4 text-texto-secundario"
+                        >
+                          <path d="m9 18 6-6-6-6"></path>
+                        </svg>
+                      </div>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  )
+}
+
+<style>
+  .programa-relacionado {
+    border-radius: var(--radius-lg);
+    background: var(--color-superficie);
+    box-shadow: 0 4px 24px rgb(47 39 83 / 5%);
+  }
+</style>

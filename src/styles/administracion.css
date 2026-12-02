@@ -1,0 +1,355 @@
+.admin-vista {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-vista > astro-island {
+  display: block;
+  min-width: 0;
+}
+
+.admin-vista :is(h1, h2, h3) {
+  color: var(--color-paleta-morado-300);
+}
+
+.admin-vista > header p {
+  max-width: 75ch;
+  line-height: 1.6;
+}
+
+.admin-vista .admin-superficie {
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-superficie);
+  box-shadow: 0 4px 24px rgb(47 39 83 / 5%);
+}
+
+.admin-vista :is(input:not([type="hidden"]), select, textarea) {
+  min-width: 0;
+  min-height: 48px;
+  max-width: 100%;
+  border: 1px solid var(--color-borde-campo);
+  border-bottom-color: var(--color-borde);
+  border-radius: var(--radius-md);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: var(--shadow-campo);
+  font-size: 1rem;
+  caret-color: var(--color-accion-principal);
+}
+
+.admin-vista :is(input, textarea)::placeholder {
+  color: var(--color-texto-secundario);
+}
+
+.admin-vista :is(label, dt) {
+  color: var(--color-texto);
+  font-size: .875rem;
+}
+
+.admin-vista dd {
+  margin-top: .25rem;
+  color: var(--color-texto-secundario);
+  line-height: 1.6;
+}
+
+.admin-vista :is(button, summary, .admin-primario, .admin-secundario) {
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: var(--radius-md);
+}
+
+.admin-vista button {
+  cursor: pointer;
+}
+
+.admin-vista button:disabled {
+  cursor: not-allowed;
+}
+
+.admin-vista :is(.admin-primario, .bg-paleta-verde, button.bg-marca-primario) {
+  border: 0;
+  background: var(--color-accion-principal);
+  color: var(--color-texto-invertido);
+  box-shadow: var(--shadow-accion-principal);
+}
+
+.admin-vista :is(.admin-primario, .bg-paleta-verde, button.bg-marca-primario):hover:not(:disabled) {
+  background: var(--color-accion-principal-hover);
+  opacity: 1;
+}
+
+.admin-vista :is(.admin-primario, .admin-secundario) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .75rem 1rem;
+  font-size: .875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin-vista :is(.admin-secundario, button[aria-haspopup="dialog"]) {
+  border: 0;
+  background: var(--color-marca-primario-suave);
+  color: var(--color-marca-primario);
+  box-shadow: none;
+}
+
+.admin-vista :is(.admin-secundario, button[aria-haspopup="dialog"]):hover:not(:disabled) {
+  background: var(--color-borde-suave);
+}
+
+.admin-vista :focus-visible {
+  outline: 2px solid var(--color-marca-primario);
+  outline-offset: 3px;
+}
+
+.admin-vista :is(input, select, textarea):focus-visible {
+  border-color: var(--color-accion-principal);
+  outline-color: var(--color-accion-principal);
+  box-shadow: var(--shadow-campo);
+}
+
+.admin-vista .admin-tabla-titulo {
+  border-bottom: 0;
+  background: var(--color-superficie);
+  padding: 1.25rem;
+}
+
+.admin-tabla-desplazable {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-color: var(--color-borde) var(--color-fondo);
+}
+
+.admin-vista .admin-tabla {
+  width: 100%;
+  min-width: 56rem;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+.admin-vista .admin-tabla :is(th, td) {
+  width: auto;
+  padding: .875rem 1.25rem;
+  vertical-align: middle;
+}
+
+.admin-vista .admin-tabla thead {
+  background: var(--color-paleta-morado-300);
+}
+
+.admin-vista .admin-tabla th {
+  color: var(--color-texto-invertido);
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.admin-tabla td {
+  border-bottom: 1px solid var(--color-borde-suave);
+}
+
+.admin-tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-tabla tbody tr:hover {
+  background: var(--color-fondo);
+}
+
+.admin-vista .admin-tabla :is(.text-xs, .text-\[11px\]) {
+  font-size: .8125rem;
+}
+
+.admin-tabla :is(.rounded-full, button, time) {
+  white-space: nowrap;
+}
+
+.admin-tabla-ayuda {
+  display: none;
+}
+
+.admin-vista .admin-tabla-marco {
+  margin: 0 1.25rem 1.25rem;
+  max-width: calc(100% - 2.5rem);
+  border-radius: var(--radius-lg);
+  background: var(--color-superficie);
+}
+
+.admin-vista .admin-tabla-compacta td {
+  height: 65px;
+  padding-block: .5rem;
+}
+
+.admin-vista .admin-tabla .admin-tabla-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.admin-vista .admin-tabla-estado {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.admin-tabla-estado:hover:not(:disabled) .admin-tabla-pill {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.admin-vista button.admin-tabla-editar[aria-haspopup="dialog"] {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  padding: 0 .875rem;
+  background: transparent;
+  font-size: .8125rem;
+  font-weight: 700;
+}
+
+.admin-vista button.admin-tabla-editar[aria-haspopup="dialog"]:hover:not(:disabled) {
+  background: transparent;
+}
+
+.admin-vista :is(.admin-tabla-editar, .admin-tabla-estado):focus-visible {
+  outline: 0;
+}
+
+.admin-tabla-editar:focus-visible::before,
+.admin-tabla-estado:focus-visible .admin-tabla-pill {
+  outline: 2px solid var(--color-marca-primario);
+  outline-offset: 3px;
+}
+
+.admin-tabla-editar::before {
+  position: absolute;
+  z-index: -1;
+  inset: 8px 0;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radius-md);
+  background: var(--color-marca-primario-suave);
+  content: "";
+}
+
+.admin-tabla-editar:hover:not(:disabled)::before {
+  background: var(--color-borde-suave);
+}
+
+.admin-vista .text-slate-400 {
+  color: var(--color-texto-secundario);
+}
+
+.admin-vista .bg-slate-100.text-slate-500 {
+  color: var(--color-texto-secundario);
+}
+
+.admin-vista dialog {
+  width: min(56rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  border: 0;
+  border-radius: var(--radius-lg);
+}
+
+.admin-vista dialog > div:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-color: var(--color-borde-suave);
+  background: var(--color-superficie);
+}
+
+.admin-vista dialog form {
+  border: 0;
+  padding: 0;
+  background: var(--color-superficie);
+  box-shadow: none;
+}
+
+.admin-vista .admin-registro > summary {
+  padding: .25rem;
+  line-height: 1.6;
+}
+
+.admin-vista .admin-registro[open] > summary {
+  margin-bottom: 1rem;
+}
+
+.admin-vista details :is(dl, form) {
+  min-width: 0;
+  border-color: var(--color-borde-suave);
+}
+
+.admin-vista pre {
+  font-size: .8125rem;
+  line-height: 1.6;
+  color: var(--color-texto);
+  scrollbar-color: var(--color-borde) var(--color-fondo);
+}
+
+.admin-paginacion {
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: .875rem;
+}
+
+@media (width < 768px) {
+  .admin-tabla-ayuda {
+    display: block;
+    margin-top: .5rem;
+    color: var(--color-texto-secundario);
+    font-size: .8125rem;
+  }
+
+  .admin-vista .admin-formulario > :is(.grid, fieldset),
+  .admin-vista .admin-formulario.grid,
+  .admin-vista .admin-filtros,
+  .admin-vista article dl,
+  .admin-vista details dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-vista :is(.admin-formulario, .admin-filtros, article dl, details dl) > * {
+    grid-column: auto;
+    min-width: 0;
+  }
+
+  .admin-vista dialog {
+    width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .admin-vista .admin-tabla :is(th, td) {
+    padding-inline: 1rem;
+  }
+
+  .admin-vista .admin-paginacion > span {
+    margin-inline: .25rem;
+  }
+
+  .admin-vista [id^="botones-"] {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin-tabla-pill,
+  .admin-tabla-editar::before {
+    transition: background-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  .admin-vista :is(a, button, input, select, textarea, summary, tr) {
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  }
+}

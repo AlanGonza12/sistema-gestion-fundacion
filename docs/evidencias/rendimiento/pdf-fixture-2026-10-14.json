@@ -1,0 +1,315 @@
+{
+  "fechaUTC": "2026-10-14T17:34:45.173Z",
+  "mode": "fixture",
+  "version": "8de0c9bf7ff85adee18515592694666efb853d78",
+  "node": "v24.19.0",
+  "equipo": {
+    "sistema": "win32",
+    "version": "10.0.26200",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "ramBytes": 8245334016
+  },
+  "contratoVersion": 1,
+  "metodoP95": "nearest-rank",
+  "umbralMs": 3000,
+  "warmup": 1,
+  "iteraciones": 30,
+  "meta": {
+    "fixture": true,
+    "volumen": {
+      "paises": 3,
+      "organizaciones": 50,
+      "planes": 300,
+      "acciones": 2100
+    },
+    "entorno": "Node local, datos en memoria",
+    "red": "Sin red",
+    "perfil": "Sin sesión, datos sintéticos",
+    "filtros": "Todo el fixture; resumen de conteos",
+    "alcance": "fixture del arnés, no serverless"
+  },
+  "calentamientos": [
+    {
+      "totalMs": 4.333500000000015,
+      "compilacionMs": 1.9832999999999856,
+      "generacionMs": 0.9401000000000295,
+      "exportacionMs": 1.4101,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    }
+  ],
+  "muestras": [
+    {
+      "totalMs": 1.216700000000003,
+      "compilacionMs": 0.9408000000000243,
+      "generacionMs": 0.1571999999999889,
+      "exportacionMs": 0.11869999999998981,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.8072999999999979,
+      "compilacionMs": 0.6084999999999923,
+      "generacionMs": 0.12280000000004065,
+      "exportacionMs": 0.07599999999996498,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.8707999999999743,
+      "compilacionMs": 0.6788999999999987,
+      "generacionMs": 0.10769999999996571,
+      "exportacionMs": 0.08420000000000982,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.9446999999999548,
+      "compilacionMs": 0.7418999999999869,
+      "generacionMs": 0.09519999999997708,
+      "exportacionMs": 0.10759999999999081,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.9237999999999715,
+      "compilacionMs": 0.7373999999999796,
+      "generacionMs": 0.11309999999997444,
+      "exportacionMs": 0.07330000000001746,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 5.941399999999987,
+      "compilacionMs": 5.7210999999999785,
+      "generacionMs": 0.1297999999999888,
+      "exportacionMs": 0.09050000000002001,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.8292000000000144,
+      "compilacionMs": 0.6743000000000166,
+      "generacionMs": 0.08949999999998681,
+      "exportacionMs": 0.065400000000011,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.7694000000000187,
+      "compilacionMs": 0.5494999999999663,
+      "generacionMs": 0.15140000000002374,
+      "exportacionMs": 0.06850000000002865,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.7660999999999945,
+      "compilacionMs": 0.6136000000000195,
+      "generacionMs": 0.09539999999998372,
+      "exportacionMs": 0.05709999999999127,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.8384000000000356,
+      "compilacionMs": 0.6798000000000002,
+      "generacionMs": 0.0886000000000422,
+      "exportacionMs": 0.06999999999999318,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.7650999999999613,
+      "compilacionMs": 0.6569999999999823,
+      "generacionMs": 0.054100000000005366,
+      "exportacionMs": 0.053999999999973625,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.7844000000000051,
+      "compilacionMs": 0.6751999999999612,
+      "generacionMs": 0.069500000000005,
+      "exportacionMs": 0.039700000000038926,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.7749000000000024,
+      "compilacionMs": 0.6619000000000028,
+      "generacionMs": 0.07119999999997617,
+      "exportacionMs": 0.041800000000023374,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 1.6604000000000383,
+      "compilacionMs": 1.4927000000000135,
+      "generacionMs": 0.080600000000004,
+      "exportacionMs": 0.08710000000002083,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.6027000000000271,
+      "compilacionMs": 0.49270000000001346,
+      "generacionMs": 0.0625,
+      "exportacionMs": 0.04750000000001364,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.6259000000000015,
+      "compilacionMs": 0.4823999999999842,
+      "generacionMs": 0.05310000000002901,
+      "exportacionMs": 0.09039999999998827,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.5406000000000404,
+      "compilacionMs": 0.4562000000000239,
+      "generacionMs": 0.048299999999983356,
+      "exportacionMs": 0.036100000000033106,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.5396000000000072,
+      "compilacionMs": 0.45249999999998636,
+      "generacionMs": 0.052500000000009095,
+      "exportacionMs": 0.03460000000001173,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.48900000000003274,
+      "compilacionMs": 0.4145000000000323,
+      "generacionMs": 0.04549999999994725,
+      "exportacionMs": 0.029000000000053205,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.5939000000000192,
+      "compilacionMs": 0.43029999999998836,
+      "generacionMs": 0.0775000000000432,
+      "exportacionMs": 0.08609999999998763,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.5690000000000168,
+      "compilacionMs": 0.48799999999999955,
+      "generacionMs": 0.05040000000002465,
+      "exportacionMs": 0.030599999999992633,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 1.0167999999999893,
+      "compilacionMs": 0.9296999999999684,
+      "generacionMs": 0.05020000000001801,
+      "exportacionMs": 0.03690000000000282,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.580600000000004,
+      "compilacionMs": 0.48380000000003065,
+      "generacionMs": 0.06099999999997863,
+      "exportacionMs": 0.035799999999994725,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.6262000000000398,
+      "compilacionMs": 0.4461000000000013,
+      "generacionMs": 0.141900000000021,
+      "exportacionMs": 0.03820000000001755,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.5632999999999697,
+      "compilacionMs": 0.46870000000001255,
+      "generacionMs": 0.06279999999998154,
+      "exportacionMs": 0.031799999999975626,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.5577999999999861,
+      "compilacionMs": 0.48699999999996635,
+      "generacionMs": 0.0402000000000271,
+      "exportacionMs": 0.030599999999992633,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.6732999999999834,
+      "compilacionMs": 0.6128999999999678,
+      "generacionMs": 0.038000000000010914,
+      "exportacionMs": 0.02240000000000464,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.5640999999999963,
+      "compilacionMs": 0.42430000000001655,
+      "generacionMs": 0.11139999999994643,
+      "exportacionMs": 0.028400000000033288,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 0.6073000000000093,
+      "compilacionMs": 0.5276000000000067,
+      "generacionMs": 0.04800000000000182,
+      "exportacionMs": 0.03170000000000073,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    },
+    {
+      "totalMs": 1.092300000000023,
+      "compilacionMs": 0.9651999999999816,
+      "generacionMs": 0.07040000000000646,
+      "exportacionMs": 0.056700000000034834,
+      "bytes": 615,
+      "sha256": "cbeaef1059e6454134b1bab87d51038ba18cfb3e7b88b369cbbf319c9e773d3a"
+    }
+  ],
+  "errores": [],
+  "resumen": {
+    "n": 30,
+    "minimoMs": 0.48900000000003274,
+    "promedioMs": 0.9378333333333368,
+    "p95Ms": 1.6604000000000383,
+    "maximoMs": 5.941399999999987
+  },
+  "fases": {
+    "compilacionMs": {
+      "n": 30,
+      "minimoMs": 0.4145000000000323,
+      "promedioMs": 0.7998166666666634,
+      "p95Ms": 1.4927000000000135,
+      "maximoMs": 5.7210999999999785
+    },
+    "generacionMs": {
+      "n": 30,
+      "minimoMs": 0.038000000000010914,
+      "promedioMs": 0.08132666666666637,
+      "p95Ms": 0.15140000000002374,
+      "maximoMs": 0.1571999999999889
+    },
+    "exportacionMs": {
+      "n": 30,
+      "minimoMs": 0.02240000000000464,
+      "promedioMs": 0.056690000000007026,
+      "p95Ms": 0.10759999999999081,
+      "maximoMs": 0.11869999999998981
+    }
+  },
+  "estado": "Arnés validado con fixture; RNF17 NO evaluado"
+}

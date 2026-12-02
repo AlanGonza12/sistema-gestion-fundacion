@@ -1,0 +1,36 @@
+---
+// HU09: inscripcion de una Organizacion en el pais consultado (RF22-RF25).
+import '@/styles/detalle-organizacion.css';
+import AppLayout from '@/layouts/AppLayout.astro';
+import FormularioOrganizacion from '@/components/organizaciones/FormularioOrganizacion';
+import { puedeEscribirPais } from '@/modules/auth/permisos';
+
+const { supabase, paisActivoId, paises } = Astro.locals;
+
+// La Organizacion se inscribe en el pais consultado. Si en ese pais no se
+// puede escribir, la pagina ni se ofrece (Gate 1); RLS lo rechazaria igual.
+if (!paisActivoId || !(await puedeEscribirPais(supabase, paisActivoId))) {
+  return Astro.redirect('/app/organizaciones');
+}
+
+const pais = paises.find((p) => p.id === paisActivoId);
+const migas = [
+  { etiqueta: 'Organizaciones', href: '/app/organizaciones' },
+  { etiqueta: 'Inscribir' },
+];
+---
+
+<AppLayout title="Inscribir Organización" migas={migas}>
+  <div class="organizaciones-fase1 detalle-organizacion w-full space-y-6">
+    <header>
+      <h1 class="text-3xl font-bold text-texto">Inscribir Organización</h1>
+      <p class="mt-1 text-texto-secundario">
+        Se inscribe en {pais?.nombre ?? 'el país consultado'}. Los campos marcados con * son obligatorios.
+      </p>
+    </header>
+
+    <div class="org-superficie p-4 md:p-6">
+      <FormularioOrganizacion client:load paisId={paisActivoId} />
+    </div>
+  </div>
+</AppLayout>

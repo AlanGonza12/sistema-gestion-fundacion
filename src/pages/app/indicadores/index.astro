@@ -1,0 +1,101 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import BarraAvance from '@/components/ui/BarraAvance';
+import Aviso from '@/components/ui/Aviso';
+import { resumirIndicadores } from '@/components/indicadores/resumen';
+import { listarCatalogo, listarMetasPorPais } from '@/modules/indicadores/queries';
+import '@/styles/acciones.css';
+
+/**
+ * Indicadores del pais consultado (RF49-RF51, RF85) · S3-T10.
+ *
+ * El catalogo es cerrado y cada indicador tiene una sola unidad para los
+ * tres paises; por eso se presenta con su unidad junto al numero y se suma
+ * entre Acciones. Las metas y resultados se registran en cada Accion
+ * (GestionIndicadores, Pareja 3); esta vista solo los consolida.
+ */
+const { supabase, paisActivoId, paises } = Astro.locals;
+const pais = paises.find((p) => p.id === paisActivoId);
+
+let resumen: ReturnType<typeof resumirIndicadores> = [];
+let errorCarga = false;
+if (pais) {
+  try {
+    const [catalogo, metas] = await Promise.all([
+      listarCatalogo(supabase),
+      listarMetasPorPais(supabase, pais.id),
+    ]);
+    resumen = resumirIndicadores(catalogo, metas);
+  } catch {
+    errorCarga = true;
+  }
+}
+const numero = new Intl.NumberFormat('es');
+
+const migas = [{ etiqueta: 'Indicadores' }];
+---
+
+<AppLayout title="Indicadores" migas={migas}>
+  <div class="accion-vista space-y-6">
+    <header>
+      <h1 class="text-2xl font-bold text-marca-secundario">Indicadores</h1>
+      <p class="mt-1 text-texto-secundario">
+        Metas y resultados de las acciones{pais ? ` de ${pais.nombre}` : ''}. En el detalle de cada acción puedes registrar sus metas y resultados.
+      </p>
+    </header>
+
+    {errorCarga && <Aviso tipo="error" mensaje="No se pudieron cargar los indicadores de este país. Vuelve a intentar." />}
+    {!pais && <Aviso mensaje="Selecciona un país para consultar sus indicadores." />}
+    {pais && !errorCarga && (
+      <ul class="indicadores-catalogo grid grid-cols-1 gap-4 lg:grid-cols-2" aria-label="Catálogo de indicadores">
+        {resumen.map((indicador) => (
+          <li class="accion-superficie flex min-w-0 flex-col gap-4 p-4 md:p-6">
+            <div>
+              <h2 class="text-lg font-bold text-marca-secundario">{indicador.nombre}</h2>
+              <p class="text-sm text-texto-secundario">Unidad: {indicador.unidad}</p>
+            </div>
+
+            {indicador.acciones === 0 ? (
+              <p class="rounded-md bg-fondo px-4 py-3 text-sm text-texto-secundario">Aún no hay acciones con una meta para este indicador.</p>
+            ) : (
+              <>
+                <dl class="grid grid-cols-2 gap-3 rounded-md bg-fondo p-3 text-sm [overflow-wrap:anywhere] min-[380px]:grid-cols-3">
+                  <div class="min-w-0"><dt class="text-texto-secundario">Meta total</dt><dd class="font-bold text-marca-secundario tabular-nums">{numero.format(indicador.meta)}</dd></div>
+                  <div class="min-w-0">
+                    <dt class="text-texto-secundario">Resultado registrado</dt>
+                    <dd class="font-bold text-marca-secundario tabular-nums">
+                      {indicador.sinResultado === indicador.acciones ? 'Sin registro' : numero.format(indicador.resultado)}
+                    </dd>
+                  </div>
+                  <div class="min-w-0"><dt class="text-texto-secundario">Acciones con meta</dt><dd class="font-bold text-marca-secundario tabular-nums">{numero.format(indicador.acciones)}</dd></div>
+                </dl>
+                {indicador.porcentaje !== null && indicador.sinResultado < indicador.acciones && (
+                  <BarraAvance porcentaje={indicador.porcentaje} aria-label={`${indicador.nombre}: ${indicador.porcentaje} por ciento de la meta`} />
+                )}
+                {indicador.sinResultado > 0 && (
+                  <p class="text-sm text-texto-secundario">
+                    {indicador.sinResultado === 1
+                      ? '1 acción aún no registra su resultado.'
+                      : `${indicador.sinResultado} acciones aún no registran su resultado.`}
+                  </p>
+                )}
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</AppLayout>
+
+<style>
+  .indicadores-catalogo :global(progress) {
+    appearance: none;
+    border: 0;
+    background: var(--color-marca-primario-suave);
+  }
+
+  .indicadores-catalogo :global(progress::-webkit-progress-bar) {
+    background: var(--color-marca-primario-suave);
+  }
+</style>

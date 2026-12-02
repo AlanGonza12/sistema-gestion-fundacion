@@ -1,0 +1,90 @@
+.programas-vista {
+  overflow-wrap: anywhere;
+}
+
+.programa-superficie {
+  border-radius: var(--radius-lg);
+  background: var(--color-superficie);
+  box-shadow: 0 4px 24px rgb(47 39 83 / 5%);
+}
+
+.programas-vista dialog {
+  width: min(56rem, calc(100% - 1rem));
+  max-height: calc(100dvh - 1rem);
+  border: 0;
+  border-radius: var(--radius-lg);
+  scroll-padding-block-start: 7rem;
+}
+
+.programas-vista dialog > div:first-child {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  gap: .5rem;
+  padding: .75rem 1rem;
+  border-color: var(--color-borde-suave);
+  background: var(--color-superficie);
+  color: var(--color-marca-secundario);
+}
+
+.programas-vista dialog > div:first-child button {
+  min-width: 48px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  color: var(--color-marca-primario);
+}
+
+.programas-vista dialog > div:last-child {
+  padding: 1rem;
+}
+
+.programas-vista :is(.programa-secundario, [aria-haspopup=dialog]:not(.programa-primario)) {
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-marca-primario-suave);
+  color: var(--color-marca-primario);
+  box-shadow: none;
+}
+
+.programas-vista :is(.programa-secundario, [aria-haspopup=dialog]:not(.programa-primario)):hover:not(:disabled) {
+  background: var(--color-borde-suave);
+}
+
+.programas-vista .programa-primario {
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-accion-principal);
+  color: var(--color-texto-invertido);
+  box-shadow: var(--shadow-accion-principal);
+}
+
+.programas-vista .programa-primario:hover:not(:disabled) {
+  background: var(--color-accion-principal-hover);
+}
+
+.programas-vista :is(input:not([type=hidden]), textarea) {
+  min-width: 0;
+  max-width: 100%;
+  border-color: var(--color-borde-campo);
+  border-bottom-color: var(--color-borde);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-campo);
+}
+
+.programas-vista :is(input, textarea):focus-visible {
+  border-color: var(--color-accion-principal);
+  outline: 2px solid var(--color-accion-principal);
+  outline-offset: 2px;
+}
+
+.programas-vista .programa-grupo {
+  min-width: 0;
+  border-top: 1px solid var(--color-borde-suave);
+  padding-top: 1rem;
+}
+
+.programas-vista .programa-grupo > legend {
+  padding-inline-end: .75rem;
+  color: var(--color-marca-secundario);
+  font-weight: 700;
+}

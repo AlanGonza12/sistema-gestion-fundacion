@@ -1,0 +1,52 @@
+---
+import { z } from 'zod';
+import AppLayout from '@/layouts/AppLayout.astro';
+import '@/styles/archivos-donaciones.css';
+import FormularioEvidencia from '@/components/evidencias/FormularioEvidencia';
+import { puedeEscribirPais } from '@/modules/auth/permisos';
+import { obtenerContextoOrigen } from '@/modules/evidencias/queries';
+import { ROLES_INTERNOS } from '@/lib/constants';
+
+/**
+ * Carga de una evidencia para un registro (RF46, RF83) · S3-T12.
+ * Solo quien puede escribir en el pais del registro; RLS y Storage lo
+ * rechazan igual (0034, 0036).
+ */
+const parametros = z
+  .object({ origen: z.enum(['accion', 'acta', 'plan', 'donacion']), id: z.uuid() })
+  .safeParse(Object.fromEntries(Astro.url.searchParams));
+if (!parametros.success) return Astro.redirect('/app');
+
+const { supabase, rol } = Astro.locals;
+if (!rol || !ROLES_INTERNOS.includes(rol)) return Astro.redirect('/app');
+
+const contexto = await obtenerContextoOrigen(supabase, parametros.data.origen, parametros.data.id);
+if (!contexto) return Astro.redirect('/app');
+
+const listado = `/app/evidencias?origen=${contexto.tipo}&id=${contexto.id}`;
+if (!(await puedeEscribirPais(supabase, contexto.paisId))) return Astro.redirect(listado);
+
+const migas = [
+  { etiqueta: contexto.etiqueta, href: contexto.href },
+  { etiqueta: 'Evidencias', href: listado },
+  { etiqueta: 'Agregar' },
+];
+---
+
+<AppLayout title={`Agregar evidencia · ${contexto.etiqueta}`} migas={migas} paisId={contexto.paisId}>
+  <div class="archivos-vista mx-auto max-w-3xl space-y-6">
+    <header>
+      <h1 class="text-2xl font-bold text-texto">Agregar evidencia</h1>
+      <p class="mt-1 text-texto-secundario">{contexto.etiqueta}</p>
+    </header>
+    <div class="archivos-superficie p-4 md:p-6">
+      <FormularioEvidencia
+        client:load
+        origenTipo={contexto.tipo}
+        origenId={contexto.id}
+        volverA={listado}
+        puedePublicar={true}
+      />
+    </div>
+  </div>
+</AppLayout>

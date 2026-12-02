@@ -1,0 +1,11 @@
+---
+import PaginaError from '@/components/layout/PaginaError.astro';
+
+Astro.response.status = 403;
+---
+
+<PaginaError
+  codigo={403}
+  titulo="Acceso restringido"
+  mensaje="Tu cuenta no tiene permiso para consultar esta página."
+/>

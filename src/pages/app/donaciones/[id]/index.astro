@@ -1,0 +1,52 @@
+---
+import { z } from 'zod';
+import AppLayout from '@/layouts/AppLayout.astro';
+import '@/styles/archivos-donaciones.css';
+import FormularioRespaldo from '../_FormularioRespaldo';
+import { ROLES_INTERNOS } from '@/lib/constants';
+import { puedeEscribirPais } from '@/modules/auth/permisos';
+import { obtenerDonacion, listarRespaldos, listarEvidenciasParaRespaldo } from '@/modules/donaciones/queries';
+import { ETIQUETAS_ESTADO, ETIQUETAS_TIPO, ETIQUETAS_RESPALDO, valorDonacion } from '@/modules/donaciones/presentacion';
+
+const idResultado = z.uuid().safeParse(Astro.params.id);
+if (!idResultado.success) return Astro.redirect('/app/donaciones');
+const { supabase, rol } = Astro.locals;
+const donacion = await obtenerDonacion(supabase, idResultado.data);
+if (!donacion) return Astro.redirect('/app/donaciones');
+const [respaldos, evidencias, puedeEditar] = await Promise.all([
+  listarRespaldos(supabase, donacion.id),
+  listarEvidenciasParaRespaldo(supabase, donacion.id),
+  rol && ROLES_INTERNOS.includes(rol) ? puedeEscribirPais(supabase, donacion.pais_id) : Promise.resolve(false),
+]);
+const migas = [{ etiqueta: 'Donaciones', href: '/app/donaciones' }, { etiqueta: 'Detalle' }];
+---
+
+<AppLayout title="Detalle de Donación" migas={migas} paisId={donacion.pais_id}>
+  <div class="archivos-vista max-w-5xl space-y-6">
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><h1 class="mt-1 text-2xl font-bold text-[#2f2753]">{donacion.organizacion?.nombre ?? 'Organización receptora'}</h1><p class="mt-1 text-sm text-texto-secundario">Registrada el {donacion.fecha}</p></div>{puedeEditar && <a href={`/app/donaciones/${donacion.id}/editar`} class="archivos-secundario">Editar</a>}</header>
+    <dl class="grid grid-cols-1 gap-4 archivos-superficie p-4 md:p-6 md:grid-cols-2">
+      <div><dt class="text-xs font-semibold text-texto-secundario">Donante</dt><dd class="mt-1 font-semibold text-texto">{donacion.donante}</dd></div>
+      <div><dt class="text-xs font-semibold text-texto-secundario">Tipo de donante</dt><dd class="mt-1 text-texto">{donacion.tipo_donante}</dd></div>
+      <div><dt class="text-xs font-semibold text-texto-secundario">Origen</dt><dd class="mt-1 text-texto">{donacion.origen ?? 'Sin registrar'}</dd></div>
+      <div><dt class="text-xs font-semibold text-texto-secundario">Programa</dt><dd class="mt-1 text-texto">{donacion.programa?.nombre ?? 'Sin Programa'}</dd></div>
+      <div><dt class="text-xs font-semibold text-texto-secundario">Tipo y estado</dt><dd class="mt-1 text-texto">{ETIQUETAS_TIPO[donacion.tipo] ?? donacion.tipo} · {ETIQUETAS_ESTADO[donacion.estado] ?? donacion.estado}</dd></div>
+      <div><dt class="text-xs font-semibold text-texto-secundario">Valorización</dt><dd class="mt-1 text-texto">{valorDonacion(donacion)}</dd></div>
+      <div class="md:col-span-2"><dt class="text-xs font-semibold text-texto-secundario">Descripción</dt><dd class="mt-1 whitespace-pre-wrap text-texto">{donacion.descripcion}</dd></div>
+    </dl>
+    <section aria-labelledby="titulo-evidencias" class="flex flex-col gap-3 rounded-md border border-borde bg-superficie p-4 sm:flex-row sm:items-center sm:justify-between md:p-6">
+      <div>
+        <h2 id="titulo-evidencias" class="text-lg font-semibold text-texto">Evidencias</h2>
+        <p class="text-sm text-texto-secundario">Fotos, videos y documentos de respaldo.</p>
+      </div>
+      <a
+        href={`/app/evidencias?origen=donacion&id=${donacion.id}`}
+        class="archivos-secundario"
+      >
+        Ver evidencias
+      </a>
+    </section>
+
+    <section class="archivos-superficie p-4 md:p-6"><h2 class="text-lg font-semibold text-[#2f2753]">Respaldos</h2><p class="mt-1 text-sm text-texto-secundario">Los nombres de archivos se consultan sin exponer rutas privadas.</p>{respaldos.length === 0 ? <p class="mt-4 text-sm text-texto-secundario">No hay respaldos asociados.</p> : <ul class="mt-4 divide-y divide-slate-100">{respaldos.map((respaldo) => <li class="flex items-center justify-between py-3 text-sm"><span class="font-medium text-texto">{ETIQUETAS_RESPALDO[respaldo.tipo_respaldo] ?? respaldo.tipo_respaldo}</span><time class="text-texto-secundario">{new Date(respaldo.creado_en).toLocaleDateString('es-CL')}</time></li>)}</ul>}{puedeEditar && evidencias.length > 0 && <div class="mt-5 border-t border-slate-200 pt-5"><FormularioRespaldo donacionId={donacion.id} evidencias={evidencias} client:load /></div>}{evidencias.length > 0 && <p class="mt-4 text-sm text-texto-secundario">Hay {evidencias.length} archivo(s) privado(s) disponible(s) para asociar como respaldo.</p>}</section>
+    <a href="/app/donaciones" class="archivos-secundario">Volver a Donaciones</a>
+  </div>
+</AppLayout>

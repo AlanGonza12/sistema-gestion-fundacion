@@ -1,0 +1,38 @@
+---
+import Layout from './Layout.astro';
+interface Props { title:string; nombre:string; vencimiento:string; paisId:string; vista:string; paises:{id:string;nombre:string}[]; }
+const {title,nombre,vencimiento,paisId,paises,vista}=Astro.props;
+const inicio=`/invitado?paisId=${paisId}`;
+const enlaces=[{titulo:'Resumen',href:inicio,activo:vista==='resumen'}, {titulo:'Organizaciones',href:`${inicio}&vista=organizaciones`,activo:vista!=='resumen'}];
+const vence=new Date(vencimiento).toLocaleString('es-CL',{timeZone:'America/Santiago'});
+---
+<Layout title={title}>
+  <div class="min-h-screen bg-fondo text-texto md:flex">
+    <aside class="hidden h-screen w-[250px] shrink-0 flex-col overflow-y-auto bg-[#2f2753] px-4 py-5 text-white md:sticky md:top-0 md:flex">
+      <a href={inicio} class="flex h-[74px] shrink-0 items-center justify-center" aria-label="Inicio de consulta"><img src="/icons/logo-fge.png" width="1144" height="326" alt="Fundación Gestionar Esperanzas" class="max-h-full w-[220px] max-w-full object-contain" /></a>
+      <form method="GET" action="/invitado" class="mt-5">
+        <label for="pais-consulta" class="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-white/70">País de consulta</label>
+        <select id="pais-consulta" name="paisId" class="min-h-12 w-full rounded-xl border border-white/25 bg-[#423c76] px-3 text-sm">{paises.map(p=><option value={p.id} selected={p.id===paisId}>{p.nombre}</option>)}</select>
+        <button class="mt-2 min-h-12 w-full rounded-xl border border-white/20 text-sm hover:bg-white/10">Cambiar país</button>
+      </form>
+      <nav aria-label="Menú de consulta" class="mt-7 space-y-2">{enlaces.map(e=><a href={e.href} aria-current={e.activo?'page':undefined} class={`flex min-h-12 items-center rounded-xl px-4 text-sm ${e.activo?'bg-paleta-verde font-bold':'hover:bg-white/10'}`}>{e.titulo}</a>)}</nav>
+      <div class="mt-auto border-t border-white/20 pt-5">
+        <p class="break-words text-sm font-bold">{nombre}</p><p class="mt-1 text-xs text-white/75">Acceso de consulta</p>
+        <p class="mt-3 text-xs leading-5 text-white/75">Disponible hasta el <time datetime={vencimiento}>{vence}</time> (Chile).</p>
+        <form method="POST" action="/invitado/salir"><button class="mt-3 min-h-12 w-full rounded-xl border border-white/25 text-sm hover:bg-white/10">Cerrar consulta</button></form>
+      </div>
+    </aside>
+    <div class="min-w-0 flex-1">
+      <header class="border-b border-[#e9e6f0] bg-white px-4 py-3 md:hidden">
+        <div class="flex items-center justify-between gap-3"><a href={inicio} class="flex h-12 w-[126px] items-center justify-center rounded-lg bg-[#2f2753] px-2"><img src="/icons/logo-fge.png" width="1144" height="326" alt="Fundación Gestionar Esperanzas" class="max-h-9 w-full object-contain" /></a><span class="text-xs font-bold text-marca-primario">Acceso de consulta</span></div>
+        <details class="mt-3"><summary class="min-h-12 cursor-pointer py-3 font-bold text-marca-primario">Menú y país</summary>
+          <nav aria-label="Menú móvil de consulta" class="flex flex-wrap gap-3">{enlaces.map(e=><a class="min-h-12 rounded-xl bg-marca-primario-suave px-4 py-3 text-sm font-bold text-marca-primario" href={e.href}>{e.titulo}</a>)}</nav>
+          <form action="/invitado" method="GET" class="my-3 flex flex-wrap gap-2"><label class="flex-1 text-sm">País<select name="paisId" class="mt-1 min-h-12 w-full rounded-xl border border-borde px-3">{paises.map(p=><option value={p.id} selected={p.id===paisId}>{p.nombre}</option>)}</select></label><button class="self-end rounded-xl bg-marca-primario px-4 py-3 text-white">Consultar</button></form>
+          <p class="text-xs text-texto-secundario">{nombre} · Vence el {vence} (Chile).</p>
+          <form action="/invitado/salir" method="POST"><button class="min-h-12 text-sm font-bold text-marca-primario">Cerrar consulta</button></form>
+        </details>
+      </header>
+      <main class="mx-auto max-w-[1500px] space-y-7 px-4 py-6 sm:px-7 lg:px-9"><slot /></main>
+    </div>
+  </div>
+</Layout>
